@@ -103,6 +103,24 @@
 - **Search ranking:** `0.7·cosine + 0.3·keyword_boost` (keyword_boost = 1.0 if query is a substring of the chunk text, else 0). Keyword match beats pure-semantic noise when the Fake embeddings are random; real embeddings will lean more on the cosine component.
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level 404 checks.
 
+## 2026-11-22: E8 Mitra lead agent decisions
+- **LangGraph** (`app/agent/graph.py`): `load_context → guard_input → retrieve → draft → guard_output → respond`, with `handoff` as the single failure exit. Node names are prefixed `n_` (LangGraph forbids node names equal to state keys). Nodes are plain async functions; the LLM is called only from `draft`; routing is deterministic.
+- **No LangGraph Postgres checkpointer (yet).** One run = one inbound message, and conversation history is rebuilt from `messages` (last 8 turns). The checkpointer would add a dependency and a second source of truth for the same transcript. Revisit when multi-step/interruptible flows arrive (Shivar, voice handoff).
+- **One transaction per run.** The `agent_runs` row, lead/task changes and the outbox reply commit together. `agent_runs.trigger_message_id` is UNIQUE → idempotent; a concurrent worker hits the constraint and returns `duplicate`.
+- **Triggering:** webhook dispatches Celery `app.jobs.agent.run_agent` *after* commit (`AGENT_ENQUEUE`). If the broker is down the webhook still returns 200 and a 60 s beat `sweep_unprocessed` (inbound messages < 1 h old with no `agent_runs` row) picks them up.
+- **Outcomes** (`agent_runs.outcome`): `replied | handoff | opted_out | skipped | disabled | superseded`. `superseded` = a newer inbound exists in the conversation, so only the latest message is answered (with full history).
+- **Guards are code.** Input: opt-out (customer flag or keyword), `human_owned` (lead.needs_human), non-text, prompt-injection patterns, escalation keywords (price/rate/discount/delivery/complaint/subsidy/loan/EMI + Marathi/Hindi). Output: regex for price promises, discounts, delivery promises, subsidy claims. LLM-declared intents `price_or_discount|delivery|complaint` and confidence < `AGENT_MIN_CONFIDENCE` (0.5) also hand off. Marathi/Hindi term lists are first-pass — native-speaker review before pilot. No semantic (model-based) output check yet.
+- **Handoff is never silent:** `leads.needs_human = true`, one pending `tasks.type='agent_handoff'` per lead for the lead owner, a `note` lead_event (`payload.kind='agent_handoff'`, `reason`). No auto-ack is sent to the customer. While `needs_human` is set Mitra stays silent on that lead.
+- **Tool allow-list = `Toolbox`** (`retrieve_kb`, `score_lead`, `create_task`, `update_lead`, `send_message_intent`, plus internal `ensure_lead`). `dealer_id` is bound at construction from the inbound message row; nothing the LLM returns can change tenant. The run executes under that dealer's RLS context.
+- **Scoring is a rule:** `wants_visit` or timeline `now` → `hot`; timeline `month` → `warm`; otherwise unchanged.
+- **Leads created by Mitra** use `source='other'`, `created_via='whatsapp'`, owner = dealer owner, `next_action_at = now`.
+- **Replies go through the existing outbox** (`wa_session`, idempotency key `agent:<message_id>`), so opt-out and the 24 h window are enforced a second time at send.
+- **Model router:** `choose_model(kb_top)` — strong model when top KB score < `AGENT_KB_LOW_CONFIDENCE` (0.3), else cheap. Model ids are config (`AGENT_MODEL_CHEAP/STRONG`).
+- **Kill switches:** global `AGENT_ENABLED` and per-dealer `dealers.agent_enabled` → run recorded as `disabled`, nothing sent.
+- **LLM adapter** `packages/llm`: `LLMProvider.complete_json(...)`; `FakeLLMProvider` is scriptable (tests) with a keyword heuristic default (dev). Structured output validated with Pydantic; invalid/`LLMError` → retry once → handoff.
+- **Fixed (E7 bug found while testing):** `kb_service.search` multiplied a float by a `Decimal` (SQL numeric literal) and raised `TypeError` for any hit; the four DB-backed KB tests failed in a real pgvector DB.
+- **Deferred:** "max 3 automated messages in 5 days" silent-lead sequence (belongs to the planner's `silent_lead_sequence`), a human endpoint to clear `needs_human`/resume Mitra, Langfuse traces + "Why this reply?" UI, rolling summary, real LLM provider.
+
 ## 2026-11-22: E7 KB + RAG decisions (pgvector)
 - **pgvector `vector(384)`.** Per brief Part F.1. Migration 0005 `CREATE EXTENSION IF NOT EXISTS vector` + column type `vector(384)`. Service search uses the `<=>` cosine-distance operator.
 - **Docker Compose** already uses `pgvector/pgvector:pg16` image → extension is pre-installed. Managed Postgres providers (AWS RDS, Supabase, Neon, etc.) all offer pgvector as an extension you enable once per DB.

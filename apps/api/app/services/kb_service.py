@@ -141,7 +141,8 @@ async def search(session: AsyncSession, *, query: str, k: int = 5) -> list[dict]
             "source": r["source"],
             "language": r["language"],
             "text": r["text"],
-            "score": float(0.7 * r["vec_sim"] + 0.3 * r["kw"]),
+            # kw is a numeric literal in SQL -> Decimal; coerce before mixing with floats.
+            "score": 0.7 * float(r["vec_sim"]) + 0.3 * float(r["kw"]),
             "dealer_id": str(r["dealer_id"]) if r["dealer_id"] else None,
         }
         for r in rows

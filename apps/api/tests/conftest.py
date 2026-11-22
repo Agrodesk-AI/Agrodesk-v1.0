@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # repo root for `packages`
 
 os.environ.setdefault("JWT_SECRET", "test-secret")
+os.environ.setdefault("AGENT_ENQUEUE", "false")  # tests call the agent service directly
 os.environ.setdefault(
     "DATABASE_URL",
     os.environ.get(
@@ -28,7 +29,7 @@ async def truncate_db():
         await conn.execute(text("SET LOCAL app.is_platform_admin = 'true'"))
         await conn.execute(text(
             "TRUNCATE kb_chunks, kb_documents, dealer_models, tractor_catalogue, "
-            "outbox, messages, conversations, job_runs, tasks, lead_events, "
+            "agent_runs, outbox, messages, conversations, job_runs, tasks, lead_events, "
             "leads, consents, customers, users, otp_codes, dealers "
             "RESTART IDENTITY CASCADE"
         ))
