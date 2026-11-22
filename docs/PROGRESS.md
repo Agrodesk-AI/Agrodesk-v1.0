@@ -6,6 +6,7 @@
 - Not verified: `make up` (Docker not available in the Cowork VM; run on your Windows machine with Docker Desktop).
 
 ## Done
+- E8 shipped: Mitra lead agent on WhatsApp — LangGraph (guard_input → retrieve → draft → guard_output → respond/handoff), code-level guards, tool allow-list, `agent_runs` audit rows, per-dealer + global kill switch, Celery dispatch + sweep. LLM is the Fake provider until a vendor is chosen. 86/86 backend tests green (run against pgvector Postgres as a non-superuser role so RLS is enforced); also fixed an E7 `kb_service.search` Decimal bug.
 - E7 shipped: Knowledge base + catalogue — chunk + embed + hybrid search (Python cosine over JSONB vectors), shared/dealer scoping via RLS, expired-offer filter. 70/70 backend tests green.
 - E6 shipped: WhatsApp gateway — conversations, messages, outbox with RLS; BSP adapter interface + Fake impl; signed webhook with replay guard; outbox worker with 1m→5m→15m→1h→4h→24h retry schedule and dead-letter. 59/59 backend tests green.
 - E5 shipped: Planner with Celery beat (generate_tasks_for_due nightly, check_stale_leads daily, emit_overdue_alerts hourly), suggested-next-date rules, outcome reschedules lead + task. 46/46 backend tests green.
@@ -25,7 +26,8 @@
 - Pick a BSP: Gupshup / Interakt / WATI / WhatsApp Cloud API. Start the business-account application on day 1 (open decision L.3-1).
 - Pick an embedding provider (OpenAI / Voyage / Cohere / self-hosted) and benchmark Marathi + Hindi retrieval before Mitra goes live.
 - At > ~10k chunks for a single dealer, migrate kb_chunks.embedding from JSONB to pgvector `vector(384)` and switch kb_service.search to SQL cosine (`<=>`).
-- Start E8 (Mitra lead agent on WhatsApp): plan first.
+- E8 follow-ups: pick a real LLM provider + implement `LLMProvider` (set `LLM_PROVIDER`, `AGENT_MODEL_*`); add an endpoint/UI action for staff to clear `leads.needs_human` (Mitra stays silent until then); surface handoff tasks + "Why this reply?" (agent_runs.trace) in the PWA; native-speaker review of guard keyword lists; eval set in docs/eval/ before pilot.
+- Tests need a non-superuser DB role to exercise RLS: migrate as superuser, then `TEST_DATABASE_URL=postgresql+asyncpg://<non-superuser>@localhost:5433/<db> pytest` (pgvector container).
 - On your Windows machine: install Python 3.12+, `make up`, `cd apps/api && pip install -e ".[dev]" && alembic upgrade head && pytest`, then `python -m scripts.bootstrap_admin "+91<your-phone>" "Prasad"` to create the first platform admin.
 
 ## Human tasks (start day 1, in parallel)

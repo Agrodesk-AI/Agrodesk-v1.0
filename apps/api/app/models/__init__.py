@@ -1,3 +1,4 @@
+from app.models.agent_run import AgentRun
 from app.models.base import Base
 from app.models.catalogue import TractorCatalogue
 from app.models.consent import Consent
@@ -17,7 +18,7 @@ from app.models.task import Task
 from app.models.user import User
 
 __all__ = [
-    "Base", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
+    "AgentRun", "Base", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
     "JobRun", "KbChunk", "KbDocument", "Lead", "LeadEvent", "Message",
     "OtpCode", "OutboxItem", "Task", "TractorCatalogue", "User",
 ]

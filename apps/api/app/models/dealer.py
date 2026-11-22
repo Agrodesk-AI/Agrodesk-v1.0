@@ -1,4 +1,4 @@
-from sqlalchemy import String
+from sqlalchemy import Boolean, String
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,3 +17,4 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     whatsapp_number: Mapped[str | None] = mapped_column(String(20))
     business_hours: Mapped[dict | None] = mapped_column(JSONB)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    agent_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

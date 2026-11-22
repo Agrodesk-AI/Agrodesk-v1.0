@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
+    # Mitra agent
+    agent_enabled: bool = True  # global kill switch (per-dealer: dealers.agent_enabled)
+    agent_enqueue: bool = True  # dispatch Celery task from the webhook (sweep is the safety net)
+    llm_provider: str = "fake"  # fake | anthropic | …
+    agent_model_cheap: str = "mitra-cheap"
+    agent_model_strong: str = "mitra-strong"
+    agent_min_confidence: float = 0.5
+    agent_kb_low_confidence: float = 0.3  # top KB score below this routes to the strong model
+    agent_history_turns: int = 8
 
 
 @lru_cache
