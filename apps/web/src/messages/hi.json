@@ -10,7 +10,8 @@
     "dashboard": "डैशबोर्ड",
     "service": "सर्विस",
     "dues": "बकाया",
-    "settings": "सेटिंग्स"
+    "settings": "सेटिंग्स",
+    "stock": "पुराना स्टॉक"
   },
   "common": {
     "loading": "लोड हो रहा है…",
@@ -502,7 +503,9 @@
     "workshop": "वर्कशॉप जॉब",
     "jobsReady": "{n} डिलीवरी के लिए तैयार",
     "duesOutstanding": "कुल बकाया",
-    "duesOverdue": "{amount} देय से ऊपर"
+    "duesOverdue": "{amount} देय से ऊपर",
+    "usedStock": "पुराना स्टॉक",
+    "stockAged": "{value} · {n} 90 दिन से ज़्यादा"
   },
   "service": {
     "title": "सर्विस",
@@ -730,6 +733,99 @@
       "last_owner": "कम से कम एक सक्रिय मालिक होना चाहिए।",
       "cannot_deactivate_self": "आप खुद को निष्क्रिय नहीं कर सकते।",
       "bad_reassign_target": "काम सौंपने के लिए एक सक्रिय व्यक्ति चुनें।"
+    }
+  },
+  "stock": {
+    "title": "पुराना स्टॉक",
+    "add": "स्टॉक जोड़ें",
+    "addAndPhotos": "जोड़ें, फिर फ़ोटो",
+    "noAccess": "पुराना स्टॉक केवल मालिक और सेल्स देख सकते हैं।",
+    "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",
+    "saveFailed": "सेव नहीं हुआ। फिर से कोशिश करें।",
+    "available": "उपलब्ध",
+    "reserved": "आरक्षित",
+    "stockValue": "स्टॉक मूल्य (माँग)",
+    "soldMonth": "इस महीने बिके",
+    "agedWarn": "{n} स्टॉक में 90 दिन से ज़्यादा। कीमत कम करने पर विचार करें।",
+    "empty": "यहाँ कुछ नहीं",
+    "emptyBody": "एक्सचेंज या खरीदे गए ट्रैक्टर और औज़ार जोड़ें।",
+    "brand": "ब्रांड",
+    "model": "मॉडल",
+    "year": "साल",
+    "hours": "घंटे",
+    "hoursShort": "{n} घं",
+    "regNo": "रजिस्ट्रेशन नं.",
+    "asking": "माँगी कीमत (₹)",
+    "purchase": "खरीद कीमत (₹)",
+    "purchaseNote": "खरीद कीमत केवल मालिक को दिखती है।",
+    "days": "{n} दिन",
+    "inStock": "स्टॉक में",
+    "sinceDays": "{day} से · {n} दिन",
+    "margin": "मार्जिन",
+    "marginAtAsking": "माँगी कीमत पर मार्जिन",
+    "noPhotos": "अभी फ़ोटो नहीं",
+    "addPhoto": "जोड़ें",
+    "uploading": "{n} बाकी",
+    "makeCover": "कवर",
+    "deletePhoto": "फ़ोटो हटाएं",
+    "photoNote": "अधिकतम {n} फ़ोटो। फ़ोटो से लोकेशन जानकारी हटा दी जाती है।",
+    "reservedFor": "किसके लिए आरक्षित",
+    "until": "{day} तक",
+    "soldTo": "किसे बेचा",
+    "soldAt": "बिक्री तारीख",
+    "balance": "बाकी",
+    "openDue": "बकाया खोलें",
+    "inDues": "बकाया में",
+    "withdrawReason": "कारण",
+    "sell": "बेचें",
+    "reserve": "आरक्षित करें",
+    "release": "आरक्षण हटाएं",
+    "relist": "फिर से बिक्री पर",
+    "editPrice": "कीमत बदलें",
+    "withdraw": "हटाएं",
+    "customerPhone": "ग्राहक फ़ोन",
+    "customerName": "ग्राहक का नाम",
+    "holdUntil": "कब तक रखें",
+    "soldPrice": "बिक्री कीमत (₹)",
+    "received": "अभी मिले (₹)",
+    "balanceToDues": "{amount} बाकी, वसूली के लिए बकाया में जाएगा।",
+    "balanceDueOn": "बाकी की देय तारीख",
+    "noMoneyNote": "Agrodesk भुगतान नहीं संभालता। ग्राहक ने आपको जो दिया वह दर्ज करें।",
+    "confirmReserve": "आरक्षित करें",
+    "confirmSell": "बिका दर्ज करें",
+    "kind": {
+      "tractor": "ट्रैक्टर",
+      "implement": "औज़ार"
+    },
+    "condition": {
+      "excellent": "बहुत अच्छा",
+      "good": "अच्छा",
+      "fair": "ठीक",
+      "needs_work": "काम चाहिए"
+    },
+    "status": {
+      "available": "उपलब्ध",
+      "reserved": "आरक्षित",
+      "sold": "बिका",
+      "withdrawn": "हटाया"
+    },
+    "view": {
+      "open": "स्टॉक में",
+      "sold": "बिके",
+      "withdrawn": "हटाए"
+    },
+    "err": {
+      "invalid_transition": "यह कदम अभी संभव नहीं। रीफ्रेश करें।",
+      "received_exceeds_price": "मिली रकम कीमत से ज़्यादा नहीं हो सकती।",
+      "balance_due_in_past": "बाकी की तारीख बीती नहीं हो सकती।",
+      "reserve_until_past": "तारीख बीती नहीं हो सकती।",
+      "acquired_in_future": "तारीख भविष्य की नहीं हो सकती।",
+      "stock_sold": "यह बिक चुका है।",
+      "too_many_photos": "फ़ोटो सीमा पूरी।",
+      "unsupported_image": "JPG, PNG या WebP फ़ोटो लगाएं।",
+      "image_too_large": "फ़ोटो बहुत बड़ी है (अधिकतम 8 MB)।",
+      "invalid_phone": "फ़ोन नंबर जाँचें।",
+      "purchase_price_owner_only": "खरीद कीमत केवल मालिक डाल सकते हैं।"
     }
   }
 }

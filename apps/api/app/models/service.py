@@ -46,6 +46,7 @@ class CustomerDue(UUIDPKMixin, TimestampMixin, Base):
     dealer_id: Mapped[UUID] = _fk("dealers", nullable=False)
     customer_id: Mapped[UUID] = _fk("customers", nullable=False)
     service_job_id: Mapped[UUID | None] = _fk("service_jobs", nullable=True, ondelete="SET NULL")
+    stock_id: Mapped[UUID | None] = _fk("used_stock", nullable=True, ondelete="SET NULL")
     kind: Mapped[str] = mapped_column(String(20), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

@@ -91,6 +91,7 @@ async def create_due_row(
     assigned_user_id: UUID | None,
     created_by: UUID | None,
     service_job_id: UUID | None = None,
+    stock_id: UUID | None = None,
     now: datetime | None = None,
 ) -> CustomerDue:
     now = now or datetime.now(UTC)
@@ -99,6 +100,7 @@ async def create_due_row(
         dealer_id=dealer_id,
         customer_id=customer_id,
         service_job_id=service_job_id,
+        stock_id=stock_id,
         kind=kind,
         description=description,
         amount=amount,

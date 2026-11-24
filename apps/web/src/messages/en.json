@@ -10,7 +10,8 @@
     "dashboard": "Dashboard",
     "service": "Service",
     "dues": "Dues",
-    "settings": "Settings"
+    "settings": "Settings",
+    "stock": "Used stock"
   },
   "common": {
     "loading": "Loading…",
@@ -502,7 +503,9 @@
     "workshop": "Workshop jobs",
     "jobsReady": "{n} ready for pickup",
     "duesOutstanding": "Dues outstanding",
-    "duesOverdue": "{amount} overdue"
+    "duesOverdue": "{amount} overdue",
+    "usedStock": "Used stock",
+    "stockAged": "{value} · {n} over 90 days"
   },
   "service": {
     "title": "Service",
@@ -730,6 +733,99 @@
       "last_owner": "There must be at least one active owner.",
       "cannot_deactivate_self": "You can't deactivate yourself.",
       "bad_reassign_target": "Pick an active person to hand work over to."
+    }
+  },
+  "stock": {
+    "title": "Used stock",
+    "add": "Add stock",
+    "addAndPhotos": "Add, then photos",
+    "noAccess": "Only the owner and sales can see used stock.",
+    "loadFailed": "Couldn't load. Try again.",
+    "saveFailed": "Couldn't save. Try again.",
+    "available": "Available",
+    "reserved": "Reserved",
+    "stockValue": "Stock value (asking)",
+    "soldMonth": "Sold this month",
+    "agedWarn": "{n} in stock over 90 days. Consider a price cut.",
+    "empty": "Nothing here",
+    "emptyBody": "Add exchange or bought-in tractors and implements.",
+    "brand": "Brand",
+    "model": "Model",
+    "year": "Year",
+    "hours": "Hours",
+    "hoursShort": "{n} h",
+    "regNo": "Registration no.",
+    "asking": "Asking price (₹)",
+    "purchase": "Bought for (₹)",
+    "purchaseNote": "Bought-for price is only shown to owners.",
+    "days": "{n} days",
+    "inStock": "In stock",
+    "sinceDays": "since {day} · {n} days",
+    "margin": "Margin",
+    "marginAtAsking": "Margin at asking",
+    "noPhotos": "No photos yet",
+    "addPhoto": "Add",
+    "uploading": "{n} left",
+    "makeCover": "Cover",
+    "deletePhoto": "Delete photo",
+    "photoNote": "Up to {n} photos. Location data is removed from photos.",
+    "reservedFor": "Reserved for",
+    "until": "until {day}",
+    "soldTo": "Sold to",
+    "soldAt": "Sold on",
+    "balance": "Balance",
+    "openDue": "Open due",
+    "inDues": "In dues",
+    "withdrawReason": "Reason",
+    "sell": "Sell",
+    "reserve": "Reserve",
+    "release": "Release",
+    "relist": "Put back on sale",
+    "editPrice": "Edit price",
+    "withdraw": "Withdraw",
+    "customerPhone": "Customer phone",
+    "customerName": "Customer name",
+    "holdUntil": "Hold until",
+    "soldPrice": "Sold for (₹)",
+    "received": "Received now (₹)",
+    "balanceToDues": "{amount} balance will go to Dues for recovery.",
+    "balanceDueOn": "Balance due on",
+    "noMoneyNote": "Agrodesk doesn't handle payment. Record what the customer paid you.",
+    "confirmReserve": "Reserve",
+    "confirmSell": "Mark sold",
+    "kind": {
+      "tractor": "Tractor",
+      "implement": "Implement"
+    },
+    "condition": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "needs_work": "Needs work"
+    },
+    "status": {
+      "available": "Available",
+      "reserved": "Reserved",
+      "sold": "Sold",
+      "withdrawn": "Withdrawn"
+    },
+    "view": {
+      "open": "In stock",
+      "sold": "Sold",
+      "withdrawn": "Withdrawn"
+    },
+    "err": {
+      "invalid_transition": "That step isn't allowed now. Refresh and try again.",
+      "received_exceeds_price": "Received can't be more than the price.",
+      "balance_due_in_past": "Balance date can't be in the past.",
+      "reserve_until_past": "Hold date can't be in the past.",
+      "acquired_in_future": "Date can't be in the future.",
+      "stock_sold": "This item is sold.",
+      "too_many_photos": "Photo limit reached.",
+      "unsupported_image": "Use a JPG, PNG or WebP photo.",
+      "image_too_large": "Photo is too large (max 8 MB).",
+      "invalid_phone": "Check the phone number.",
+      "purchase_price_owner_only": "Only the owner can set the bought-for price."
     }
   }
 }
