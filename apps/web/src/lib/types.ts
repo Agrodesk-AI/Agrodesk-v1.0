@@ -356,3 +356,52 @@ export interface ServiceArea {
   name_en: string;
   is_home: boolean;
 }
+
+// ---- used stock (apps/api/app/schemas/stock.py) ----
+export type StockKind = "tractor" | "implement";
+export type StockCondition = "excellent" | "good" | "fair" | "needs_work";
+export type StockStatus = "available" | "reserved" | "sold" | "withdrawn";
+
+export interface StockPhoto {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface StockItem {
+  id: string;
+  kind: StockKind;
+  brand: string;
+  model: string;
+  year: number | null;
+  hours: number | null;
+  hp: number | null;
+  registration_no: string | null;
+  condition: StockCondition;
+  description: string | null;
+  asking_price: string;
+  purchase_price: string | null;
+  acquired_on: string;
+  days_in_stock: number;
+  status: StockStatus;
+  reserved_customer_name: string | null;
+  reserved_customer_phone: string | null;
+  reserved_until: string | null;
+  sold_customer_name: string | null;
+  sold_price: string | null;
+  sold_at: string | null;
+  withdrawn_reason: string | null;
+  due_id: string | null;
+  photos: StockPhoto[];
+  created_at: string;
+}
+
+export interface StockSummary {
+  available: number;
+  reserved: number;
+  stock_value: string;
+  aged_90: number;
+  sold_this_month: number;
+  sold_value_this_month: string;
+}

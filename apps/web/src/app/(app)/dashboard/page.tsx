@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Clock, IndianRupee, MessageCircle, RefreshCw, Wrench } from "lucide-react";
+import { AlertTriangle, Clock, IndianRupee, MessageCircle, RefreshCw, Tractor, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { fmtInr } from "@/lib/money";
-import type { Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob } from "@/lib/types";
+import type { Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, StockSummary } from "@/lib/types";
 
 function Tile({
   label,
@@ -71,15 +71,17 @@ function WorkshopDuesCard() {
   const t = useTranslations("dashboard");
   const [jobs, setJobs] = useState<ServiceJob[] | null>(null);
   const [dues, setDues] = useState<DuesSummary | null>(null);
+  const [stock, setStock] = useState<StockSummary | null>(null);
 
   useEffect(() => {
     apiJson.get<ServiceJob[]>("/v1/service/jobs").then(setJobs).catch(() => setJobs([]));
     apiJson.get<DuesSummary>("/v1/dues/summary").then(setDues).catch(() => {});
+    apiJson.get<StockSummary>("/v1/stock/summary").then(setStock).catch(() => {});
   }, []);
 
   const ready = jobs?.filter((j) => j.status === "ready").length ?? 0;
   return (
-    <div className="grid grid-cols-2 gap-3" data-testid="workshop-dues">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3" data-testid="workshop-dues">
       <Link href="/service">
         <Card className="h-full space-y-1 p-3 hover:border-primary">
           <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -100,6 +102,22 @@ function WorkshopDuesCard() {
               <AlertTriangle className="h-3 w-3 text-danger" aria-hidden />
             )}
             {dues ? t("duesOverdue", { amount: fmtInr(dues.overdue) }) : ""}
+          </p>
+        </Card>
+      </Link>
+      <Link href="/stock">
+        <Card className="h-full space-y-1 p-3 hover:border-primary">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <Tractor className="h-3.5 w-3.5" /> {t("usedStock")}
+          </p>
+          <p className="text-2xl font-semibold tabular-nums">
+            {stock ? stock.available + stock.reserved : "…"}
+          </p>
+          <p className="flex items-center gap-1 text-xs text-muted">
+            {stock && stock.aged_90 > 0 && (
+              <AlertTriangle className="h-3 w-3 text-danger" aria-hidden />
+            )}
+            {stock ? t("stockAged", { value: fmtInr(stock.stock_value), n: stock.aged_90 }) : ""}
           </p>
         </Card>
       </Link>

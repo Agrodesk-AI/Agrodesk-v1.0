@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
+    # Media (used-stock photos)
+    media_dir: str = "./var/media"
+    media_max_upload_bytes: int = 8 * 1024 * 1024
+    media_max_side: int = 1600
+    media_url_ttl_seconds: int = 3600
+    stock_max_photos: int = 8
     # Lead routing (design §3.3)
     lead_routing_sla_hours: float = 4.0  # business hours before re-route
     lead_routing_max_reroutes: int = 3
