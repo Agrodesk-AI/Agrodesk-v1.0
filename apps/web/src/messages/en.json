@@ -7,7 +7,9 @@
     "leads": "Leads",
     "add": "Add",
     "profile": "Profile",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "service": "Service",
+    "dues": "Dues"
   },
   "common": {
     "loading": "Loading…",
@@ -41,7 +43,14 @@
     "addLead": "Add a lead",
     "markOutcome": "Mark outcome",
     "openLead": "Open lead",
-    "due": "Due {time}"
+    "due": "Due {time}",
+    "kind": {
+      "follow_up": "Lead follow-up",
+      "service_reminder": "Service reminder",
+      "dues_followup": "Dues follow-up"
+    },
+    "call": "Call",
+    "open": "Open"
   },
   "leads": {
     "title": "Leads",
@@ -91,8 +100,17 @@
       "visit_planned": "Visit planned",
       "price_issue": "Price issue",
       "bought_elsewhere": "Bought elsewhere",
-      "not_interested": "Not interested"
-    }
+      "not_interested": "Not interested",
+      "booked": "Booked a service",
+      "not_needed": "Not needed",
+      "sold_tractor": "Sold the tractor",
+      "promised_to_pay": "Promised to pay",
+      "paid": "Paid",
+      "refused": "Refused",
+      "dispute": "Disputes amount"
+    },
+    "promiseDate": "Promised to pay on",
+    "paidHint": "Next, record the payment on the due."
   },
   "stage": {
     "new": "New",
@@ -478,6 +496,155 @@
     "off": "Off",
     "sendAt": "Send at",
     "preview": "Preview",
-    "hidePreview": "Hide preview"
+    "hidePreview": "Hide preview",
+    "workshop": "Workshop jobs",
+    "jobsReady": "{n} ready for pickup",
+    "duesOutstanding": "Dues outstanding",
+    "duesOverdue": "{amount} overdue"
+  },
+  "service": {
+    "title": "Service",
+    "newJob": "New job",
+    "openJob": "Open job card",
+    "viewActive": "In workshop",
+    "viewDelivered": "Delivered",
+    "empty": "No jobs here",
+    "emptyBody": "Open a job card when a tractor comes in.",
+    "noAccess": "Only the owner and service staff can see jobs.",
+    "loadFailed": "Couldn't load. Try again.",
+    "saveFailed": "Couldn't save. Try again.",
+    "phone": "Customer phone",
+    "customerName": "Customer name",
+    "tractorModel": "Tractor model",
+    "regNo": "Registration no.",
+    "hourMeter": "Hour meter",
+    "complaint": "Complaint",
+    "estimate": "Estimate (₹)",
+    "promised": "Promised {time}",
+    "promisedLabel": "Promised by",
+    "assigned": "Mechanic",
+    "call": "Call",
+    "workDone": "Work done",
+    "finalBill": "Final bill (₹)",
+    "paidNow": "Paid at counter (₹)",
+    "deliveredAt": "Delivered",
+    "nextService": "Next service",
+    "balanceDue": "Balance",
+    "openDue": "Open due",
+    "deliverTitle": "Deliver tractor",
+    "balanceToDues": "{amount} unpaid will be added to Dues for follow-up.",
+    "inDays": "In {n} days",
+    "noReminder": "No reminder",
+    "confirmDeliver": "Mark delivered",
+    "cancelTitle": "Cancel job",
+    "cancelReason": "Reason",
+    "confirmCancel": "Cancel job",
+    "type": {
+      "free_service": "Free service",
+      "paid_service": "Paid service",
+      "warranty": "Warranty",
+      "repair": "Repair",
+      "breakdown": "Breakdown"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "ready": "Ready",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "action": {
+      "in_progress": "Start work",
+      "ready": "Mark ready",
+      "delivered": "Deliver",
+      "cancelled": "Cancel",
+      "rework": "Needs rework"
+    },
+    "err": {
+      "invalid_transition": "That step isn't allowed now. Refresh and try again.",
+      "final_amount_required": "Enter the final bill.",
+      "paid_exceeds_bill": "Paid can't be more than the bill.",
+      "next_service_must_be_future": "Next service must be a future date.",
+      "cancelled_reason_required": "Give a reason.",
+      "invalid_phone": "Check the phone number.",
+      "job_closed": "This job is closed."
+    }
+  },
+  "dues": {
+    "title": "Dues",
+    "newDue": "Add due",
+    "addDue": "Add due",
+    "noAccess": "Only the owner and recovery staff can see dues.",
+    "loadFailed": "Couldn't load. Try again.",
+    "saveFailed": "Couldn't save. Try again.",
+    "outstanding": "Outstanding ({n})",
+    "overdue": "Overdue",
+    "promisedWeek": "Promised this week",
+    "collectedMonth": "Collected this month",
+    "ageing": "Ageing",
+    "all": "All",
+    "mine": "Mine only",
+    "empty": "No open dues",
+    "emptyBody": "Dues you add, and unpaid service bills, show up here.",
+    "phone": "Customer phone",
+    "customerName": "Customer name",
+    "amount": "Amount (₹)",
+    "dueOn": "Due on",
+    "description": "Note (model, invoice no.)",
+    "noPaymentsNote": "Agrodesk does not collect money. Record payments the customer made to you.",
+    "daysOverdue": "{n} days overdue",
+    "dueOnDay": "Due {day}",
+    "promisedOn": "Promised {day}",
+    "disputed": "Disputed",
+    "ofAmount": "of {amount}",
+    "balance": "Balance",
+    "assignedTo": "With {name}",
+    "lastContact": "Last contact {time}",
+    "fromJob": "From service job",
+    "call": "Call",
+    "recordPayment": "Record payment",
+    "savePayment": "Save payment",
+    "full": "Full",
+    "reference": "UTR / cheque no.",
+    "receivedOn": "Received on",
+    "payments": "Payments",
+    "noPayments": "No payments yet.",
+    "writeOff": "Write off",
+    "writeOffReason": "Write-off reason",
+    "writeOffWarn": "{amount} will be closed as not recoverable. This can't be undone.",
+    "confirmWriteOff": "Write off",
+    "kind": {
+      "tractor_balance": "Tractor balance",
+      "service_bill": "Service bill",
+      "parts": "Parts",
+      "implement": "Implement",
+      "other": "Other"
+    },
+    "bucket": {
+      "not_due": "Not due",
+      "0_30": "0–30 d",
+      "31_60": "31–60 d",
+      "61_90": "61–90 d",
+      "90_plus": "90+ d"
+    },
+    "status": {
+      "open": "Open",
+      "settled": "Settled",
+      "written_off": "Written off"
+    },
+    "mode": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "cheque": "Cheque",
+      "bank": "Bank",
+      "other": "Other"
+    },
+    "err": {
+      "payment_exceeds_balance": "Payment is more than the balance.",
+      "payment_in_future": "Payment date can't be in the future.",
+      "due_settled": "This due is already settled.",
+      "due_written_off": "This due was written off.",
+      "invalid_phone": "Check the phone number."
+    }
   }
 }
