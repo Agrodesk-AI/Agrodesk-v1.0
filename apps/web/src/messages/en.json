@@ -9,7 +9,8 @@
     "profile": "Profile",
     "dashboard": "Dashboard",
     "service": "Service",
-    "dues": "Dues"
+    "dues": "Dues",
+    "settings": "Settings"
   },
   "common": {
     "loading": "Loading…",
@@ -155,7 +156,8 @@
   },
   "profile": {
     "title": "Profile",
-    "language": "Language"
+    "language": "Language",
+    "dealerSettings": "Dealer settings"
   },
   "import": {
     "title": "Bulk import",
@@ -645,6 +647,89 @@
       "due_settled": "This due is already settled.",
       "due_written_off": "This due was written off.",
       "invalid_phone": "Check the phone number."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "ownerOnly": "Only the owner can change settings.",
+    "tab": {
+      "team": "Team",
+      "business": "Business",
+      "areas": "Service areas"
+    },
+    "loadFailed": "Couldn't load. Try again.",
+    "saveFailed": "Couldn't save. Try again.",
+    "saved": "Saved.",
+    "save": "Save",
+    "team": "Team",
+    "addPerson": "Add person",
+    "add": "Add",
+    "name": "Name",
+    "phone": "Phone",
+    "inviteNote": "They sign in with this phone number (OTP). No password needed.",
+    "role": {
+      "owner": "Owner",
+      "sales": "Sales",
+      "service": "Mechanic",
+      "recovery": "Recovery"
+    },
+    "roleHint": {
+      "owner": "Everything, including settings, dashboard and write-offs.",
+      "sales": "Leads and follow-ups.",
+      "service": "Workshop job cards and service reminders.",
+      "recovery": "Dues, payments and recovery follow-ups."
+    },
+    "roleLabel": "Role",
+    "saveRole": "Change role",
+    "inactive": "Inactive",
+    "load": "{leads} leads · {tasks} tasks",
+    "load2": "{dues} dues · {jobs} jobs",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateNote": "They can no longer sign in. History stays.",
+    "reassign": "Hand over {leads} leads, {tasks} tasks, {dues} dues and {jobs} jobs to:",
+    "nameNote": "To change the business name, contact Agrodesk.",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "verifyNote": "Agrodesk Guide leads reach you only after verification (GST or brand authorisation). Agrodesk will contact you.",
+    "brands": "Brands you sell",
+    "addBrand": "Add brand",
+    "remove": "Remove",
+    "brandsNote": "Guide leads that ask for a brand only go to dealers of that brand.",
+    "whatsapp": "Business WhatsApp number",
+    "city": "Town",
+    "customerLanguage": "Default customer language",
+    "lang": {
+      "mr": "मराठी",
+      "hi": "हिंदी",
+      "en": "English"
+    },
+    "hours": "Business hours",
+    "hoursNote": "The 4-hour response time for Guide leads only counts these hours.",
+    "day": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "closed": "Closed",
+    "areas": "Service areas",
+    "areasNote": "Tehsils you serve. Guide leads from your home tehsil come to you first.",
+    "noAreas": "No areas yet: you won't get any Agrodesk Guide leads.",
+    "home": "Home tehsil",
+    "makeHome": "Make home",
+    "state": "State",
+    "district": "District",
+    "err": {
+      "phone_taken": "This phone already has a staff login on Agrodesk.",
+      "bad_phone": "Check the phone number.",
+      "role_not_allowed": "That role isn't allowed.",
+      "last_owner": "There must be at least one active owner.",
+      "cannot_deactivate_self": "You can't deactivate yourself.",
+      "bad_reassign_target": "Pick an active person to hand work over to."
     }
   }
 }
