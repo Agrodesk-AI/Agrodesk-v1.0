@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { api } from "@/lib/api";
-import { authStore, homeFor } from "@/lib/auth";
+import { authStore, decodePrincipal, homeFor } from "@/lib/auth";
 import type { TokenPair } from "@/lib/types";
 
 type Step = "phone" | "code";
@@ -43,7 +43,7 @@ export default function LoginPage() {
         body: JSON.stringify({ phone, code }),
       });
       authStore.set(tokens);
-      router.replace(homeFor(tokens.active_kind));
+      router.replace(homeFor(tokens.active_kind, decodePrincipal(tokens.access_token)?.role));
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errors.badCode"));
     } finally {
