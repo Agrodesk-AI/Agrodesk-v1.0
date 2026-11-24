@@ -18,8 +18,12 @@ class OutboxItem(UUIDPKMixin, TimestampMixin, Base):
     lead_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("leads.id", ondelete="SET NULL")
     )
-    customer_id: Mapped[UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False
+    # Exactly one recipient: a customer, or a staff user (the owner's brief).
+    customer_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE")
+    )
+    recipient_user_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
     )
     kind: Mapped[str] = mapped_column(String(30), nullable=False)
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)

@@ -6,7 +6,8 @@
     "today": "आज",
     "leads": "लीड्स",
     "add": "नया",
-    "profile": "प्रोफ़ाइल"
+    "profile": "प्रोफ़ाइल",
+    "dashboard": "डैशबोर्ड"
   },
   "common": {
     "loading": "लोड हो रहा है…",
@@ -443,5 +444,40 @@
     "openDisputes": "{n} खुले विवाद",
     "helpfulProgress": "{goal} में से {n} उपयोगी · {peopleGoal} में से {people} किसानों से",
     "myRating": "आपकी किराया रेटिंग: {avg} ({n} रेटिंग) — यह संख्या सिर्फ़ आपको दिखती है"
+  },
+  "dashboard": {
+    "updated": "{time} पर अपडेट",
+    "refresh": "रीफ्रेश",
+    "ownerOnly": "डैशबोर्ड केवल मालिक देख सकते हैं।",
+    "loadFailed": "डैशबोर्ड लोड नहीं हुआ। फिर से कोशिश करें।",
+    "open": "खुली लीड",
+    "hot": "{n} हॉट",
+    "newToday": "आज नई",
+    "overdue": "बकाया",
+    "overdueSub": "फॉलो-अप छूटे",
+    "allClear": "कुछ बकाया नहीं",
+    "wonMonth": "इस महीने जीते",
+    "lostMonth": "{n} हारे",
+    "guideTitle": "Agrodesk Guide लीड",
+    "responseRate": "{pct}% जवाब दिया (30 दिन)",
+    "guideSummary": "{pending} प्रतीक्षा में · 30 दिन में {received} मिलीं · {lost} दूसरे डीलर को गईं",
+    "dueSoon": "{n} एक घंटे में देय",
+    "respondBy": "{time} तक जवाब दें",
+    "guideEmpty": "कोई Guide लीड प्रतीक्षा में नहीं।",
+    "overdueTitle": "बकाया फॉलो-अप",
+    "pipelineTitle": "पाइपलाइन",
+    "sourcesMonth": "इस महीने स्रोत अनुसार:",
+    "teamTitle": "आज की टीम",
+    "colName": "नाम",
+    "colOpen": "खुली",
+    "colOverdue": "बकाया",
+    "colToday": "पूरे",
+    "briefTitle": "सुबह का WhatsApp ब्रीफ",
+    "briefBody": "हर सुबह आज के आंकड़े आपके WhatsApp पर।",
+    "on": "चालू",
+    "off": "बंद",
+    "sendAt": "भेजने का समय",
+    "preview": "पूर्वावलोकन",
+    "hidePreview": "पूर्वावलोकन छिपाएं"
   }
 }
