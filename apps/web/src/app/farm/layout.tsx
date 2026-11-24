@@ -30,7 +30,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
       return;
     }
     if (p.kind !== "farmer") {
-      router.replace(homeFor(p.kind));
+      router.replace(homeFor(p.kind, p.role));
       return;
     }
     setOk(true);

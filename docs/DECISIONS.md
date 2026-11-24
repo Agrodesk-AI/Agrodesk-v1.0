@@ -150,6 +150,12 @@
 - **Schedule:** per-dealer `brief_time` (05:00–11:00 IST, 15-min steps) swept every 15 min; claimed once per dealer per IST day in `job_runs` (savepoint so a lost claim never aborts the tx); skipped if more than 3 h late.
 - **RLS kept strict on `dealers`:** tenants still cannot write their own dealer row (so nobody self-verifies). `PUT /brief-settings` uses a platform session and touches only the two brief fields on the caller's dealer.
 
+## 2026-11-24: Admin console
+- **One PWA, role-routed.** Platform admins land on `/admin` (not the dealer Today page); the dealer and farmer areas bounce them there. Guard is client-side for UX; every admin API is still `require_role("platform_admin")`.
+- **English-only** for now: internal ops tool, no farmer-facing strings.
+- **Every destructive admin action takes a note** (remove post, resolve dispute, close flag, revoke badge) so the audit trail always says why. Unverify asks for confirmation since it stops lead routing.
+- New list endpoints: `GET /v1/admin/dealers?verified=` (owner, service areas, 30-day routed count; unverified first) and `GET /v1/admin/rentals/bookings?state=disputed|resolved` (with history).
+
 ## 2026-11-22: F4 trust signals (design §3.7)
 - **Badges, not numbers, in public.** Other farmers see badge chips only. Your own numbers (progress, rental rating) appear only on your profile.
 - **trusted_renter:** ≥ 5 rentals completed by both sides (either role) in 365 d AND no open disputes. **helpful_neighbour** (new, not in design): ≥ 25 helpful marks on own published posts in 365 d from ≥ 10 distinct farmers. `trusted_seller` deferred (no private-sale flow), `verified_expert` comes with Expert Q&A.
