@@ -52,9 +52,10 @@ export function decodePrincipal(access: string | null): Principal | null {
   }
 }
 
-/** Where each profile kind lands after sign-in or a profile switch. */
-export function homeFor(kind: ProfileKind): string {
+/** Where each profile lands after sign-in or a profile switch. */
+export function homeFor(kind: ProfileKind, role?: string | null): string {
   if (kind === "farmer") return "/farm";
   if (kind === "account") return "/onboarding";
+  if (role === "platform_admin") return "/admin";
   return "/today";
 }
