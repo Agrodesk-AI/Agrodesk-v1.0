@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   List,
   Plus,
+  Settings,
   User,
   Wrench,
   type LucideIcon,
@@ -17,7 +18,15 @@ import {
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-type NavKey = "dashboard" | "today" | "leads" | "add" | "service" | "dues" | "profile";
+type NavKey =
+  | "dashboard"
+  | "today"
+  | "leads"
+  | "add"
+  | "service"
+  | "dues"
+  | "settings"
+  | "profile";
 type NavItem = {
   href: string;
   key: NavKey;
@@ -37,6 +46,7 @@ const allNavItems: NavItem[] = [
   { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
   { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
   { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
+  { href: "/settings", key: "settings", Icon: Settings, roles: ["owner"], secondary: true },
   { href: "/profile", key: "profile", Icon: User },
 ];
 

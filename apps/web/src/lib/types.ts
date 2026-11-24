@@ -318,3 +318,41 @@ export interface DuesSummary {
   collected_this_month: string;
   buckets: { bucket: Exclude<DueBucket, "closed">; count: number; balance: string }[];
 }
+
+// ---- dealer settings (apps/api/app/schemas/user.py, dashboard.py, routing.py) ----
+export type StaffRole = "owner" | "sales" | "recovery" | "service";
+
+export interface StaffMember {
+  id: string;
+  dealer_id: string | null;
+  name: string;
+  phone: string;
+  role: StaffRole;
+  active: boolean;
+  open_leads: number;
+  pending_tasks: number;
+  open_dues: number;
+  active_jobs: number;
+}
+
+export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export interface DealerProfile {
+  id: string;
+  name: string;
+  brands: string[];
+  city: string | null;
+  district: string | null;
+  state: string | null;
+  default_language: string;
+  whatsapp_number: string | null;
+  business_hours: Record<Weekday, [string, string] | null>;
+  verified: boolean;
+  status: string;
+}
+
+export interface ServiceArea {
+  tehsil_id: number;
+  name_en: string;
+  is_home: boolean;
+}
