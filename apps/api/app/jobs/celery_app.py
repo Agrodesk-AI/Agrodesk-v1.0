@@ -14,6 +14,7 @@ celery_app = Celery(
         "app.jobs.trust",
         "app.jobs.brief",
         "app.jobs.service",
+        "app.jobs.agent",
     ],
 )
 celery_app.conf.update(
@@ -59,5 +60,9 @@ celery_app.conf.beat_schedule = {
     "outbox-process-every-minute": {
         "task": "app.jobs.outbox.process_pending",
         "schedule": 60.0,  # seconds
+    },
+    "agent-sweep-every-minute": {
+        "task": "app.jobs.agent.sweep_unprocessed",
+        "schedule": 60.0,
     },
 }
