@@ -6,7 +6,8 @@
     "today": "Today",
     "leads": "Leads",
     "add": "Add",
-    "profile": "Profile"
+    "profile": "Profile",
+    "dashboard": "Dashboard"
   },
   "common": {
     "loading": "Loading…",
@@ -443,5 +444,40 @@
     "openDisputes": "{n} open dispute(s)",
     "helpfulProgress": "{n} of {goal} helpful marks · from {people} of {peopleGoal} farmers",
     "myRating": "Your rental rating: {avg} from {n} ratings (only you see this number)"
+  },
+  "dashboard": {
+    "updated": "Updated {time}",
+    "refresh": "Refresh",
+    "ownerOnly": "Only the owner can see the dashboard.",
+    "loadFailed": "Couldn't load the dashboard. Try again.",
+    "open": "Open leads",
+    "hot": "{n} hot",
+    "newToday": "New today",
+    "overdue": "Overdue",
+    "overdueSub": "follow-ups missed",
+    "allClear": "Nothing overdue",
+    "wonMonth": "Won this month",
+    "lostMonth": "{n} lost",
+    "guideTitle": "Agrodesk Guide leads",
+    "responseRate": "{pct}% answered (30 days)",
+    "guideSummary": "{pending} waiting · {received} received in 30 days · {lost} re-routed away",
+    "dueSoon": "{n} due within an hour",
+    "respondBy": "Respond by {time}",
+    "guideEmpty": "No Guide leads waiting.",
+    "overdueTitle": "Overdue follow-ups",
+    "pipelineTitle": "Pipeline",
+    "sourcesMonth": "This month by source:",
+    "teamTitle": "Team today",
+    "colName": "Name",
+    "colOpen": "Open",
+    "colOverdue": "Overdue",
+    "colToday": "Done",
+    "briefTitle": "Morning WhatsApp brief",
+    "briefBody": "Today's numbers on your WhatsApp every morning.",
+    "on": "On",
+    "off": "Off",
+    "sendAt": "Send at",
+    "preview": "Preview",
+    "hidePreview": "Hide preview"
   }
 }

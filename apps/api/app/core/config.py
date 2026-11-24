@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     whatsapp_webhook_secret: str = "dev-whatsapp-secret"
     whatsapp_session_window_hours: int = 24
     outbox_max_attempts: int = 6
+    # Agrodesk's own WA number: staff messages (owner brief) come from us, not the dealer.
+    platform_whatsapp_number: str = ""
     # Knowledge base
     embedding_provider: str = "fake"  # fake | openai | voyage | cohere | …
     embedding_dims: int = 384
