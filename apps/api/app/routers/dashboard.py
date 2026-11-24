@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.business_hours import DEFAULT as DEFAULT_HOURS
 from app.deps.auth import require_role
 from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Dealer, User
@@ -14,7 +15,10 @@ from app.schemas.dashboard import (
     BriefSettingsIn,
     BriefSettingsOut,
     DashboardOut,
+    DealerProfileIn,
+    DealerProfileOut,
 )
+from app.security.phone import normalize_phone
 from app.services import brief_service, dashboard_service
 
 router = APIRouter(prefix="/v1/dealer", tags=["dealer"])
@@ -73,3 +77,52 @@ async def brief_preview(
     dealer = await _dealer(session, principal)
     me = await session.get(User, UUID(principal["user_id"]))
     return BriefPreviewOut(**await brief_service.preview(session, dealer, me.name if me else ""))
+
+
+# ---------------- dealer profile (settings) ----------------
+
+
+def _profile_out(d: Dealer) -> DealerProfileOut:
+    return DealerProfileOut(
+        id=d.id,
+        name=d.name,
+        brands=d.brands or [],
+        city=d.city,
+        district=d.district,
+        state=d.state,
+        default_language=d.default_language,
+        whatsapp_number=d.whatsapp_number,
+        business_hours=d.business_hours or DEFAULT_HOURS,
+        verified=d.verified_at is not None,
+        status=d.status,
+    )
+
+
+@router.get("/profile", response_model=DealerProfileOut)
+async def get_profile(
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> DealerProfileOut:
+    return _profile_out(await _dealer(session, principal))
+
+
+@router.put("/profile", response_model=DealerProfileOut)
+async def put_profile(
+    body: DealerProfileIn,
+    principal: dict = Depends(owner_only),
+    # admin-write table (see put_brief_settings); only these fields, own dealer only.
+    # Name, verification, status and routing cap stay with platform admins.
+    session: AsyncSession = Depends(get_session_platform),
+) -> DealerProfileOut:
+    dealer = await _dealer(session, principal)
+    try:
+        wa = normalize_phone(body.whatsapp_number) if body.whatsapp_number else None
+    except ValueError:
+        raise HTTPException(422, "bad_phone") from None
+    dealer.brands = body.brands
+    dealer.city = body.city
+    dealer.default_language = body.default_language
+    dealer.whatsapp_number = wa
+    dealer.business_hours = body.business_hours
+    await session.flush()
+    return _profile_out(dealer)

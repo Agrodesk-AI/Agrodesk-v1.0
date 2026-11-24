@@ -115,6 +115,13 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-24: D3 dealer settings
+- **Never lock a dealer out:** at least one active owner at all times (role change and deactivation both checked); an owner can't deactivate themselves.
+- **Deactivation hands work over** in the same transaction: open leads, pending tasks, open dues and active service jobs move to one chosen active user of the dealer (default: the acting owner). Nothing is orphaned on a person who can't sign in.
+- **One staff login per phone** stays (global unique `users.phone`); invite reports `phone_taken` (409).
+- **Owner-editable profile fields only:** brands, WhatsApp number, town, default customer language, business hours. Name, verification, status and routing cap stay with platform admins. Written through a platform session scoped to the caller's dealer (same pattern as brief settings) so `dealers` keeps admin-only RLS writes.
+- **Business hours validated server-side** (known days, close after open, at least one open day) because they drive the Guide routing SLA.
+
 ## 2026-11-24: D2 service job cards + dues recovery
 - **Money never moves through Agrodesk** (v1 trade-off 11). Dues are a ledger; staff record payments the customer made to the dealer (cash / UPI / cheque / bank + reference). No payment links, no customer debt messages from us.
 - **Balance is stored, not summed on read**, and kept honest by DB CHECKs (`0 <= balance <= amount`, settled ⇒ balance 0, written_off ⇒ reason). Overpayment and future-dated payments are refused (422).
