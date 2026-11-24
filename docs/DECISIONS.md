@@ -115,6 +115,14 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-24: D4 used-tractor inventory
+- **Photos never stored as uploaded.** Pillow decodes every file (non-images and decompression bombs rejected), applies EXIF orientation, then re-encodes JPEG without metadata (phone photos carry GPS), longest side 1600 px. Max 8 per item, 8 MB per upload.
+- **Storage adapter** (`put/get/delete`), local disk under `MEDIA_DIR` for the pilot; keys are `{dealer_id}/{uuid}.jpg`, validated by regex + resolved-path check (no traversal). Swap to S3/R2 without touching callers.
+- **Signed, expiring media URLs** (HMAC over key + expiry, 1 h) instead of bearer-auth image routes: `<img src>` cannot send headers, and the same URLs can later go to farmer-side browsing without exposing the bucket.
+- **Purchase price is owner-only** in and out: hidden from sales in every response, dropped if sales sends it on create, 403 on edit. Margin shown to owners only.
+- **Sale with balance -> due**, same pattern as service delivery: one due per stock item (partial unique index on `customer_dues.stock_id`), assigned to the least-loaded recovery user, due in 30 days by default.
+- **Days in stock** counts from `acquired_on` (editable at create, never future); 90+ days is flagged on the list, summary and owner dashboard.
+
 ## 2026-11-24: D3 dealer settings
 - **Never lock a dealer out:** at least one active owner at all times (role change and deactivation both checked); an owner can't deactivate themselves.
 - **Deactivation hands work over** in the same transaction: open leads, pending tasks, open dues and active service jobs move to one chosen active user of the dealer (default: the acting owner). Nothing is orphaned on a person who can't sign in.

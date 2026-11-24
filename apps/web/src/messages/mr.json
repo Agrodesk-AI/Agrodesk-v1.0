@@ -10,7 +10,8 @@
     "dashboard": "डॅशबोर्ड",
     "service": "सर्व्हिस",
     "dues": "थकबाकी",
-    "settings": "सेटिंग्ज"
+    "settings": "सेटिंग्ज",
+    "stock": "जुना स्टॉक"
   },
   "common": {
     "loading": "लोड होत आहे…",
@@ -502,7 +503,9 @@
     "workshop": "वर्कशॉप जॉब",
     "jobsReady": "{n} डिलिव्हरीसाठी तयार",
     "duesOutstanding": "एकूण थकबाकी",
-    "duesOverdue": "{amount} मुदत संपली"
+    "duesOverdue": "{amount} मुदत संपली",
+    "usedStock": "जुना स्टॉक",
+    "stockAged": "{value} · {n} 90 दिवसांपेक्षा जास्त"
   },
   "service": {
     "title": "सर्व्हिस",
@@ -730,6 +733,99 @@
       "last_owner": "किमान एक सक्रिय मालक हवा.",
       "cannot_deactivate_self": "तुम्ही स्वतःला निष्क्रिय करू शकत नाही.",
       "bad_reassign_target": "काम सोपवण्यासाठी सक्रिय व्यक्ती निवडा."
+    }
+  },
+  "stock": {
+    "title": "जुना स्टॉक",
+    "add": "स्टॉक जोडा",
+    "addAndPhotos": "जोडा, मग फोटो",
+    "noAccess": "जुना स्टॉक फक्त मालक आणि सेल्स पाहू शकतात.",
+    "loadFailed": "लोड झाले नाही. पुन्हा प्रयत्न करा.",
+    "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
+    "available": "उपलब्ध",
+    "reserved": "राखीव",
+    "stockValue": "स्टॉक किंमत (मागणी)",
+    "soldMonth": "या महिन्यात विकले",
+    "agedWarn": "{n} स्टॉकमध्ये 90 दिवसांपेक्षा जास्त. किंमत कमी करण्याचा विचार करा.",
+    "empty": "इथे काही नाही",
+    "emptyBody": "एक्सचेंज किंवा विकत घेतलेले ट्रॅक्टर आणि अवजारे जोडा.",
+    "brand": "ब्रँड",
+    "model": "मॉडेल",
+    "year": "वर्ष",
+    "hours": "तास",
+    "hoursShort": "{n} ता",
+    "regNo": "नोंदणी क्र.",
+    "asking": "मागणी किंमत (₹)",
+    "purchase": "खरेदी किंमत (₹)",
+    "purchaseNote": "खरेदी किंमत फक्त मालकाला दिसते.",
+    "days": "{n} दिवस",
+    "inStock": "स्टॉकमध्ये",
+    "sinceDays": "{day} पासून · {n} दिवस",
+    "margin": "मार्जिन",
+    "marginAtAsking": "मागणी किमतीवर मार्जिन",
+    "noPhotos": "अजून फोटो नाहीत",
+    "addPhoto": "जोडा",
+    "uploading": "{n} बाकी",
+    "makeCover": "कव्हर",
+    "deletePhoto": "फोटो काढा",
+    "photoNote": "जास्तीत जास्त {n} फोटो. फोटोतील लोकेशन माहिती काढली जाते.",
+    "reservedFor": "कोणासाठी राखीव",
+    "until": "{day} पर्यंत",
+    "soldTo": "कोणाला विकले",
+    "soldAt": "विक्री तारीख",
+    "balance": "बाकी",
+    "openDue": "थकबाकी उघडा",
+    "inDues": "थकबाकीत",
+    "withdrawReason": "कारण",
+    "sell": "विका",
+    "reserve": "राखीव ठेवा",
+    "release": "राखीव सोडा",
+    "relist": "पुन्हा विक्रीला",
+    "editPrice": "किंमत बदला",
+    "withdraw": "काढून घ्या",
+    "customerPhone": "ग्राहक फोन",
+    "customerName": "ग्राहकाचे नाव",
+    "holdUntil": "कधीपर्यंत ठेवायचे",
+    "soldPrice": "विक्री किंमत (₹)",
+    "received": "आता मिळाले (₹)",
+    "balanceToDues": "{amount} बाकी, वसुलीसाठी थकबाकीत जाईल.",
+    "balanceDueOn": "बाकीची देय तारीख",
+    "noMoneyNote": "Agrodesk पेमेंट हाताळत नाही. ग्राहकाने तुम्हाला दिलेले नोंदवा.",
+    "confirmReserve": "राखीव ठेवा",
+    "confirmSell": "विकले म्हणून नोंदवा",
+    "kind": {
+      "tractor": "ट्रॅक्टर",
+      "implement": "अवजार"
+    },
+    "condition": {
+      "excellent": "उत्तम",
+      "good": "चांगला",
+      "fair": "ठीक",
+      "needs_work": "दुरुस्ती हवी"
+    },
+    "status": {
+      "available": "उपलब्ध",
+      "reserved": "राखीव",
+      "sold": "विकले",
+      "withdrawn": "काढले"
+    },
+    "view": {
+      "open": "स्टॉकमध्ये",
+      "sold": "विकले",
+      "withdrawn": "काढले"
+    },
+    "err": {
+      "invalid_transition": "ही पायरी आता शक्य नाही. रिफ्रेश करा.",
+      "received_exceeds_price": "मिळालेली रक्कम किमतीपेक्षा जास्त असू शकत नाही.",
+      "balance_due_in_past": "बाकीची तारीख मागची असू शकत नाही.",
+      "reserve_until_past": "तारीख मागची असू शकत नाही.",
+      "acquired_in_future": "तारीख भविष्यातील असू शकत नाही.",
+      "stock_sold": "हे विकले गेले आहे.",
+      "too_many_photos": "फोटो मर्यादा पूर्ण.",
+      "unsupported_image": "JPG, PNG किंवा WebP फोटो वापरा.",
+      "image_too_large": "फोटो खूप मोठा आहे (जास्तीत जास्त 8 MB).",
+      "invalid_phone": "फोन नंबर तपासा.",
+      "purchase_price_owner_only": "खरेदी किंमत फक्त मालक टाकू शकतात."
     }
   }
 }

@@ -93,3 +93,31 @@ export const apiJson = {
 };
 
 export { QueuedError };
+
+/** Multipart upload (photos). The browser sets the multipart boundary itself,
+ *  so no Content-Type here; not offline-queued (files don't fit the queue). */
+export async function apiUpload<T>(path: string, file: File, retry = true): Promise<T> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const headers = new Headers();
+  const token = authStore.access;
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const res = await fetch(`${BASE}${path}`, { method: "POST", body: fd, headers });
+  if (res.status === 401 && retry && (await refresh())) return apiUpload<T>(path, file, false);
+  if (!res.ok) {
+    let code = "error";
+    try {
+      const j = await res.json();
+      code = typeof j.detail === "string" ? j.detail : "error";
+    } catch {
+      // ignore
+    }
+    throw new ApiError(res.status, code);
+  }
+  return (await res.json()) as T;
+}
+
+/** Absolute URL for a signed media path returned by the API ("/v1/media/..."). */
+export function mediaUrl(path: string): string {
+  return `${BASE}${path}`;
+}

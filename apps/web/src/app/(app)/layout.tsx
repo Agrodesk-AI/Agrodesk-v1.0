@@ -11,6 +11,7 @@ import {
   List,
   Plus,
   Settings,
+  Tractor,
   User,
   Wrench,
   type LucideIcon,
@@ -25,6 +26,7 @@ type NavKey =
   | "add"
   | "service"
   | "dues"
+  | "stock"
   | "settings"
   | "profile";
 type NavItem = {
@@ -46,6 +48,7 @@ const allNavItems: NavItem[] = [
   { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
   { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
   { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
+  { href: "/stock", key: "stock", Icon: Tractor, roles: ["owner", "sales"], secondary: true },
   { href: "/settings", key: "settings", Icon: Settings, roles: ["owner"], secondary: true },
   { href: "/profile", key: "profile", Icon: User },
 ];
