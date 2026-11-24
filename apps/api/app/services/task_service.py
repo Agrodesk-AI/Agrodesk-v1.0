@@ -17,6 +17,27 @@ ALLOWED_OUTCOMES = {
 }
 
 
+def outcomes_for(task: Task) -> set[str]:
+    from app.services import dues_service, service_job_service
+
+    if task.due_id is not None:
+        return dues_service.DUES_OUTCOMES
+    if task.service_job_id is not None:
+        return service_job_service.SERVICE_OUTCOMES
+    return ALLOWED_OUTCOMES
+
+
+def suggest_for(task: Task, outcome: str, *, lead: Lead | None, now: datetime | None = None):
+    from app.services import dues_service, service_job_service
+
+    now = now or datetime.now(UTC)
+    if task.due_id is not None:
+        return dues_service.suggest(outcome, now)
+    if task.service_job_id is not None:
+        return service_job_service.suggest(outcome, now)
+    return suggest_next_action(outcome, lead=lead, now=now) if lead is not None else None
+
+
 class TaskError(Exception):
     pass
 
@@ -26,6 +47,10 @@ class BadOutcome(TaskError):
 
 
 class TaskNotForYou(TaskError):
+    pass
+
+
+class TaskClosed(TaskError):
     pass
 
 
@@ -67,15 +92,27 @@ async def mark_outcome(
     outcome: str,
     next_action_at: datetime | None = None,
 ) -> Task:
-    if outcome not in ALLOWED_OUTCOMES:
+    if outcome not in outcomes_for(task):
         raise BadOutcome(outcome)
     if task.user_id != acting_user_id:
         raise TaskNotForYou()
+    if task.status != "pending":
+        raise TaskClosed()
 
     now = datetime.now(UTC)
     task.status = "done"
     task.outcome = outcome
     task.completed_at = now
+
+    if task.due_id is not None or task.service_job_id is not None:
+        from app.services import dues_service, service_job_service
+
+        mod = dues_service if task.due_id is not None else service_job_service
+        await mod.apply_outcome(
+            session, task=task, outcome=outcome, next_action_at=next_action_at, now=now
+        )
+        await session.flush()
+        return task
 
     if task.lead_id is not None:
         lead = await session.scalar(select(Lead).where(Lead.id == task.lead_id))

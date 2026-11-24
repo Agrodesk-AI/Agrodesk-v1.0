@@ -115,6 +115,17 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-24: D2 service job cards + dues recovery
+- **Money never moves through Agrodesk** (v1 trade-off 11). Dues are a ledger; staff record payments the customer made to the dealer (cash / UPI / cheque / bank + reference). No payment links, no customer debt messages from us.
+- **Balance is stored, not summed on read**, and kept honest by DB CHECKs (`0 <= balance <= amount`, settled ⇒ balance 0, written_off ⇒ reason). Overpayment and future-dated payments are refused (422).
+- **Reuse tasks for both workflows** (new `tasks.service_job_id`, `tasks.due_id`; at most one subject per task) so mechanics and recovery staff work from the same Today list. Allowed outcomes and the suggested next date depend on the task type; a closed task can't be marked again (409).
+- **One pending follow-up per open due.** Created with the due (at its due date, 10:00 IST, never in the past), rescheduled by each outcome, moved with the due on reassignment, and skipped when the due settles or is written off. A dispute hands the next follow-up to the owner.
+- **Default recovery assignee** = active `recovery` user with the fewest open dues; else the owner.
+- **Delivery creates the bill due**: an unpaid balance at delivery becomes a `service_bill` due (due in 7 days), one per job (partial unique index).
+- **Service reminders**: staff task 3 days before the next-service date; customer WhatsApp template only with `consent_whatsapp` and no opt-out. Each due job is marked processed whether or not it was sent, so no-consent customers aren't re-scanned daily.
+- **Roles**: service jobs = owner + service; dues = owner + recovery; write-off = owner only. Leads nav is hidden from service/recovery staff. The owner's 5-slot mobile bar is unchanged; Service and Dues are reached from a dashboard card (and the desktop sidebar).
+- **Job numbers** are per dealer (`max + 1` under a unique key, retried on conflict); fine at pilot volume.
+
 ## 2026-11-24: D1 owner dashboard + daily brief (design v1 §1.1, §3.5)
 - **Owner only.** Dashboard, brief settings and preview require role `owner`; staff keep Today/Leads.
 - **Live aggregates, no cache yet.** Pilot scale (≤5 dealers) makes a few indexed COUNTs cheap; the 5-min cache / read replica from design §3.6 waits until it hurts.

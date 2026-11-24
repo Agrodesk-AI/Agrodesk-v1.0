@@ -2,25 +2,72 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Phone, MessageCircle } from "lucide-react";
+import { IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
 import { apiJson } from "@/lib/api";
+import { authStore, decodePrincipal } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { OutcomeSheet } from "@/components/outcome-sheet";
 import { fmtTime } from "@/lib/dates";
-import type { Lead, Task } from "@/lib/types";
+import { fmtDay, fmtInr } from "@/lib/money";
+import type { Due, Lead, ServiceJob, Task } from "@/lib/types";
 
-interface TaskWithLead {
-  task: Task;
-  lead: Lead | null;
+/** What a task is about: a lead follow-up, a service reminder, or a dues follow-up. */
+interface Subject {
+  title: string;
+  subtitle?: string;
+  href: string | null;
+  phone: string | null;
+  kind: "lead" | "service" | "dues";
 }
+
+interface Item {
+  task: Task;
+  subject: Subject | null;
+}
+
+async function loadSubject(task: Task): Promise<Subject | null> {
+  try {
+    if (task.due_id) {
+      const d = await apiJson.get<Due>(`/v1/dues/${task.due_id}`);
+      return {
+        kind: "dues",
+        title: d.customer_name,
+        subtitle: `${fmtInr(d.balance)}${d.promised_on ? ` · ${fmtDay(d.promised_on)}` : ""}`,
+        href: `/dues/${d.id}`,
+        phone: d.customer_phone,
+      };
+    }
+    if (task.service_job_id) {
+      const j = await apiJson.get<ServiceJob>(`/v1/service/jobs/${task.service_job_id}`);
+      return {
+        kind: "service",
+        title: j.customer_name,
+        subtitle: `${j.tractor_model} · ${fmtDay(j.next_service_due_on)}`,
+        href: `/service/${j.id}`,
+        phone: j.customer_phone,
+      };
+    }
+    if (task.lead_id) {
+      const l = await apiJson.get<Lead>(`/v1/leads/${task.lead_id}`);
+      return { kind: "lead", title: l.model_interest ?? "", href: `/leads/${l.id}`, phone: null };
+    }
+  } catch {
+    // fall through: show the task without its subject
+  }
+  return null;
+}
+
+const ICONS = { service: Wrench, dues: IndianRupee } as const;
 
 export default function TodayPage() {
   const t = useTranslations("today");
   const common = useTranslations("common");
-  const [items, setItems] = useState<TaskWithLead[]>([]);
+  const router = useRouter();
+  const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [outcomeFor, setOutcomeFor] = useState<Task | null>(null);
 
@@ -28,18 +75,7 @@ export default function TodayPage() {
     setLoading(true);
     try {
       const tasks = await apiJson.get<Task[]>("/v1/tasks/today");
-      const enriched = await Promise.all(
-        tasks.map(async (task) => {
-          if (!task.lead_id) return { task, lead: null };
-          try {
-            const lead = await apiJson.get<Lead>(`/v1/leads/${task.lead_id}`);
-            return { task, lead };
-          } catch {
-            return { task, lead: null };
-          }
-        }),
-      );
-      setItems(enriched);
+      setItems(await Promise.all(tasks.map(async (task) => ({ task, subject: await loadSubject(task) }))));
     } finally {
       setLoading(false);
     }
@@ -48,57 +84,75 @@ export default function TodayPage() {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <p className="text-muted">{common("loading")}</p>;
-  if (items.length === 0)
+  if (items.length === 0) {
+    const role = decodePrincipal(authStore.access)?.role ?? "";
     return (
       <Empty
         title={t("empty")}
         body={t("emptyBody")}
         action={
-          <Link href="/leads/new">
-            <Button>{t("addLead")}</Button>
-          </Link>
+          ["owner", "sales"].includes(role) ? (
+            <Link href="/leads/new">
+              <Button>{t("addLead")}</Button>
+            </Link>
+          ) : undefined
         }
       />
     );
+  }
 
   return (
     <>
       <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
       <div className="space-y-3">
-        {items.map(({ task, lead }) => (
-          <Card key={task.id} className="space-y-3" data-testid="today-task">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-medium">{lead?.model_interest ?? t("openLead")}</p>
-                <p className="text-sm text-muted">{t("due", { time: fmtTime(task.due_at) })}</p>
+        {items.map(({ task, subject }) => {
+          const Icon = subject && subject.kind !== "lead" ? ICONS[subject.kind] : null;
+          return (
+            <Card key={task.id} className="space-y-3" data-testid="today-task">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="flex items-center gap-1.5 text-xs text-muted">
+                    {Icon && <Icon className="h-3.5 w-3.5" />}
+                    {t(`kind.${task.type}`)}
+                  </p>
+                  <p className="font-medium">{subject?.title || t("openLead")}</p>
+                  {subject?.subtitle && <p className="text-sm text-muted">{subject.subtitle}</p>}
+                  <p className="text-sm text-muted">{t("due", { time: fmtTime(task.due_at) })}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => setOutcomeFor(task)} className="flex-1">
-                {t("markOutcome")}
-              </Button>
-              {lead && (
-                <>
-                  <Link href={`/leads/${lead.id}`}>
-                    <Button variant="ghost" aria-label="Open">
+              <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={() => setOutcomeFor(task)} className="flex-1">
+                  {t("markOutcome")}
+                </Button>
+                {subject?.phone && (
+                  <a href={`tel:${subject.phone}`}>
+                    <Button variant="ghost" aria-label={t("call")}>
                       <Phone className="h-4 w-4" />
                     </Button>
-                  </Link>
-                  <Link href={`/leads/${lead.id}`}>
-                    <Button variant="ghost" aria-label="Open">
-                      <MessageCircle className="h-4 w-4" />
+                  </a>
+                )}
+                {subject?.href && (
+                  <Link href={subject.href}>
+                    <Button variant="ghost" aria-label={t("open")}>
+                      {subject.kind === "lead" ? <MessageCircle className="h-4 w-4" /> : t("open")}
                     </Button>
                   </Link>
-                </>
-              )}
-            </div>
-          </Card>
-        ))}
+                )}
+              </div>
+            </Card>
+          );
+        })}
       </div>
       {outcomeFor && (
         <OutcomeSheet
           task={outcomeFor}
-          onDone={() => { setOutcomeFor(null); load(); }}
+          onDone={(outcome) => {
+            const due = outcomeFor.due_id;
+            setOutcomeFor(null);
+            // "paid" on a dues call: go straight to recording the payment
+            if (outcome === "paid" && due) router.push(`/dues/${due}`);
+            else load();
+          }}
           onCancel={() => setOutcomeFor(null)}
         />
       )}

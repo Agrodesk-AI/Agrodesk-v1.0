@@ -17,6 +17,12 @@ class Task(UUIDPKMixin, TimestampMixin, Base):
     lead_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("leads.id", ondelete="CASCADE")
     )
+    service_job_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("service_jobs.id", ondelete="CASCADE")
+    )
+    due_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("customer_dues.id", ondelete="CASCADE")
+    )
     user_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )

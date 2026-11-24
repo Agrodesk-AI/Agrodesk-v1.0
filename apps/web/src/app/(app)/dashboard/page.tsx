@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Clock, MessageCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, Clock, IndianRupee, MessageCircle, RefreshCw, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { Dashboard, BriefSettings, BriefPreview } from "@/lib/types";
+import { fmtInr } from "@/lib/money";
+import type { Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob } from "@/lib/types";
 
 function Tile({
   label,
@@ -62,6 +63,47 @@ function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Owner's jump-off into the workshop board and the dues ledger (they sit outside the mobile bar). */
+function WorkshopDuesCard() {
+  const t = useTranslations("dashboard");
+  const [jobs, setJobs] = useState<ServiceJob[] | null>(null);
+  const [dues, setDues] = useState<DuesSummary | null>(null);
+
+  useEffect(() => {
+    apiJson.get<ServiceJob[]>("/v1/service/jobs").then(setJobs).catch(() => setJobs([]));
+    apiJson.get<DuesSummary>("/v1/dues/summary").then(setDues).catch(() => {});
+  }, []);
+
+  const ready = jobs?.filter((j) => j.status === "ready").length ?? 0;
+  return (
+    <div className="grid grid-cols-2 gap-3" data-testid="workshop-dues">
+      <Link href="/service">
+        <Card className="h-full space-y-1 p-3 hover:border-primary">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <Wrench className="h-3.5 w-3.5" /> {t("workshop")}
+          </p>
+          <p className="text-2xl font-semibold tabular-nums">{jobs?.length ?? "…"}</p>
+          <p className="text-xs text-muted">{t("jobsReady", { n: ready })}</p>
+        </Card>
+      </Link>
+      <Link href="/dues">
+        <Card className="h-full space-y-1 p-3 hover:border-primary">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <IndianRupee className="h-3.5 w-3.5" /> {t("duesOutstanding")}
+          </p>
+          <p className="text-2xl font-semibold tabular-nums">{dues ? fmtInr(dues.outstanding) : "…"}</p>
+          <p className="flex items-center gap-1 text-xs text-muted">
+            {dues && Number(dues.overdue) > 0 && (
+              <AlertTriangle className="h-3 w-3 text-danger" aria-hidden />
+            )}
+            {dues ? t("duesOverdue", { amount: fmtInr(dues.overdue) }) : ""}
+          </p>
+        </Card>
+      </Link>
+    </div>
   );
 }
 
@@ -218,6 +260,8 @@ export default function DashboardPage() {
           sub={t("lostMonth", { n: totals.lost_mtd })}
         />
       </div>
+
+      <WorkshopDuesCard />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-3" data-testid="guide-card">

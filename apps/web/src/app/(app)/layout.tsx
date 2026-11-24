@@ -4,25 +4,43 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckSquare, LayoutDashboard, List, Plus, User, type LucideIcon } from "lucide-react";
+import {
+  CheckSquare,
+  IndianRupee,
+  LayoutDashboard,
+  List,
+  Plus,
+  User,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
+type NavKey = "dashboard" | "today" | "leads" | "add" | "service" | "dues" | "profile";
 type NavItem = {
   href: string;
-  key: "dashboard" | "today" | "leads" | "add" | "profile";
+  key: NavKey;
   Icon: LucideIcon;
   primary?: boolean;
-  ownerOnly?: boolean;
+  /** Roles that see it; omitted = every staff role. */
+  roles?: string[];
+  /** Dropped from the 5-slot mobile bar when it would overflow (still in the sidebar). */
+  secondary?: boolean;
 };
 
+const LEADS_ROLES = ["owner", "sales", "platform_admin"];
 const allNavItems: NavItem[] = [
-  { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, ownerOnly: true },
+  { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, roles: ["owner"] },
   { href: "/today", key: "today", Icon: CheckSquare },
-  { href: "/leads", key: "leads", Icon: List },
-  { href: "/leads/new", key: "add", Icon: Plus, primary: true },
+  { href: "/leads", key: "leads", Icon: List, roles: LEADS_ROLES },
+  { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
+  { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
+  { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
   { href: "/profile", key: "profile", Icon: User },
 ];
+
+const MOBILE_SLOTS = 5;
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -49,7 +67,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
   }
 
-  const navItems = allNavItems.filter((n) => !n.ownerOnly || principal?.role === "owner");
+  const navItems = allNavItems.filter((n) => !n.roles || n.roles.includes(principal?.role ?? ""));
+  // "/service/123" highlights Service; "/leads/new" is the Add button, not Leads.
+  const isActive = (href: string) =>
+    pathname === href ||
+    (pathname.startsWith(`${href}/`) && !(href === "/leads" && pathname === "/leads/new"));
+  const mobileItems =
+    navItems.length > MOBILE_SLOTS ? navItems.filter((n) => !n.secondary) : navItems;
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-5xl pb-20 md:flex md:gap-6 md:pb-6">
@@ -62,7 +86,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-black/5",
-                pathname === href && "bg-primary/10 text-primary",
+                isActive(href) && "bg-primary/10 text-primary",
               )}
             >
               <Icon className="h-5 w-5" /> {nav(key)}
@@ -72,8 +96,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
       <main className="flex-1 px-4 pt-4 md:px-0 md:pt-6">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden">
-        {navItems.map(({ href, key, Icon, primary }) => {
-          const active = pathname === href;
+        {mobileItems.map(({ href, key, Icon, primary }) => {
+          const active = isActive(href);
           if (primary) {
             return (
               <Link

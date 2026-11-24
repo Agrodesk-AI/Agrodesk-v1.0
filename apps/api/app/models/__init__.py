@@ -25,11 +25,13 @@ from app.models.rental import (
 )
 from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.outbox import OutboxItem
+from app.models.service import CustomerDue, DuePayment, ServiceJob
 from app.models.task import Task
 from app.models.trust import FarmerBadge, TrustFlag
 from app.models.user import User
 
 __all__ = [
+    "CustomerDue", "DuePayment", "ServiceJob",
     "Account", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
     "RentalNeed", "RentalRating", "BuyingInterest", "FarmerConsent", "LeadRoute", "DealerServiceArea", "District", "Farmer", "State", "Tehsil",
     "TehsilNeighbour", "Village", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
