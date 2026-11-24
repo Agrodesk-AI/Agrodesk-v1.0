@@ -19,6 +19,7 @@ from app.routers import (
     me,
     rentals,
     routing,
+    service,
     tasks,
     trust,
     users,
@@ -58,6 +59,8 @@ app.include_router(community.admin_router)
 app.include_router(trust.router)
 app.include_router(trust.admin_router)
 app.include_router(dashboard.router)
+app.include_router(service.jobs_router)
+app.include_router(service.dues_router)
 
 
 @app.get("/health")

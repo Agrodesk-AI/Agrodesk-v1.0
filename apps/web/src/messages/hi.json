@@ -7,7 +7,9 @@
     "leads": "लीड्स",
     "add": "नया",
     "profile": "प्रोफ़ाइल",
-    "dashboard": "डैशबोर्ड"
+    "dashboard": "डैशबोर्ड",
+    "service": "सर्विस",
+    "dues": "बकाया"
   },
   "common": {
     "loading": "लोड हो रहा है…",
@@ -41,7 +43,14 @@
     "addLead": "लीड जोड़ें",
     "markOutcome": "नतीजा दर्ज करें",
     "openLead": "लीड खोलें",
-    "due": "समय: {time}"
+    "due": "समय: {time}",
+    "kind": {
+      "follow_up": "लीड फॉलो-अप",
+      "service_reminder": "सर्विस रिमाइंडर",
+      "dues_followup": "बकाया फॉलो-अप"
+    },
+    "call": "कॉल",
+    "open": "खोलें"
   },
   "leads": {
     "title": "लीड्स",
@@ -91,8 +100,17 @@
       "visit_planned": "मुलाक़ात तय",
       "price_issue": "दाम का मामला",
       "bought_elsewhere": "कहीं और से ख़रीदा",
-      "not_interested": "दिलचस्पी नहीं"
-    }
+      "not_interested": "दिलचस्पी नहीं",
+      "booked": "सर्विस बुक की",
+      "not_needed": "ज़रूरत नहीं",
+      "sold_tractor": "ट्रैक्टर बेच दिया",
+      "promised_to_pay": "भुगतान का वादा",
+      "paid": "भुगतान किया",
+      "refused": "मना किया",
+      "dispute": "रकम पर विवाद"
+    },
+    "promiseDate": "भुगतान की तारीख",
+    "paidHint": "अब बकाया में भुगतान दर्ज करें।"
   },
   "stage": {
     "new": "नया",
@@ -478,6 +496,155 @@
     "off": "बंद",
     "sendAt": "भेजने का समय",
     "preview": "पूर्वावलोकन",
-    "hidePreview": "पूर्वावलोकन छिपाएं"
+    "hidePreview": "पूर्वावलोकन छिपाएं",
+    "workshop": "वर्कशॉप जॉब",
+    "jobsReady": "{n} डिलीवरी के लिए तैयार",
+    "duesOutstanding": "कुल बकाया",
+    "duesOverdue": "{amount} देय से ऊपर"
+  },
+  "service": {
+    "title": "सर्विस",
+    "newJob": "नया जॉब",
+    "openJob": "जॉब कार्ड खोलें",
+    "viewActive": "वर्कशॉप में",
+    "viewDelivered": "डिलीवर हुए",
+    "empty": "यहाँ कोई जॉब नहीं",
+    "emptyBody": "ट्रैक्टर आने पर जॉब कार्ड खोलें।",
+    "noAccess": "जॉब केवल मालिक और सर्विस स्टाफ देख सकते हैं।",
+    "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",
+    "saveFailed": "सेव नहीं हुआ। फिर से कोशिश करें।",
+    "phone": "ग्राहक फ़ोन",
+    "customerName": "ग्राहक का नाम",
+    "tractorModel": "ट्रैक्टर मॉडल",
+    "regNo": "रजिस्ट्रेशन नं.",
+    "hourMeter": "आवर मीटर",
+    "complaint": "शिकायत",
+    "estimate": "अनुमान (₹)",
+    "promised": "वादा {time}",
+    "promisedLabel": "वादा किया समय",
+    "assigned": "मैकेनिक",
+    "call": "कॉल",
+    "workDone": "किया गया काम",
+    "finalBill": "अंतिम बिल (₹)",
+    "paidNow": "काउंटर पर भुगतान (₹)",
+    "deliveredAt": "डिलीवर",
+    "nextService": "अगली सर्विस",
+    "balanceDue": "बाकी",
+    "openDue": "बकाया खोलें",
+    "deliverTitle": "ट्रैक्टर डिलीवर करें",
+    "balanceToDues": "{amount} बाकी है, फॉलो-अप के लिए बकाया में जोड़ा जाएगा।",
+    "inDays": "{n} दिन में",
+    "noReminder": "रिमाइंडर नहीं",
+    "confirmDeliver": "डिलीवर करें",
+    "cancelTitle": "जॉब रद्द करें",
+    "cancelReason": "कारण",
+    "confirmCancel": "जॉब रद्द करें",
+    "type": {
+      "free_service": "फ्री सर्विस",
+      "paid_service": "पेड सर्विस",
+      "warranty": "वारंटी",
+      "repair": "रिपेयर",
+      "breakdown": "ब्रेकडाउन"
+    },
+    "status": {
+      "open": "खुला",
+      "in_progress": "काम जारी",
+      "ready": "तैयार",
+      "delivered": "डिलीवर",
+      "cancelled": "रद्द"
+    },
+    "action": {
+      "in_progress": "काम शुरू",
+      "ready": "तैयार करें",
+      "delivered": "डिलीवर",
+      "cancelled": "रद्द करें",
+      "rework": "दोबारा काम"
+    },
+    "err": {
+      "invalid_transition": "यह कदम अभी संभव नहीं। रीफ्रेश करें।",
+      "final_amount_required": "अंतिम बिल डालें।",
+      "paid_exceeds_bill": "भुगतान बिल से ज़्यादा नहीं हो सकता।",
+      "next_service_must_be_future": "अगली सर्विस भविष्य की तारीख होनी चाहिए।",
+      "cancelled_reason_required": "कारण लिखें।",
+      "invalid_phone": "फ़ोन नंबर जाँचें।",
+      "job_closed": "यह जॉब बंद है।"
+    }
+  },
+  "dues": {
+    "title": "बकाया",
+    "newDue": "बकाया जोड़ें",
+    "addDue": "बकाया जोड़ें",
+    "noAccess": "बकाया केवल मालिक और वसूली स्टाफ देख सकते हैं।",
+    "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",
+    "saveFailed": "सेव नहीं हुआ। फिर से कोशिश करें।",
+    "outstanding": "कुल बकाया ({n})",
+    "overdue": "देय से ऊपर",
+    "promisedWeek": "इस हफ्ते वादा",
+    "collectedMonth": "इस महीने वसूल",
+    "ageing": "उम्र",
+    "all": "सभी",
+    "mine": "केवल मेरे",
+    "empty": "कोई खुला बकाया नहीं",
+    "emptyBody": "जोड़े गए बकाया और अधूरे सर्विस बिल यहाँ दिखेंगे।",
+    "phone": "ग्राहक फ़ोन",
+    "customerName": "ग्राहक का नाम",
+    "amount": "रकम (₹)",
+    "dueOn": "देय तारीख",
+    "description": "नोट (मॉडल, बिल नं.)",
+    "noPaymentsNote": "Agrodesk पैसे नहीं लेता। ग्राहक ने आपको जो भुगतान किया, वह दर्ज करें।",
+    "daysOverdue": "{n} दिन देर",
+    "dueOnDay": "देय {day}",
+    "promisedOn": "वादा {day}",
+    "disputed": "विवाद",
+    "ofAmount": "{amount} में से",
+    "balance": "बाकी",
+    "assignedTo": "{name} के पास",
+    "lastContact": "आखिरी संपर्क {time}",
+    "fromJob": "सर्विस जॉब से",
+    "call": "कॉल",
+    "recordPayment": "भुगतान दर्ज करें",
+    "savePayment": "भुगतान सेव करें",
+    "full": "पूरा",
+    "reference": "UTR / चेक नं.",
+    "receivedOn": "मिलने की तारीख",
+    "payments": "भुगतान",
+    "noPayments": "अभी कोई भुगतान नहीं।",
+    "writeOff": "राइट-ऑफ",
+    "writeOffReason": "राइट-ऑफ का कारण",
+    "writeOffWarn": "{amount} वसूल न होने के रूप में बंद होगा। यह वापस नहीं होगा।",
+    "confirmWriteOff": "राइट-ऑफ करें",
+    "kind": {
+      "tractor_balance": "ट्रैक्टर बाकी",
+      "service_bill": "सर्विस बिल",
+      "parts": "पार्ट्स",
+      "implement": "औज़ार",
+      "other": "अन्य"
+    },
+    "bucket": {
+      "not_due": "देय नहीं",
+      "0_30": "0–30 दि",
+      "31_60": "31–60 दि",
+      "61_90": "61–90 दि",
+      "90_plus": "90+ दि"
+    },
+    "status": {
+      "open": "खुला",
+      "settled": "चुकता",
+      "written_off": "राइट-ऑफ"
+    },
+    "mode": {
+      "cash": "नकद",
+      "upi": "UPI",
+      "cheque": "चेक",
+      "bank": "बैंक",
+      "other": "अन्य"
+    },
+    "err": {
+      "payment_exceeds_balance": "भुगतान बाकी से ज़्यादा है।",
+      "payment_in_future": "भुगतान की तारीख भविष्य की नहीं हो सकती।",
+      "due_settled": "यह बकाया चुकता है।",
+      "due_written_off": "यह बकाया राइट-ऑफ हुआ।",
+      "invalid_phone": "फ़ोन नंबर जाँचें।"
+    }
   }
 }

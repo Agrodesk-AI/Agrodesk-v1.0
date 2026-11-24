@@ -7,7 +7,9 @@
     "leads": "लीड्स",
     "add": "नवीन",
     "profile": "प्रोफाइल",
-    "dashboard": "डॅशबोर्ड"
+    "dashboard": "डॅशबोर्ड",
+    "service": "सर्व्हिस",
+    "dues": "थकबाकी"
   },
   "common": {
     "loading": "लोड होत आहे…",
@@ -41,7 +43,14 @@
     "addLead": "लीड जोडा",
     "markOutcome": "निकाल नोंदवा",
     "openLead": "लीड उघडा",
-    "due": "वेळ: {time}"
+    "due": "वेळ: {time}",
+    "kind": {
+      "follow_up": "लीड फॉलो-अप",
+      "service_reminder": "सर्व्हिस आठवण",
+      "dues_followup": "थकबाकी फॉलो-अप"
+    },
+    "call": "कॉल",
+    "open": "उघडा"
   },
   "leads": {
     "title": "लीड्स",
@@ -91,8 +100,17 @@
       "visit_planned": "भेट ठरवली",
       "price_issue": "किंमतीचा प्रश्न",
       "bought_elsewhere": "दुसरीकडून घेतला",
-      "not_interested": "रस नाही"
-    }
+      "not_interested": "रस नाही",
+      "booked": "सर्व्हिस बुक केली",
+      "not_needed": "गरज नाही",
+      "sold_tractor": "ट्रॅक्टर विकला",
+      "promised_to_pay": "पैसे देण्याचे वचन",
+      "paid": "पैसे दिले",
+      "refused": "नकार दिला",
+      "dispute": "रकमेवर वाद"
+    },
+    "promiseDate": "पैसे देण्याची तारीख",
+    "paidHint": "आता थकबाकीत पेमेंट नोंदवा."
   },
   "stage": {
     "new": "नवीन",
@@ -478,6 +496,155 @@
     "off": "बंद",
     "sendAt": "पाठवण्याची वेळ",
     "preview": "पूर्वावलोकन",
-    "hidePreview": "पूर्वावलोकन लपवा"
+    "hidePreview": "पूर्वावलोकन लपवा",
+    "workshop": "वर्कशॉप जॉब",
+    "jobsReady": "{n} डिलिव्हरीसाठी तयार",
+    "duesOutstanding": "एकूण थकबाकी",
+    "duesOverdue": "{amount} मुदत संपली"
+  },
+  "service": {
+    "title": "सर्व्हिस",
+    "newJob": "नवीन जॉब",
+    "openJob": "जॉब कार्ड उघडा",
+    "viewActive": "वर्कशॉपमध्ये",
+    "viewDelivered": "डिलिव्हर झाले",
+    "empty": "इथे जॉब नाही",
+    "emptyBody": "ट्रॅक्टर आल्यावर जॉब कार्ड उघडा.",
+    "noAccess": "जॉब फक्त मालक आणि सर्व्हिस स्टाफ पाहू शकतात.",
+    "loadFailed": "लोड झाले नाही. पुन्हा प्रयत्न करा.",
+    "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
+    "phone": "ग्राहक फोन",
+    "customerName": "ग्राहकाचे नाव",
+    "tractorModel": "ट्रॅक्टर मॉडेल",
+    "regNo": "नोंदणी क्र.",
+    "hourMeter": "अवर मीटर",
+    "complaint": "तक्रार",
+    "estimate": "अंदाज (₹)",
+    "promised": "वचन {time}",
+    "promisedLabel": "वचन दिलेली वेळ",
+    "assigned": "मेकॅनिक",
+    "call": "कॉल",
+    "workDone": "केलेले काम",
+    "finalBill": "अंतिम बिल (₹)",
+    "paidNow": "काउंटरवर दिले (₹)",
+    "deliveredAt": "डिलिव्हर",
+    "nextService": "पुढील सर्व्हिस",
+    "balanceDue": "बाकी",
+    "openDue": "थकबाकी उघडा",
+    "deliverTitle": "ट्रॅक्टर डिलिव्हर करा",
+    "balanceToDues": "{amount} बाकी आहे, फॉलो-अपसाठी थकबाकीत जोडले जाईल.",
+    "inDays": "{n} दिवसांत",
+    "noReminder": "आठवण नको",
+    "confirmDeliver": "डिलिव्हर करा",
+    "cancelTitle": "जॉब रद्द करा",
+    "cancelReason": "कारण",
+    "confirmCancel": "जॉब रद्द करा",
+    "type": {
+      "free_service": "फ्री सर्व्हिस",
+      "paid_service": "पेड सर्व्हिस",
+      "warranty": "वॉरंटी",
+      "repair": "दुरुस्ती",
+      "breakdown": "ब्रेकडाउन"
+    },
+    "status": {
+      "open": "उघडा",
+      "in_progress": "काम सुरू",
+      "ready": "तयार",
+      "delivered": "डिलिव्हर",
+      "cancelled": "रद्द"
+    },
+    "action": {
+      "in_progress": "काम सुरू करा",
+      "ready": "तयार म्हणून नोंदवा",
+      "delivered": "डिलिव्हर",
+      "cancelled": "रद्द करा",
+      "rework": "पुन्हा काम"
+    },
+    "err": {
+      "invalid_transition": "ही पायरी आता शक्य नाही. रिफ्रेश करा.",
+      "final_amount_required": "अंतिम बिल टाका.",
+      "paid_exceeds_bill": "दिलेली रक्कम बिलापेक्षा जास्त असू शकत नाही.",
+      "next_service_must_be_future": "पुढील सर्व्हिस भविष्यातील तारीख हवी.",
+      "cancelled_reason_required": "कारण लिहा.",
+      "invalid_phone": "फोन नंबर तपासा.",
+      "job_closed": "हा जॉब बंद आहे."
+    }
+  },
+  "dues": {
+    "title": "थकबाकी",
+    "newDue": "थकबाकी जोडा",
+    "addDue": "थकबाकी जोडा",
+    "noAccess": "थकबाकी फक्त मालक आणि वसुली स्टाफ पाहू शकतात.",
+    "loadFailed": "लोड झाले नाही. पुन्हा प्रयत्न करा.",
+    "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
+    "outstanding": "एकूण थकबाकी ({n})",
+    "overdue": "मुदत संपली",
+    "promisedWeek": "या आठवड्यात वचन",
+    "collectedMonth": "या महिन्यात वसूल",
+    "ageing": "वय",
+    "all": "सर्व",
+    "mine": "फक्त माझे",
+    "empty": "उघडी थकबाकी नाही",
+    "emptyBody": "जोडलेली थकबाकी आणि अपूर्ण सर्व्हिस बिले इथे दिसतील.",
+    "phone": "ग्राहक फोन",
+    "customerName": "ग्राहकाचे नाव",
+    "amount": "रक्कम (₹)",
+    "dueOn": "देय तारीख",
+    "description": "नोंद (मॉडेल, बिल क्र.)",
+    "noPaymentsNote": "Agrodesk पैसे घेत नाही. ग्राहकाने तुम्हाला दिलेले पेमेंट नोंदवा.",
+    "daysOverdue": "{n} दिवस उशीर",
+    "dueOnDay": "देय {day}",
+    "promisedOn": "वचन {day}",
+    "disputed": "वाद",
+    "ofAmount": "{amount} पैकी",
+    "balance": "बाकी",
+    "assignedTo": "{name} कडे",
+    "lastContact": "शेवटचा संपर्क {time}",
+    "fromJob": "सर्व्हिस जॉबमधून",
+    "call": "कॉल",
+    "recordPayment": "पेमेंट नोंदवा",
+    "savePayment": "पेमेंट सेव्ह करा",
+    "full": "पूर्ण",
+    "reference": "UTR / चेक क्र.",
+    "receivedOn": "मिळाल्याची तारीख",
+    "payments": "पेमेंट",
+    "noPayments": "अजून पेमेंट नाही.",
+    "writeOff": "राइट-ऑफ",
+    "writeOffReason": "राइट-ऑफचे कारण",
+    "writeOffWarn": "{amount} वसूल न होणारी म्हणून बंद होईल. हे परत करता येणार नाही.",
+    "confirmWriteOff": "राइट-ऑफ करा",
+    "kind": {
+      "tractor_balance": "ट्रॅक्टर बाकी",
+      "service_bill": "सर्व्हिस बिल",
+      "parts": "पार्ट्स",
+      "implement": "अवजार",
+      "other": "इतर"
+    },
+    "bucket": {
+      "not_due": "देय नाही",
+      "0_30": "0–30 दि",
+      "31_60": "31–60 दि",
+      "61_90": "61–90 दि",
+      "90_plus": "90+ दि"
+    },
+    "status": {
+      "open": "उघडी",
+      "settled": "फेडली",
+      "written_off": "राइट-ऑफ"
+    },
+    "mode": {
+      "cash": "रोख",
+      "upi": "UPI",
+      "cheque": "चेक",
+      "bank": "बँक",
+      "other": "इतर"
+    },
+    "err": {
+      "payment_exceeds_balance": "पेमेंट बाकीपेक्षा जास्त आहे.",
+      "payment_in_future": "पेमेंटची तारीख भविष्यातील असू शकत नाही.",
+      "due_settled": "ही थकबाकी फेडली आहे.",
+      "due_written_off": "ही थकबाकी राइट-ऑफ झाली.",
+      "invalid_phone": "फोन नंबर तपासा."
+    }
   }
 }

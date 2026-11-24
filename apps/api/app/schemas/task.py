@@ -8,6 +8,8 @@ class TaskOut(BaseModel):
     id: UUID
     dealer_id: UUID
     lead_id: UUID | None
+    service_job_id: UUID | None = None
+    due_id: UUID | None = None
     user_id: UUID
     due_at: datetime
     type: str

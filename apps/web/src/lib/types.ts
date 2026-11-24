@@ -21,7 +21,16 @@ export type Outcome =
   | "price_issue"
   | "bought_elsewhere"
   | "not_interested"
-  | "other";
+  | "other"
+  // service_reminder tasks
+  | "booked"
+  | "not_needed"
+  | "sold_tractor"
+  // dues_followup tasks
+  | "promised_to_pay"
+  | "paid"
+  | "refused"
+  | "dispute";
 
 export interface Profile {
   id: string;
@@ -120,9 +129,11 @@ export interface Task {
   id: string;
   dealer_id: string;
   lead_id: string | null;
+  service_job_id?: string | null;
+  due_id?: string | null;
   user_id: string;
   due_at: string;
-  type: string;
+  type: "follow_up" | "service_reminder" | "dues_followup" | string;
   status: TaskStatus;
   outcome: string | null;
   completed_at: string | null;
@@ -224,4 +235,86 @@ export interface BriefPreview {
   language: string;
   template_vars: Record<string, string>;
   text: string;
+}
+
+// ---- service jobs + dues (apps/api/app/schemas/service.py) ----
+export type JobType = "free_service" | "paid_service" | "warranty" | "repair" | "breakdown";
+export type JobStatus = "open" | "in_progress" | "ready" | "delivered" | "cancelled";
+export type DueKind = "tractor_balance" | "service_bill" | "parts" | "implement" | "other";
+export type DueStatus = "open" | "settled" | "written_off";
+export type DueBucket = "not_due" | "0_30" | "31_60" | "61_90" | "90_plus" | "closed";
+export type PayMode = "cash" | "upi" | "cheque" | "bank" | "other";
+
+export interface ServiceJob {
+  id: string;
+  job_no: number;
+  job_type: JobType;
+  status: JobStatus;
+  customer_id: string;
+  customer_name: string;
+  customer_phone: string;
+  tractor_model: string;
+  registration_no: string | null;
+  hour_meter: number | null;
+  complaint: string;
+  work_done: string | null;
+  assigned_user_id: string | null;
+  assigned_name: string | null;
+  promised_at: string | null;
+  estimate_amount: string | null;
+  final_amount: string | null;
+  amount_paid: string | null;
+  ready_at: string | null;
+  delivered_at: string | null;
+  cancelled_reason: string | null;
+  next_service_due_on: string | null;
+  due_id: string | null;
+  created_at: string;
+}
+
+export interface Due {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  customer_phone: string;
+  service_job_id: string | null;
+  kind: DueKind;
+  description: string | null;
+  amount: string;
+  balance: string;
+  due_on: string;
+  days_overdue: number;
+  bucket: DueBucket;
+  status: DueStatus;
+  assigned_user_id: string | null;
+  assigned_name: string | null;
+  promised_on: string | null;
+  disputed: boolean;
+  last_contact_at: string | null;
+  closed_at: string | null;
+  write_off_reason: string | null;
+  created_at: string;
+}
+
+export interface DuePaymentRow {
+  id: string;
+  amount: string;
+  mode: PayMode;
+  reference: string | null;
+  received_on: string;
+  recorded_by_name: string | null;
+  created_at: string;
+}
+
+export interface DueDetail extends Due {
+  payments: DuePaymentRow[];
+}
+
+export interface DuesSummary {
+  open_count: number;
+  outstanding: string;
+  overdue: string;
+  promised_this_week: string;
+  collected_this_month: string;
+  buckets: { bucket: Exclude<DueBucket, "closed">; count: number; balance: string }[];
 }

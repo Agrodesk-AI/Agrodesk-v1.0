@@ -28,7 +28,7 @@ async def truncate_db():
         await conn.execute(text("SET LOCAL app.is_platform_admin = 'true'"))
         await conn.execute(text(
             "TRUNCATE kb_chunks, kb_documents, dealer_models, tractor_catalogue, "
-            "outbox, messages, conversations, job_runs, tasks, lead_events, "
+            "outbox, messages, conversations, job_runs, tasks, due_payments, customer_dues, service_jobs, lead_events, "
             "trust_flags, farmer_badges, moderation_queue, content_reports, post_helpful, post_replies, posts, "
             "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "
             "equipment_listings, lead_routes, buying_interests, farmer_consents, "

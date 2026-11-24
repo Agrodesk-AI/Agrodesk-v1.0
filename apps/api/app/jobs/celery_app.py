@@ -13,6 +13,7 @@ celery_app = Celery(
         "app.jobs.routing",
         "app.jobs.trust",
         "app.jobs.brief",
+        "app.jobs.service",
     ],
 )
 celery_app.conf.update(
@@ -50,6 +51,10 @@ celery_app.conf.beat_schedule = {
     "owner-brief-every-15-minutes": {
         "task": "app.jobs.brief.send_daily_briefs",
         "schedule": crontab(minute="*/15"),
+    },
+    "service-reminders-daily": {  # 10:00 IST
+        "task": "app.jobs.service.send_service_reminders",
+        "schedule": crontab(minute=30, hour=4),
     },
     "outbox-process-every-minute": {
         "task": "app.jobs.outbox.process_pending",
