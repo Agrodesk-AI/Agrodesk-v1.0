@@ -1,0 +1,345 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { AlertTriangle, Clock, MessageCircle, RefreshCw } from "lucide-react";
+import { apiJson, ApiError } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+import type { Dashboard, BriefSettings, BriefPreview } from "@/lib/types";
+
+function Tile({
+  label,
+  value,
+  sub,
+  tone,
+  testId,
+}: {
+  label: string;
+  value: number;
+  sub?: string;
+  tone?: "danger";
+  testId: string;
+}) {
+  return (
+    <Card className="space-y-1 p-3" data-testid={testId}>
+      <p className="text-xs text-muted">{label}</p>
+      <p className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums">
+        {tone === "danger" && value > 0 && (
+          <AlertTriangle className="h-5 w-5 text-danger" aria-hidden />
+        )}
+        {value}
+      </p>
+      {sub && <p className="text-xs text-muted">{sub}</p>}
+    </Card>
+  );
+}
+
+/** Open leads by stage: one series, one hue, value labelled on each row. */
+function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
+  const stage = useTranslations("stage");
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return (
+    <ul className="space-y-2" aria-label="pipeline">
+      {rows.map((r) => (
+        <li
+          key={r.stage}
+          className="grid grid-cols-[7.5rem_1fr_2rem] items-center gap-2 text-sm"
+          title={`${stage(r.stage)}: ${r.count}`}
+        >
+          <span className="truncate text-muted">{stage(r.stage)}</span>
+          <span className="h-3 rounded-r bg-black/5">
+            <span
+              className="block h-3 rounded-r bg-primary"
+              style={{ width: r.count ? `${Math.max(4, (r.count / max) * 100)}%` : 0 }}
+            />
+          </span>
+          <span className="text-right tabular-nums">{r.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function BriefCard() {
+  const t = useTranslations("dashboard");
+  const [settings, setSettings] = useState<BriefSettings | null>(null);
+  const [preview, setPreview] = useState<BriefPreview | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    apiJson.get<BriefSettings>("/v1/dealer/brief-settings").then(setSettings).catch(() => {});
+  }, []);
+
+  const save = async (next: Pick<BriefSettings, "enabled" | "time">) => {
+    setSaving(true);
+    try {
+      setSettings(await apiJson.put<BriefSettings>("/v1/dealer/brief-settings", next));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const togglePreview = async () => {
+    if (!showPreview && !preview) {
+      setPreview(await apiJson.get<BriefPreview>("/v1/dealer/brief/preview"));
+    }
+    setShowPreview((v) => !v);
+  };
+
+  if (!settings) return null;
+  const times: string[] = [];
+  for (let h = 5; h <= 11; h++)
+    for (const m of ["00", "15", "30", "45"]) {
+      if (h === 11 && m !== "00") break;
+      times.push(`${String(h).padStart(2, "0")}:${m}`);
+    }
+
+  return (
+    <Card className="space-y-3" data-testid="brief-card">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-medium">
+            <MessageCircle className="h-4 w-4" /> {t("briefTitle")}
+          </h2>
+          <p className="text-sm text-muted">{t("briefBody")}</p>
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-primary"
+            checked={settings.enabled}
+            disabled={saving}
+            onChange={(e) => save({ enabled: e.target.checked, time: settings.time })}
+            data-testid="brief-enabled"
+          />
+          {settings.enabled ? t("on") : t("off")}
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">{t("sendAt")}</span>
+        <select
+          className="h-9 rounded-lg border border-border bg-surface px-2"
+          value={settings.time}
+          disabled={saving || !settings.enabled}
+          onChange={(e) => save({ enabled: settings.enabled, time: e.target.value })}
+          data-testid="brief-time"
+        >
+          {times.map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+        </select>
+        <span className="text-muted">IST</span>
+        <Button variant="ghost" size="sm" onClick={togglePreview} className="ml-auto">
+          {showPreview ? t("hidePreview") : t("preview")}
+        </Button>
+      </div>
+      {showPreview && preview && (
+        <pre
+          className="whitespace-pre-wrap rounded-xl bg-[#dcf8c6] p-3 font-sans text-sm text-black"
+          data-testid="brief-preview"
+        >
+          {preview.text}
+        </pre>
+      )}
+    </Card>
+  );
+}
+
+export default function DashboardPage() {
+  const t = useTranslations("dashboard");
+  const common = useTranslations("common");
+  const source = useTranslations("source");
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await apiJson.get<Dashboard>("/v1/dealer/dashboard"));
+    } catch (e) {
+      setError(e instanceof ApiError && e.status === 403 ? t("ownerOnly") : t("loadFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }, [t, common]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (loading && !data) return <p className="text-muted">{common("loading")}</p>;
+  if (error) return <p className="text-danger">{error}</p>;
+  if (!data) return null;
+  const { totals, guide } = data;
+
+  return (
+    <div className="space-y-4 pb-4">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">{data.dealer_name}</h1>
+          <p className="text-sm text-muted">
+            {t("updated", { time: fmtTime(data.generated_at) })}
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={load} aria-label={t("refresh")}>
+          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+        </Button>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Tile
+          testId="tile-open"
+          label={t("open")}
+          value={totals.open_leads}
+          sub={t("hot", { n: totals.hot_open })}
+        />
+        <Tile testId="tile-new" label={t("newToday")} value={totals.new_today} />
+        <Tile
+          testId="tile-overdue"
+          label={t("overdue")}
+          value={totals.overdue}
+          tone="danger"
+          sub={totals.overdue ? t("overdueSub") : t("allClear")}
+        />
+        <Tile
+          testId="tile-won"
+          label={t("wonMonth")}
+          value={totals.won_mtd}
+          sub={t("lostMonth", { n: totals.lost_mtd })}
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="space-y-3" data-testid="guide-card">
+          <div className="flex items-center justify-between">
+            <h2 className="font-medium">{t("guideTitle")}</h2>
+            {guide.response_rate_30d !== null && (
+              <span className="text-sm text-muted">
+                {t("responseRate", { pct: Math.round(guide.response_rate_30d * 100) })}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-muted">
+            {t("guideSummary", {
+              pending: guide.pending,
+              received: guide.received_30d,
+              lost: guide.rerouted_away_30d,
+            })}
+          </p>
+          {guide.due_soon > 0 && (
+            <Badge tone="danger" className="gap-1">
+              <Clock className="h-3 w-3" /> {t("dueSoon", { n: guide.due_soon })}
+            </Badge>
+          )}
+          <ul className="divide-y divide-border">
+            {data.guide_leads.map((g) => (
+              <li key={g.lead_id}>
+                <Link
+                  href={`/leads/${g.lead_id}`}
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                >
+                  <span>
+                    {g.customer_name}
+                    {g.model_interest && (
+                      <span className="text-muted"> · {g.model_interest}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {t("respondBy", { time: fmtDateTime(g.sla_due_at) })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {data.guide_leads.length === 0 && (
+              <li className="py-2 text-sm text-muted">{t("guideEmpty")}</li>
+            )}
+          </ul>
+        </Card>
+
+        <Card className="space-y-3" data-testid="overdue-card">
+          <h2 className="font-medium">{t("overdueTitle")}</h2>
+          <ul className="divide-y divide-border">
+            {data.overdue_leads.map((o) => (
+              <li key={o.lead_id}>
+                <Link
+                  href={`/leads/${o.lead_id}`}
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">
+                      {o.customer_name}
+                      {o.model_interest && (
+                        <span className="text-muted"> · {o.model_interest}</span>
+                      )}
+                    </span>
+                    <span className="text-xs text-muted">{o.owner_name ?? "—"}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-xs text-danger">
+                    <AlertTriangle className="h-3 w-3" aria-hidden />
+                    {relative(o.next_action_at)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {data.overdue_leads.length === 0 && (
+              <li className="py-2 text-sm text-muted">{t("allClear")}</li>
+            )}
+          </ul>
+        </Card>
+
+        <Card className="space-y-3">
+          <h2 className="font-medium">{t("pipelineTitle")}</h2>
+          <Pipeline rows={data.pipeline} />
+          {data.sources_mtd.length > 0 && (
+            <p className="text-xs text-muted">
+              {t("sourcesMonth")}{" "}
+              {data.sources_mtd.map((s) => `${source(s.source)} ${s.count}`).join(" · ")}
+            </p>
+          )}
+        </Card>
+
+        <Card className="space-y-3" data-testid="staff-card">
+          <h2 className="font-medium">{t("teamTitle")}</h2>
+          <table className="w-full text-sm">
+            <thead className="text-xs text-muted">
+              <tr>
+                <th className="py-1 text-left font-normal">{t("colName")}</th>
+                <th className="py-1 text-right font-normal">{t("colOpen")}</th>
+                <th className="py-1 text-right font-normal">{t("colOverdue")}</th>
+                <th className="py-1 text-right font-normal">{t("colToday")}</th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {data.staff.map((s) => (
+                <tr key={s.user_id} className="border-t border-border">
+                  <td className="py-1.5">
+                    {s.name} <span className="text-xs text-muted">{s.role}</span>
+                  </td>
+                  <td className="text-right">{s.open_leads}</td>
+                  <td className={cn("text-right", s.overdue > 0 && "font-medium text-danger")}>
+                    {s.overdue}
+                  </td>
+                  <td className="text-right">
+                    {s.done_today}/{s.done_today + s.due_today}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <BriefCard />
+    </div>
+  );
+}

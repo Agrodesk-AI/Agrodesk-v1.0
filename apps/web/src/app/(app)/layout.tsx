@@ -4,13 +4,20 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckSquare, List, Plus, User, type LucideIcon } from "lucide-react";
+import { CheckSquare, LayoutDashboard, List, Plus, User, type LucideIcon } from "lucide-react";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; key: "today" | "leads" | "add" | "profile"; Icon: LucideIcon; primary?: boolean };
+type NavItem = {
+  href: string;
+  key: "dashboard" | "today" | "leads" | "add" | "profile";
+  Icon: LucideIcon;
+  primary?: boolean;
+  ownerOnly?: boolean;
+};
 
-const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
+  { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, ownerOnly: true },
   { href: "/today", key: "today", Icon: CheckSquare },
   { href: "/leads", key: "leads", Icon: List },
   { href: "/leads/new", key: "add", Icon: Plus, primary: true },
@@ -41,6 +48,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (principal === undefined) {
     return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
   }
+
+  const navItems = allNavItems.filter((n) => !n.ownerOnly || principal?.role === "owner");
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-5xl pb-20 md:flex md:gap-6 md:pb-6">

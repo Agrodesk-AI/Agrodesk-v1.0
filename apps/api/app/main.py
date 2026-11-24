@@ -9,6 +9,7 @@ from app.routers import (
     catalogue,
     community,
     customers,
+    dashboard,
     dealers,
     farmer,
     imports,
@@ -56,6 +57,7 @@ app.include_router(community.router)
 app.include_router(community.admin_router)
 app.include_router(trust.router)
 app.include_router(trust.admin_router)
+app.include_router(dashboard.router)
 
 
 @app.get("/health")

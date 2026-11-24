@@ -115,6 +115,15 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-24: D1 owner dashboard + daily brief (design v1 §1.1, §3.5)
+- **Owner only.** Dashboard, brief settings and preview require role `owner`; staff keep Today/Leads.
+- **Live aggregates, no cache yet.** Pilot scale (≤5 dealers) makes a few indexed COUNTs cheap; the 5-min cache / read replica from design §3.6 waits until it hurts.
+- **Definitions:** overdue = open lead with `next_action_at < now` (the planner's 2 h threshold is for alerts, not the owner view); "lost this month" comes from `stage_changed → lost` events, not `updated_at`; Guide response rate counts only resolved routes (responded / (responded + re-routed)), pending routes excluded; all day/month bounds are IST.
+- **Brief = WhatsApp template**, because it is business-initiated outside any session window. One template body per language lives in code and drives both the BSP submission and the in-app preview so they cannot drift. Sent from Agrodesk's own number (`PLATFORM_WHATSAPP_NUMBER`), not the dealer's Mitra number.
+- **Outbox reuse:** `outbox.customer_id` became nullable and `recipient_user_id` was added (check: exactly one). Staff messages are template-only and never create customer conversations/messages. Idempotency key `brief:{dealer}:{IST date}:{owner}`.
+- **Schedule:** per-dealer `brief_time` (05:00–11:00 IST, 15-min steps) swept every 15 min; claimed once per dealer per IST day in `job_runs` (savepoint so a lost claim never aborts the tx); skipped if more than 3 h late.
+- **RLS kept strict on `dealers`:** tenants still cannot write their own dealer row (so nobody self-verifies). `PUT /brief-settings` uses a platform session and touches only the two brief fields on the caller's dealer.
+
 ## 2026-11-22: F4 trust signals (design §3.7)
 - **Badges, not numbers, in public.** Other farmers see badge chips only. Your own numbers (progress, rental rating) appear only on your profile.
 - **trusted_renter:** ≥ 5 rentals completed by both sides (either role) in 365 d AND no open disputes. **helpful_neighbour** (new, not in design): ≥ 25 helpful marks on own published posts in 365 d from ≥ 10 distinct farmers. `trusted_seller` deferred (no private-sale flow), `verified_expert` comes with Expert Q&A.

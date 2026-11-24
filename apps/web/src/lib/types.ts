@@ -163,3 +163,65 @@ export interface ConsentText {
   language: string;
   text: string;
 }
+
+// ---- owner dashboard (apps/api/app/schemas/dashboard.py) ----
+export interface Dashboard {
+  dealer_name: string;
+  day: string;
+  generated_at: string;
+  totals: {
+    open_leads: number;
+    hot_open: number;
+    new_today: number;
+    won_today: number;
+    won_mtd: number;
+    lost_mtd: number;
+    overdue: number;
+  };
+  pipeline: { stage: Stage; count: number }[];
+  sources_mtd: { source: Source; count: number }[];
+  overdue_leads: {
+    lead_id: string;
+    customer_name: string;
+    model_interest: string | null;
+    owner_name: string | null;
+    score: Score | null;
+    next_action_at: string;
+  }[];
+  guide: {
+    pending: number;
+    due_soon: number;
+    received_30d: number;
+    responded_30d: number;
+    rerouted_away_30d: number;
+    response_rate_30d: number | null;
+  };
+  guide_leads: {
+    lead_id: string;
+    customer_name: string;
+    model_interest: string | null;
+    sla_due_at: string;
+  }[];
+  staff: {
+    user_id: string;
+    name: string;
+    role: Role;
+    open_leads: number;
+    overdue: number;
+    due_today: number;
+    done_today: number;
+  }[];
+}
+
+export interface BriefSettings {
+  enabled: boolean;
+  time: string;
+  language: string;
+}
+
+export interface BriefPreview {
+  template_name: string;
+  language: string;
+  template_vars: Record<string, string>;
+  text: string;
+}
