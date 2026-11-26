@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
+import { Hand, IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Empty } from "@/components/ui/empty";
 import { OutcomeSheet } from "@/components/outcome-sheet";
 import { fmtTime } from "@/lib/dates";
 import { fmtDay, fmtInr } from "@/lib/money";
-import type { Due, Lead, ServiceJob, Task } from "@/lib/types";
+import type { Customer, Due, Lead, ServiceJob, Task } from "@/lib/types";
 
 /** What a task is about: a lead follow-up, a service reminder, or a dues follow-up. */
 interface Subject {
@@ -21,7 +21,7 @@ interface Subject {
   subtitle?: string;
   href: string | null;
   phone: string | null;
-  kind: "lead" | "service" | "dues";
+  kind: "lead" | "service" | "dues" | "handoff";
 }
 
 interface Item {
@@ -53,6 +53,13 @@ async function loadSubject(task: Task): Promise<Subject | null> {
     }
     if (task.lead_id) {
       const l = await apiJson.get<Lead>(`/v1/leads/${task.lead_id}`);
+      if (task.type === "agent_handoff") {
+        const c = await apiJson.get<Customer>(`/v1/customers/${l.customer_id}`);
+        return {
+          kind: "handoff", title: c.name, subtitle: l.model_interest ?? undefined,
+          href: `/inbox/${l.customer_id}`, phone: c.phone,
+        };
+      }
       return { kind: "lead", title: l.model_interest ?? "", href: `/leads/${l.id}`, phone: null };
     }
   } catch {
@@ -61,7 +68,7 @@ async function loadSubject(task: Task): Promise<Subject | null> {
   return null;
 }
 
-const ICONS = { service: Wrench, dues: IndianRupee } as const;
+const ICONS = { service: Wrench, dues: IndianRupee, handoff: Hand } as const;
 
 export default function TodayPage() {
   const t = useTranslations("today");
@@ -121,9 +128,17 @@ export default function TodayPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" onClick={() => setOutcomeFor(task)} className="flex-1">
-                  {t("markOutcome")}
-                </Button>
+                {subject?.kind === "handoff" && subject.href ? (
+                  <Link href={subject.href} className="flex-1">
+                    <Button className="w-full" data-testid="open-handoff">
+                      <MessageCircle className="h-4 w-4" /> {t("openChat")}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button variant="outline" onClick={() => setOutcomeFor(task)} className="flex-1">
+                    {t("markOutcome")}
+                  </Button>
+                )}
                 {subject?.phone && (
                   <a href={`tel:${subject.phone}`}>
                     <Button variant="ghost" aria-label={t("call")}>
@@ -131,7 +146,7 @@ export default function TodayPage() {
                     </Button>
                   </a>
                 )}
-                {subject?.href && (
+                {subject?.href && subject.kind !== "handoff" && (
                   <Link href={subject.href}>
                     <Button variant="ghost" aria-label={t("open")}>
                       {subject.kind === "lead" ? <MessageCircle className="h-4 w-4" /> : t("open")}

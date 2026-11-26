@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Settings } from "lucide-react";
+import { ChevronRight, Settings, Tractor } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -52,6 +52,13 @@ export default function ProfilePage() {
               ))}
             </div>
           </div>
+          {["owner", "sales"].includes(me.role) && (
+            <Link href="/stock" data-testid="stock-link"
+              className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-black/5">
+              <span className="flex items-center gap-2"><Tractor className="h-4 w-4" /> {t("usedStock")}</span>
+              <ChevronRight className="h-4 w-4 text-muted" />
+            </Link>
+          )}
           {me.role === "owner" && (
             <Link href="/settings" data-testid="settings-link"
               className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-black/5">

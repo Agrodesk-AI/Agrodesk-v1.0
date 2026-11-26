@@ -11,7 +11,8 @@
     "service": "Service",
     "dues": "Dues",
     "settings": "Settings",
-    "stock": "Used stock"
+    "stock": "Used stock",
+    "inbox": "Inbox"
   },
   "common": {
     "loading": "Loading…",
@@ -49,10 +50,12 @@
     "kind": {
       "follow_up": "Lead follow-up",
       "service_reminder": "Service reminder",
-      "dues_followup": "Dues follow-up"
+      "dues_followup": "Dues follow-up",
+      "agent_handoff": "Mitra needs you"
     },
     "call": "Call",
-    "open": "Open"
+    "open": "Open",
+    "openChat": "Open chat"
   },
   "leads": {
     "title": "Leads",
@@ -85,7 +88,10 @@
     "back": "Leads",
     "call": "Call",
     "whatsapp": "WhatsApp",
-    "moveStage": "Move stage"
+    "moveStage": "Move stage",
+    "mitraHandedOff": "Mitra handed this chat to you",
+    "whatsappChat": "WhatsApp chat",
+    "openChat": "Open chat"
   },
   "transition": {
     "title": "Move stage",
@@ -158,7 +164,8 @@
   "profile": {
     "title": "Profile",
     "language": "Language",
-    "dealerSettings": "Dealer settings"
+    "dealerSettings": "Dealer settings",
+    "usedStock": "Used stock"
   },
   "import": {
     "title": "Bulk import",
@@ -826,6 +833,94 @@
       "image_too_large": "Photo is too large (max 8 MB).",
       "invalid_phone": "Check the phone number.",
       "purchase_price_owner_only": "Only the owner can set the bought-for price."
+    }
+  },
+  "noteKind": {
+    "agent_handoff": "Mitra handed the chat to staff",
+    "agent_update": "Mitra updated the lead",
+    "human_takeover": "Staff took over the chat",
+    "agent_resumed": "Chat handed back to Mitra"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "subtitle": "WhatsApp chats Mitra is handling, and the ones it handed to you.",
+    "view": {
+      "needs_human": "Needs you",
+      "all": "All chats"
+    },
+    "author": {
+      "customer": "Customer",
+      "mitra": "Mitra",
+      "staff": "Staff",
+      "system": "Auto message"
+    },
+    "humanOwned": "Staff",
+    "mitraOwned": "Mitra",
+    "optedOut": "Opted out",
+    "windowClosed": "Window closed",
+    "emptyHuman": "Nothing waiting",
+    "emptyHumanBody": "When Mitra can't answer (price, delivery, complaints), the chat lands here.",
+    "emptyAll": "No WhatsApp chats yet",
+    "emptyAllBody": "Chats appear when customers message your WhatsApp number.",
+    "noAccess": "Only owners and sales staff can see chats.",
+    "loadFailed": "Could not load chats.",
+    "notFound": "Chat not found.",
+    "back": "Inbox",
+    "call": "Call",
+    "openLead": "Lead",
+    "youOwn": "You are handling this chat. Mitra stays silent.",
+    "mitraOwns": "Mitra is replying to this chat.",
+    "agentOff": "Mitra is switched off for your dealership.",
+    "takeOver": "Take over",
+    "resume": "Let Mitra reply",
+    "resumeHint": "Mitra replies again from the customer's next message.",
+    "noMessages": "No messages yet.",
+    "replyPlaceholder": "Type a reply…",
+    "send": "Send",
+    "replyTakesOver": "Replying takes the chat over from Mitra",
+    "windowUntil": "Free replies until {time}",
+    "windowClosedNote": "The 24-hour WhatsApp window is closed. Call the customer, or wait for them to message again.",
+    "optedOutNote": "This customer opted out of WhatsApp messages.",
+    "queued": "sending…",
+    "notSent": "not sent",
+    "offline": "No connection. Your reply was not sent; try again.",
+    "saveFailed": "Could not save. Try again.",
+    "why": "Why?",
+    "intent": "Intent",
+    "run": {
+      "replied": "Mitra replied",
+      "handoff": "Handed to staff: {reason}",
+      "skipped": "Mitra stayed silent",
+      "opted_out": "Opted out, no reply",
+      "disabled": "Mitra off",
+      "superseded": "Answered with the next message"
+    },
+    "err": {
+      "outside_session_window": "The 24-hour window is closed. Call the customer instead.",
+      "opted_out": "This customer opted out of WhatsApp messages.",
+      "no_open_lead": "There is no open lead for this customer."
+    },
+    "reason": {
+      "escalation_keyword": "Asked about price, delivery, loan or subsidy",
+      "prompt_injection": "Suspicious message",
+      "non_text_message": "Voice note / photo",
+      "intent_price_or_discount": "Price or discount question",
+      "intent_delivery": "Delivery question",
+      "intent_complaint": "Complaint",
+      "low_confidence": "Mitra was not sure",
+      "output_guard": "Draft blocked by safety rule",
+      "output_guard_price_promise": "Draft mentioned a price",
+      "output_guard_discount": "Draft mentioned a discount",
+      "output_guard_delivery_promise": "Draft promised delivery",
+      "output_guard_subsidy": "Draft mentioned subsidy",
+      "llm_invalid_output": "Mitra could not form a reply",
+      "llm_error": "Mitra was unavailable",
+      "kill_switch": "Mitra is switched off",
+      "human_owned": "Staff own this chat",
+      "opted_out": "Customer opted out",
+      "opted_out_at_provider": "Customer blocked messages",
+      "newer_inbound": "Answered a later message",
+      "outside_session_window": "24-hour window closed"
     }
   }
 }
