@@ -113,6 +113,7 @@ export interface Lead {
   ad_name: string | null;
   created_via: string;
   created_at: string;
+  needs_human?: boolean;
 }
 
 export interface LeadEvent {
@@ -404,4 +405,67 @@ export interface StockSummary {
   aged_90: number;
   sold_this_month: number;
   sold_value_this_month: string;
+}
+
+// ---- Mitra handoff inbox ----
+export type InboxAuthor = "customer" | "mitra" | "staff" | "system";
+
+export interface AgentRunBrief {
+  outcome: string;
+  reason: string | null;
+  at: string;
+}
+
+export interface AgentRunDetail extends AgentRunBrief {
+  intent: string | null;
+  model: string | null;
+  prompt_version: string | null;
+  trace: string[];
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  latency_ms: number;
+}
+
+export interface InboxThreadSummary {
+  customer_id: string;
+  customer_name: string;
+  phone: string;
+  opted_out: boolean;
+  lead_id: string | null;
+  lead_stage: string | null;
+  needs_human: boolean;
+  owner_user_id: string | null;
+  last_message: { author: InboxAuthor; text: string; at: string } | null;
+  last_run: AgentRunBrief | null;
+  handoff_reason: string | null;
+  window_open: boolean;
+  window_closes_at: string | null;
+}
+
+export interface InboxItem {
+  id: string;
+  kind: "message" | "outbox";
+  author: InboxAuthor;
+  staff_name: string | null;
+  text: string;
+  status: string;
+  error: string | null;
+  at: string;
+  run: AgentRunDetail | null;
+}
+
+export interface InboxThread {
+  customer_id: string;
+  customer_name: string;
+  phone: string;
+  language: string;
+  opted_out: boolean;
+  lead_id: string | null;
+  lead_stage: string | null;
+  needs_human: boolean;
+  agent_enabled: boolean;
+  window_open: boolean;
+  window_closes_at: string | null;
+  items: InboxItem[];
 }

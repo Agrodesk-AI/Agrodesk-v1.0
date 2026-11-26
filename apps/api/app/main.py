@@ -11,6 +11,7 @@ from app.routers import (
     customers,
     dashboard,
     dealers,
+    inbox,
     farmer,
     imports,
     kb,
@@ -64,6 +65,7 @@ app.include_router(service.jobs_router)
 app.include_router(service.dues_router)
 app.include_router(stock.router)
 app.include_router(stock.media_router)
+app.include_router(inbox.router)
 
 
 @app.get("/health")
