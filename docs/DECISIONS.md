@@ -133,6 +133,14 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-26: D5 Mitra handoff inbox
+- **Ownership stays on `leads.needs_human`** (the customer's latest open lead, the same rule Mitra's `load_context` uses). No new table or migration; take over = true, let Mitra reply = false.
+- **A staff reply takes the chat over** automatically, so Mitra never talks over a human. Resuming closes the pending `agent_handoff` task as skipped; a reply closes it as done. Mitra answers again from the customer's next message, not retroactively.
+- **Staff replies use the outbox** (`wa_session`), same as Mitra, so opt-out and the 24 h window are enforced in one place. The API also refuses up front (409 `opted_out` / `outside_session_window`) so staff get a clear message instead of a silent rejection.
+- **Authorship from the idempotency key** the outbox copies onto messages: `agent:` = Mitra, `staff:<user_id>:<client_key>` = staff. The client key makes a retried send idempotent. Replies are not offline-queued: a reply delivered hours late (or after the window closes) is worse than a visible failure.
+- **"Why this reply?" is the stored `agent_runs` row** (outcome, reason, intent, trace, model, tokens, latency) shown per inbound message, with reason codes mapped to plain en/hi/mr labels.
+- **Owner + sales only**; service and recovery roles don't see chats.
+
 ## 2026-11-24: D4 used-tractor inventory
 - **Photos never stored as uploaded.** Pillow decodes every file (non-images and decompression bombs rejected), applies EXIF orientation, then re-encodes JPEG without metadata (phone photos carry GPS), longest side 1600 px. Max 8 per item, 8 MB per upload.
 - **Storage adapter** (`put/get/delete`), local disk under `MEDIA_DIR` for the pilot; keys are `{dealer_id}/{uuid}.jpg`, validated by regex + resolved-path check (no traversal). Swap to S3/R2 without touching callers.

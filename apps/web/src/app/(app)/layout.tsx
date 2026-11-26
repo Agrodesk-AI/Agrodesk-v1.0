@@ -9,6 +9,7 @@ import {
   IndianRupee,
   LayoutDashboard,
   List,
+  MessagesSquare,
   Plus,
   Settings,
   Tractor,
@@ -16,6 +17,8 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { apiJson } from "@/lib/api";
+import { INBOX_CHANGED } from "@/lib/inbox";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +26,7 @@ type NavKey =
   | "dashboard"
   | "today"
   | "leads"
+  | "inbox"
   | "add"
   | "service"
   | "dues"
@@ -41,11 +45,13 @@ type NavItem = {
 };
 
 const LEADS_ROLES = ["owner", "sales", "platform_admin"];
+const INBOX_ROLES = ["owner", "sales"];
 const allNavItems: NavItem[] = [
   { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, roles: ["owner"] },
   { href: "/today", key: "today", Icon: CheckSquare },
   { href: "/leads", key: "leads", Icon: List, roles: LEADS_ROLES },
   { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
+  { href: "/inbox", key: "inbox", Icon: MessagesSquare, roles: INBOX_ROLES },
   { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
   { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
   { href: "/stock", key: "stock", Icon: Tractor, roles: ["owner", "sales"], secondary: true },
@@ -60,6 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const nav = useTranslations("nav");
   const [principal, setPrincipal] = useState<Principal | null | undefined>(undefined);
+  const [handoffs, setHandoffs] = useState(0);
 
   useEffect(() => {
     const p = decodePrincipal(authStore.access);
@@ -75,6 +82,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
     setPrincipal(p);
   }, [router]);
+
+  // Chats Mitra handed to a human: badge on the Inbox item, refreshed on navigation + every minute.
+  const role = principal?.role ?? "";
+  useEffect(() => {
+    if (!INBOX_ROLES.includes(role)) return;
+    let alive = true;
+    const tick = () =>
+      apiJson.get<{ needs_human: number }>("/v1/inbox/summary")
+        .then((r) => alive && setHandoffs(r.needs_human))
+        .catch(() => {});
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    window.addEventListener(INBOX_CHANGED, tick);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+      window.removeEventListener(INBOX_CHANGED, tick);
+    };
+  }, [role, pathname]);
 
   if (principal === undefined) {
     return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
@@ -103,6 +129,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               )}
             >
               <Icon className="h-5 w-5" /> {nav(key)}
+              {key === "inbox" && handoffs > 0 && <CountBadge n={handoffs} className="ml-auto" />}
             </Link>
           ))}
         </nav>
@@ -128,16 +155,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               className={cn(
-                "flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
+                "relative flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
                 active ? "text-primary" : "text-muted",
               )}
             >
               <Icon className="h-5 w-5" />
+              {key === "inbox" && handoffs > 0 && (
+                <CountBadge n={handoffs} className="absolute -top-1 right-2" />
+              )}
               {nav(key)}
             </Link>
           );
         })}
       </nav>
     </div>
+  );
+}
+
+function CountBadge({ n, className }: { n: number; className?: string }) {
+  return (
+    <span
+      data-testid="inbox-badge"
+      className={cn(
+        "min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-5 text-white",
+        className,
+      )}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
   );
 }

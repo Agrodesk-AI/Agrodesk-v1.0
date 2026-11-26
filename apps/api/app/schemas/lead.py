@@ -53,6 +53,7 @@ class LeadOut(BaseModel):
     ad_name: str | None
     created_via: str
     created_at: datetime
+    needs_human: bool = False
 
 
 class LeadEventOut(BaseModel):

@@ -11,7 +11,8 @@
     "service": "सर्विस",
     "dues": "बकाया",
     "settings": "सेटिंग्स",
-    "stock": "पुराना स्टॉक"
+    "stock": "पुराना स्टॉक",
+    "inbox": "इनबॉक्स"
   },
   "common": {
     "loading": "लोड हो रहा है…",
@@ -49,10 +50,12 @@
     "kind": {
       "follow_up": "लीड फॉलो-अप",
       "service_reminder": "सर्विस रिमाइंडर",
-      "dues_followup": "बकाया फॉलो-अप"
+      "dues_followup": "बकाया फॉलो-अप",
+      "agent_handoff": "मित्र को आपकी ज़रूरत है"
     },
     "call": "कॉल",
-    "open": "खोलें"
+    "open": "खोलें",
+    "openChat": "चैट खोलें"
   },
   "leads": {
     "title": "लीड्स",
@@ -85,7 +88,10 @@
     "back": "लीड्स",
     "call": "कॉल",
     "whatsapp": "व्हाट्सऐप",
-    "moveStage": "स्टेज बदलें"
+    "moveStage": "स्टेज बदलें",
+    "mitraHandedOff": "मित्र ने यह चैट आपको सौंपी",
+    "whatsappChat": "WhatsApp चैट",
+    "openChat": "चैट खोलें"
   },
   "transition": {
     "title": "स्टेज बदलें",
@@ -158,7 +164,8 @@
   "profile": {
     "title": "प्रोफ़ाइल",
     "language": "भाषा",
-    "dealerSettings": "डीलर सेटिंग्स"
+    "dealerSettings": "डीलर सेटिंग्स",
+    "usedStock": "पुराना स्टॉक"
   },
   "import": {
     "title": "बल्क इम्पोर्ट",
@@ -826,6 +833,94 @@
       "image_too_large": "फ़ोटो बहुत बड़ी है (अधिकतम 8 MB)।",
       "invalid_phone": "फ़ोन नंबर जाँचें।",
       "purchase_price_owner_only": "खरीद कीमत केवल मालिक डाल सकते हैं।"
+    }
+  },
+  "noteKind": {
+    "agent_handoff": "मित्र ने चैट स्टाफ़ को सौंपी",
+    "agent_update": "मित्र ने लीड अपडेट की",
+    "human_takeover": "स्टाफ़ ने चैट संभाली",
+    "agent_resumed": "चैट मित्र को वापस दी"
+  },
+  "inbox": {
+    "title": "इनबॉक्स",
+    "subtitle": "मित्र जिन WhatsApp चैट को संभाल रहा है, और जो उसने आपको सौंपी।",
+    "view": {
+      "needs_human": "आपके लिए",
+      "all": "सभी चैट"
+    },
+    "author": {
+      "customer": "ग्राहक",
+      "mitra": "मित्र",
+      "staff": "स्टाफ़",
+      "system": "ऑटो संदेश"
+    },
+    "humanOwned": "स्टाफ़",
+    "mitraOwned": "मित्र",
+    "optedOut": "संदेश बंद",
+    "windowClosed": "विंडो बंद",
+    "emptyHuman": "कुछ बाकी नहीं",
+    "emptyHumanBody": "जब मित्र जवाब नहीं दे पाता (कीमत, डिलीवरी, शिकायत), चैट यहाँ आती है।",
+    "emptyAll": "अभी कोई WhatsApp चैट नहीं",
+    "emptyAllBody": "ग्राहक आपके WhatsApp नंबर पर संदेश भेजें तो चैट दिखेगी।",
+    "noAccess": "सिर्फ़ मालिक और सेल्स स्टाफ़ चैट देख सकते हैं।",
+    "loadFailed": "चैट लोड नहीं हुई।",
+    "notFound": "चैट नहीं मिली।",
+    "back": "इनबॉक्स",
+    "call": "कॉल",
+    "openLead": "लीड",
+    "youOwn": "यह चैट आप संभाल रहे हैं। मित्र चुप रहेगा।",
+    "mitraOwns": "मित्र इस चैट का जवाब दे रहा है।",
+    "agentOff": "आपकी डीलरशिप के लिए मित्र बंद है।",
+    "takeOver": "चैट संभालें",
+    "resume": "मित्र को जवाब देने दें",
+    "resumeHint": "ग्राहक के अगले संदेश से मित्र फिर जवाब देगा।",
+    "noMessages": "अभी कोई संदेश नहीं।",
+    "replyPlaceholder": "जवाब लिखें…",
+    "send": "भेजें",
+    "replyTakesOver": "जवाब देने से चैट मित्र से आपके पास आ जाती है",
+    "windowUntil": "{time} तक मुफ़्त जवाब",
+    "windowClosedNote": "24 घंटे की WhatsApp विंडो बंद है। ग्राहक को कॉल करें, या उनके अगले संदेश का इंतज़ार करें।",
+    "optedOutNote": "इस ग्राहक ने WhatsApp संदेश बंद किए हैं।",
+    "queued": "भेजा जा रहा है…",
+    "notSent": "नहीं भेजा गया",
+    "offline": "कनेक्शन नहीं है। जवाब नहीं गया, फिर कोशिश करें।",
+    "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
+    "why": "क्यों?",
+    "intent": "इरादा",
+    "run": {
+      "replied": "मित्र ने जवाब दिया",
+      "handoff": "स्टाफ़ को सौंपा: {reason}",
+      "skipped": "मित्र चुप रहा",
+      "opted_out": "संदेश बंद, जवाब नहीं",
+      "disabled": "मित्र बंद",
+      "superseded": "अगले संदेश के साथ जवाब दिया"
+    },
+    "err": {
+      "outside_session_window": "24 घंटे की विंडो बंद है। ग्राहक को कॉल करें।",
+      "opted_out": "इस ग्राहक ने WhatsApp संदेश बंद किए हैं।",
+      "no_open_lead": "इस ग्राहक की कोई खुली लीड नहीं है।"
+    },
+    "reason": {
+      "escalation_keyword": "कीमत, डिलीवरी, लोन या सब्सिडी पूछी",
+      "prompt_injection": "संदिग्ध संदेश",
+      "non_text_message": "वॉइस नोट / फ़ोटो",
+      "intent_price_or_discount": "कीमत या छूट का सवाल",
+      "intent_delivery": "डिलीवरी का सवाल",
+      "intent_complaint": "शिकायत",
+      "low_confidence": "मित्र को भरोसा नहीं था",
+      "output_guard": "सुरक्षा नियम ने जवाब रोका",
+      "output_guard_price_promise": "जवाब में कीमत थी",
+      "output_guard_discount": "जवाब में छूट थी",
+      "output_guard_delivery_promise": "जवाब में डिलीवरी का वादा था",
+      "output_guard_subsidy": "जवाब में सब्सिडी थी",
+      "llm_invalid_output": "मित्र जवाब नहीं बना सका",
+      "llm_error": "मित्र उपलब्ध नहीं था",
+      "kill_switch": "मित्र बंद है",
+      "human_owned": "चैट स्टाफ़ के पास है",
+      "opted_out": "ग्राहक ने संदेश बंद किए",
+      "opted_out_at_provider": "ग्राहक ने संदेश ब्लॉक किए",
+      "newer_inbound": "बाद वाले संदेश का जवाब दिया",
+      "outside_session_window": "24 घंटे की विंडो बंद"
     }
   }
 }

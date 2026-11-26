@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Phone, MessageCircle, ArrowLeft } from "lucide-react";
+import { Phone, MessageCircle, ArrowLeft, Hand, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +72,15 @@ export default function LeadDetail() {
         <p className="text-sm"><span className="text-muted">{t("source")}: </span>{sourceT(lead.source)}</p>
         <p className="text-sm"><span className="text-muted">{t("nextAt")}: </span>{fmtDateTime(lead.next_action_at)}</p>
       </Card>
+      <Link href={`/inbox/${lead.customer_id}`} data-testid="lead-chat-link"
+        className={`mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm ${
+          lead.needs_human ? "border-accent bg-accent/10" : "border-border hover:bg-black/5"}`}>
+        <span className="flex items-center gap-2">
+          {lead.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <MessagesSquare className="h-4 w-4" />}
+          {lead.needs_human ? t("mitraHandedOff") : t("whatsappChat")}
+        </span>
+        <span className="text-xs text-muted">{t("openChat")}</span>
+      </Link>
 
       <h2 className="mt-5 mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("timeline")}</h2>
       <Timeline events={events} />
