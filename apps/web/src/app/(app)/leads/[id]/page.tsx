@@ -9,6 +9,7 @@ import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { LeadStockFits } from "@/components/stock-matches";
 import { Timeline } from "@/components/timeline";
 import { TransitionSheet } from "@/components/transition-sheet";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
@@ -81,6 +82,8 @@ export default function LeadDetail() {
         </span>
         <span className="text-xs text-muted">{t("openChat")}</span>
       </Link>
+
+      <LeadStockFits lead={lead} onLeadChange={(l) => { setLead(l); load(); }} />
 
       <h2 className="mt-5 mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("timeline")}</h2>
       <Timeline events={events} />

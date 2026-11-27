@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { StockMatches } from "@/components/stock-matches";
 import { Sheet } from "@/components/ui/sheet";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
 import { addDaysIso, fmtDay, fmtInr, todayIst } from "@/lib/money";
@@ -249,6 +250,10 @@ export default function StockDetail() {
             <Button variant="ghost" onClick={() => open("withdraw")}>{t("withdraw")}</Button>
           )}
         </div>
+      )}
+
+      {(s.status === "available" || s.status === "reserved") && (
+        <StockMatches stockId={s.id} available={s.status === "available"} />
       )}
 
       {(sheet === "reserve" || sheet === "sell") && (

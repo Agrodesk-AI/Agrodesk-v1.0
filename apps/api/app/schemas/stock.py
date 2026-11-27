@@ -90,6 +90,7 @@ class StockOut(BaseModel):
     due_id: UUID | None
     photos: list[PhotoOut]
     created_at: datetime
+    match_count: int | None = None  # open leads that fit (available items only)
 
 
 class StockSummaryOut(BaseModel):
@@ -99,3 +100,79 @@ class StockSummaryOut(BaseModel):
     aged_90: int
     sold_this_month: int
     sold_value_this_month: MoneyOut
+
+
+# ---- stock <-> leads ----
+
+class LinkOut(BaseModel):
+    status: Literal["shared", "interested", "not_interested"]
+    shared_at: datetime | None
+    share_count: int
+    view_count: int
+    last_viewed_at: datetime | None
+
+
+class StockLeadMatchOut(BaseModel):
+    lead_id: UUID
+    customer_id: UUID
+    customer_name: str
+    phone: str
+    stage: str
+    score: str | None
+    model_interest: str | None
+    hp_wanted: int | None
+    budget_max: MoneyOut | None
+    match_score: int
+    reasons: list[str]
+    link: LinkOut | None
+    opted_out: bool
+    window_open: bool
+
+
+class LeadStockMatchOut(BaseModel):
+    stock_id: UUID
+    kind: str
+    brand: str
+    model: str
+    year: int | None
+    hours: int | None
+    hp: int | None
+    asking_price: MoneyOut
+    status: str
+    cover_url: str | None
+    match_score: int
+    reasons: list[str]
+    link: LinkOut | None
+
+
+class ShareIn(BaseModel):
+    lead_id: UUID
+    client_key: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ShareOut(BaseModel):
+    channel: Literal["wa_session", "wa_template"]
+    outbox_id: UUID
+    link: LinkOut
+
+
+class InterestIn(BaseModel):
+    lead_id: UUID
+    status: Literal["interested", "not_interested"]
+
+
+class PublicListingOut(BaseModel):
+    kind: str
+    brand: str
+    model: str
+    year: int | None
+    hours: int | None
+    hp: int | None
+    condition: str
+    description: str | None
+    asking_price: MoneyOut | None
+    status: Literal["available", "reserved", "gone"]
+    photos: list[str]
+    dealer_name: str
+    dealer_city: str | None
+    dealer_phone: str | None

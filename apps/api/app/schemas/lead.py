@@ -1,7 +1,10 @@
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
+
+from app.schemas.service import MoneyOut
 
 
 class QuickAddLeadIn(BaseModel):
@@ -27,6 +30,8 @@ class LeadUpdateIn(BaseModel):
     score: str | None = None
     campaign: str | None = None
     ad_name: str | None = None
+    hp_wanted: int | None = Field(default=None, ge=10, le=150)
+    budget_max: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
 
 
 class LeadTransitionIn(BaseModel):
@@ -54,6 +59,8 @@ class LeadOut(BaseModel):
     created_via: str
     created_at: datetime
     needs_human: bool = False
+    hp_wanted: int | None = None
+    budget_max: MoneyOut | None = None
 
 
 class LeadEventOut(BaseModel):

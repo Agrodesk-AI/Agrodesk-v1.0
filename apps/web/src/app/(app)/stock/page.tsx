@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ImageOff, Plus, Tractor } from "lucide-react";
+import { AlertTriangle, ImageOff, Plus, Tractor, Users } from "lucide-react";
 import { apiJson, ApiError, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -47,6 +47,11 @@ function StockCard({ s }: { s: StockItem }) {
             <div className="flex h-full items-center justify-center text-muted">
               <ImageOff className="h-6 w-6" />
             </div>
+          )}
+          {s.status === "available" && !!s.match_count && (
+            <Badge tone="hot" className="absolute right-2 top-2" data-testid="match-count">
+              <Users className="mr-1 inline h-3 w-3" />{t("leadsFit", { n: s.match_count })}
+            </Badge>
           )}
           {s.status !== "available" && (
             <Badge tone={s.status === "reserved" ? "warm" : "dead"} className="absolute left-2 top-2">

@@ -38,6 +38,8 @@ def _out(lead) -> LeadOut:
         created_via=lead.created_via,
         created_at=lead.created_at,
         needs_human=lead.needs_human,
+        hp_wanted=lead.hp_wanted,
+        budget_max=lead.budget_max,
     )
 
 

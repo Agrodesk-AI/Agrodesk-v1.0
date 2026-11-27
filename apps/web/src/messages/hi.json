@@ -833,13 +833,17 @@
       "image_too_large": "फ़ोटो बहुत बड़ी है (अधिकतम 8 MB)।",
       "invalid_phone": "फ़ोन नंबर जाँचें।",
       "purchase_price_owner_only": "खरीद कीमत केवल मालिक डाल सकते हैं।"
-    }
+    },
+    "leadsFit": "{n} लीड"
   },
   "noteKind": {
     "agent_handoff": "मित्र ने चैट स्टाफ़ को सौंपी",
     "agent_update": "मित्र ने लीड अपडेट की",
     "human_takeover": "स्टाफ़ ने चैट संभाली",
-    "agent_resumed": "चैट मित्र को वापस दी"
+    "agent_resumed": "चैट मित्र को वापस दी",
+    "stock_shared": "पुराना स्टॉक WhatsApp पर भेजा",
+    "stock_interest": "पुराने स्टॉक में रुचि अपडेट",
+    "stock_viewed": "ग्राहक ने स्टॉक लिंक खोला"
   },
   "inbox": {
     "title": "इनबॉक्स",
@@ -922,5 +926,65 @@
       "newer_inbound": "बाद वाले संदेश का जवाब दिया",
       "outside_session_window": "24 घंटे की विंडो बंद"
     }
+  },
+  "stockMatch": {
+    "leadsTitle": "मेल खाती लीड ({n})",
+    "noLeads": "अभी कोई खुली लीड मेल नहीं खाती। लीड में HP या बजट जोड़ें।",
+    "notAvailable": "आरक्षित रहने तक मिलान रुका है।",
+    "fitsTitle": "मेल खाता पुराना स्टॉक",
+    "addRequirement": "HP / बजट जोड़ें",
+    "noStock": "अभी कोई उपलब्ध स्टॉक मेल नहीं खाता।",
+    "needRequirement": "मेल खाता स्टॉक देखने के लिए HP या बजट जोड़ें।",
+    "itemGone": "अब उपलब्ध नहीं",
+    "upTo": "{amount} तक",
+    "share": "WhatsApp पर भेजें",
+    "shareAgain": "फिर भेजें",
+    "sent": "फ़ोटो लिंक के साथ भेजा।",
+    "sentTemplate": "WhatsApp टेम्पलेट से भेजा (24 घंटे की विंडो बंद)।",
+    "templateHint": "चैट विंडो बंद: मंज़ूर टेम्पलेट जाएगा।",
+    "optedOut": "ग्राहक ने WhatsApp संदेश बंद किए हैं।",
+    "sharedN": "{n} बार भेजा",
+    "openedN": "{n} बार खोला",
+    "notOpened": "अभी नहीं खोला",
+    "status": {
+      "interested": "रुचि है",
+      "not_interested": "रुचि नहीं"
+    },
+    "reason": {
+      "hp": "HP सही",
+      "hp_near": "HP करीब",
+      "budget": "बजट में",
+      "budget_near": "बजट से थोड़ा ज़्यादा",
+      "brand": "वही ब्रांड",
+      "model": "वही मॉडल"
+    },
+    "requirement": "ग्राहक क्या ढूंढ रहा है?",
+    "hpWanted": "ट्रैक्टर HP",
+    "budget": "बजट (₹)",
+    "requirementHint": "पुराने ट्रैक्टर मिलाने के लिए। पता न हो तो खाली छोड़ें।",
+    "save": "सेव करें",
+    "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
+    "err": {
+      "stock_not_available": "यह आइटम अब उपलब्ध नहीं है।",
+      "opted_out": "ग्राहक ने WhatsApp संदेश बंद किए हैं।",
+      "no_whatsapp_consent": "चैट विंडो बंद है और ग्राहक की WhatsApp सहमति नहीं है। कॉल करें।",
+      "lead_closed": "यह लीड बंद है।"
+    }
+  },
+  "publicListing": {
+    "expired": "यह लिंक पुराना हो गया",
+    "expiredBody": "डीलर से फिर भेजने को कहें।",
+    "year": "साल",
+    "hp": "पावर",
+    "hours": "चले घंटे",
+    "condition": "हालत",
+    "reserved": "दूसरे ग्राहक के लिए आरक्षित",
+    "gone": "बिक चुका",
+    "soldBy": "विक्रेता",
+    "call": "कॉल",
+    "whatsapp": "WhatsApp",
+    "waText": "नमस्ते, आपने भेजा {item} देखा। क्या यह अभी उपलब्ध है?",
+    "swipe": "{n} फ़ोटो के लिए स्वाइप करें",
+    "footer": "Agrodesk से भेजा गया। कीमत और जानकारी डीलर तय करता है।"
   }
 }
