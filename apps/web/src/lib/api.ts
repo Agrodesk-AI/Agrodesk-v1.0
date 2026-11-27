@@ -121,3 +121,8 @@ export async function apiUpload<T>(path: string, file: File, retry = true): Prom
 export function mediaUrl(path: string): string {
   return `${BASE}${path}`;
 }
+
+/** Absolute-to-the-app URL for an API path, for plain fetches that must not send auth. */
+export function apiUrl(path: string): string {
+  return `${BASE}${path}`;
+}

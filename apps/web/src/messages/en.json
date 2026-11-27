@@ -833,13 +833,17 @@
       "image_too_large": "Photo is too large (max 8 MB).",
       "invalid_phone": "Check the phone number.",
       "purchase_price_owner_only": "Only the owner can set the bought-for price."
-    }
+    },
+    "leadsFit": "{n, plural, one {# lead} other {# leads}}"
   },
   "noteKind": {
     "agent_handoff": "Mitra handed the chat to staff",
     "agent_update": "Mitra updated the lead",
     "human_takeover": "Staff took over the chat",
-    "agent_resumed": "Chat handed back to Mitra"
+    "agent_resumed": "Chat handed back to Mitra",
+    "stock_shared": "Used stock shared on WhatsApp",
+    "stock_interest": "Used stock interest updated",
+    "stock_viewed": "Customer opened the stock link"
   },
   "inbox": {
     "title": "Inbox",
@@ -922,5 +926,65 @@
       "newer_inbound": "Answered a later message",
       "outside_session_window": "24-hour window closed"
     }
+  },
+  "stockMatch": {
+    "leadsTitle": "Leads that fit ({n})",
+    "noLeads": "No open leads match this item yet. Add HP or budget on leads to match.",
+    "notAvailable": "Matching pauses while the item is reserved.",
+    "fitsTitle": "Used stock that fits",
+    "addRequirement": "Add HP / budget",
+    "noStock": "No available stock matches right now.",
+    "needRequirement": "Add HP or budget to see matching used stock.",
+    "itemGone": "No longer available",
+    "upTo": "up to {amount}",
+    "share": "Share on WhatsApp",
+    "shareAgain": "Share again",
+    "sent": "Sent with photos link.",
+    "sentTemplate": "Sent as WhatsApp template (24-hour window closed).",
+    "templateHint": "Chat window closed: sends the approved template.",
+    "optedOut": "Customer opted out of WhatsApp.",
+    "sharedN": "{n, plural, one {Shared once} other {Shared # times}}",
+    "openedN": "{n, plural, one {Opened once} other {Opened # times}}",
+    "notOpened": "Not opened yet",
+    "status": {
+      "interested": "Interested",
+      "not_interested": "Not interested"
+    },
+    "reason": {
+      "hp": "HP fits",
+      "hp_near": "HP close",
+      "budget": "In budget",
+      "budget_near": "Slightly over budget",
+      "brand": "Same brand",
+      "model": "Same model"
+    },
+    "requirement": "What are they looking for?",
+    "hpWanted": "Tractor HP",
+    "budget": "Budget (₹)",
+    "requirementHint": "Used to match used tractors. Leave blank if not known.",
+    "save": "Save",
+    "saveFailed": "Could not save. Try again.",
+    "err": {
+      "stock_not_available": "This item is no longer available.",
+      "opted_out": "Customer opted out of WhatsApp.",
+      "no_whatsapp_consent": "Chat window is closed and the customer has no WhatsApp consent. Call instead.",
+      "lead_closed": "This lead is closed."
+    }
+  },
+  "publicListing": {
+    "expired": "This link has expired",
+    "expiredBody": "Ask the dealer to send it again.",
+    "year": "Year",
+    "hp": "Power",
+    "hours": "Hours run",
+    "condition": "Condition",
+    "reserved": "Reserved for another buyer",
+    "gone": "Already sold",
+    "soldBy": "Sold by",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "waText": "Hi, I saw the {item} you shared. Is it still available?",
+    "swipe": "Swipe for {n} photos",
+    "footer": "Shared via Agrodesk. Prices and details are set by the dealer."
   }
 }

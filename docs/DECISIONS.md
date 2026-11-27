@@ -115,6 +115,13 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-27: D6 used stock <-> leads
+- **Matching is a rule, not a model**: HP from `leads.hp_wanted` or the first "<n> HP" in `model_interest`; > 10 HP apart or > budget + 10 % excludes; brand / model words add score. Explainable reasons ("HP fits", "In budget") show on every match. Only open leads and available stock.
+- **Staff actions per pair live in `lead_stock_links`** (shared / interested / not interested); "not interested" drops the pair from list counts but stays visible. Marking interest never downgrades on a later share.
+- **Share = one WhatsApp message with a link**, not image uploads: inside the 24 h window a session text; outside it the `used_stock_share_v1` template, only with `consent_whatsapp` (marketing-style message). Opt-out always blocks. Idempotent per client key, same as inbox replies.
+- **Public listing via HMAC token per share link** (30 days, no login). It shows only buyer-relevant fields: never registration number, purchase price, buyer names or other leads. Sold items stay openable but show "already sold" without price. Opens are counted on the link and the first open writes a lead timeline note, so sales sees who looked.
+- **Customer language** comes from `customers.language` into the link (`?l=`), rendered with its own i18n provider so the farmer's device setting isn't overwritten.
+
 ## 2026-11-26: D5 Mitra handoff inbox
 - **Ownership stays on `leads.needs_human`** (the customer's latest open lead, the same rule Mitra's `load_context` uses). No new table or migration; take over = true, let Mitra reply = false.
 - **A staff reply takes the chat over** automatically, so Mitra never talks over a human. Resuming closes the pending `agent_handoff` task as skipped; a reply closes it as done. Mitra answers again from the customer's next message, not retroactively.

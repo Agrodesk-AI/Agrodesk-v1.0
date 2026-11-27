@@ -34,7 +34,10 @@ export function Timeline({ events }: { events: LeadEvent[] }) {
               <p className="mt-1 text-sm">{e.payload.lost_reason}</p>
             )}
             {e.type === "note" && typeof e.payload?.kind === "string" && (
-              <p className="mt-1 text-sm">{safeT(note, e.payload.kind)}</p>
+              <p className="mt-1 text-sm">
+                {safeT(note, e.payload.kind)}
+                {typeof e.payload.stock === "string" && <span className="text-muted"> · {e.payload.stock}</span>}
+              </p>
             )}
             {typeof e.payload?.notes === "string" && (
               <p className="mt-1 text-sm">{e.payload.notes}</p>

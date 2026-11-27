@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     media_max_side: int = 1600
     media_url_ttl_seconds: int = 3600
     stock_max_photos: int = 8
+    # Public listing links sent to customers (stock share). The web app serves /s/<token>.
+    public_web_url: str = "http://localhost:3010"
+    stock_share_ttl_days: int = 30
     # Lead routing (design §3.3)
     lead_routing_sla_hours: float = 4.0  # business hours before re-route
     lead_routing_max_reroutes: int = 3
