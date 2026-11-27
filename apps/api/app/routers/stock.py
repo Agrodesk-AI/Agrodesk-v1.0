@@ -11,23 +11,30 @@ from sqlalchemy.orm import aliased
 from app.core import media
 from app.core.config import settings
 from app.deps.auth import require_role
-from app.deps.db import get_session_tenant
-from app.models import Customer, StockPhoto, UsedStock
+from app.deps.db import get_session_platform, get_session_tenant
+from app.models import Customer, Lead, StockPhoto, UsedStock
 from app.schemas.stock import (
+    InterestIn,
+    LeadStockMatchOut,
     PhotoOut,
+    PublicListingOut,
     ReserveIn,
     SellIn,
+    ShareIn,
+    ShareOut,
     StockCreateIn,
+    StockLeadMatchOut,
     StockOut,
     StockSummaryOut,
     StockUpdateIn,
     WithdrawIn,
 )
-from app.services import stock_service
+from app.services import stock_match_service, stock_service
 from app.services.service_job_service import ServiceError, today_ist
 
 router = APIRouter(prefix="/v1/stock", tags=["stock"])
 media_router = APIRouter(prefix="/v1/media", tags=["media"])
+public_router = APIRouter(prefix="/v1/public", tags=["public"])
 stock_staff = require_role("owner", "sales")
 
 Reserved = aliased(Customer)
@@ -70,6 +77,7 @@ async def _outs(session: AsyncSession, rows, principal: dict) -> list[StockOut]:
     is_owner = principal["role"] == "owner"
     today = today_ist()
     photos = await _photos(session, [s.id for s, _, _ in rows])
+    counts = await stock_match_service.match_counts(session, [s for s, _, _ in rows])
     out = []
     for s, res, sold in rows:
         out.append(
@@ -100,6 +108,7 @@ async def _outs(session: AsyncSession, rows, principal: dict) -> list[StockOut]:
                     await stock_service.linked_due_id(session, s.id) if s.status == "sold" else None
                 ),
                 photos=photos[s.id],
+                match_count=counts.get(s.id) if s.status == "available" else None,
                 created_at=s.created_at,
             )
         )
@@ -300,6 +309,89 @@ async def make_cover(
     except ServiceError as e:
         _raise(e)
     return await _one(session, stock_id, principal)
+
+
+# ---------------- stock <-> leads ----------------
+
+
+async def _lead(session: AsyncSession, lead_id: UUID) -> Lead:
+    lead = await session.get(Lead, lead_id)  # RLS: own dealer only
+    if lead is None:
+        raise HTTPException(404, "lead_not_found")
+    return lead
+
+
+@router.get("/for-lead/{lead_id}", response_model=list[LeadStockMatchOut])
+async def stock_for_lead(
+    lead_id: UUID,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> list[dict]:
+    return await stock_match_service.matches_for_lead(session, await _lead(session, lead_id))
+
+
+@router.get("/{stock_id}/matches", response_model=list[StockLeadMatchOut])
+async def stock_matches(
+    stock_id: UUID,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> list[dict]:
+    return await stock_match_service.matches_for_stock(session, await _get(session, stock_id))
+
+
+@router.post("/{stock_id}/share", response_model=ShareOut, status_code=201)
+async def share_stock(
+    stock_id: UUID,
+    body: ShareIn,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> ShareOut:
+    stock = await _get(session, stock_id)
+    lead = await _lead(session, body.lead_id)
+    try:
+        link, row = await stock_match_service.share(
+            session, lead=lead, stock=stock, user_id=_ids(principal)[1],
+            client_key=body.client_key,
+        )
+    except ServiceError as e:
+        _raise(e)
+    return ShareOut(channel=row.kind, outbox_id=row.id, link=stock_match_service._link_out(link))
+
+
+@router.post("/{stock_id}/interest", status_code=204)
+async def stock_interest(
+    stock_id: UUID,
+    body: InterestIn,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> Response:
+    stock = await _get(session, stock_id)
+    lead = await _lead(session, body.lead_id)
+    try:
+        await stock_match_service.set_interest(
+            session, lead=lead, stock=stock, status=body.status, user_id=_ids(principal)[1]
+        )
+    except ServiceError as e:
+        _raise(e)
+    return Response(status_code=204)
+
+
+# ---------------- public listing (customer-facing, signed token, no login) ----------------
+
+
+@public_router.get("/listings/{token}", response_model=PublicListingOut)
+async def public_listing(
+    token: str, response: Response, session: AsyncSession = Depends(get_session_platform)
+) -> dict:
+    link_id = stock_match_service.parse_token(token) if len(token) <= 120 else None
+    if link_id is None:
+        raise HTTPException(404, "not_found")
+    out = await stock_match_service.public_listing(session, link_id)
+    if out is None:
+        raise HTTPException(404, "not_found")
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return out
 
 
 # ---------------- media (no auth header: HMAC-signed, expiring URL) ----------------

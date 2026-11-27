@@ -114,6 +114,8 @@ export interface Lead {
   created_via: string;
   created_at: string;
   needs_human?: boolean;
+  hp_wanted?: number | null;
+  budget_max?: string | null;
 }
 
 export interface LeadEvent {
@@ -396,6 +398,7 @@ export interface StockItem {
   due_id: string | null;
   photos: StockPhoto[];
   created_at: string;
+  match_count?: number | null;
 }
 
 export interface StockSummary {
@@ -468,4 +471,65 @@ export interface InboxThread {
   window_open: boolean;
   window_closes_at: string | null;
   items: InboxItem[];
+}
+
+// ---- used stock <-> leads ----
+export type MatchReason = "hp" | "hp_near" | "budget" | "budget_near" | "brand" | "model";
+
+export interface StockLink {
+  status: "shared" | "interested" | "not_interested";
+  shared_at: string | null;
+  share_count: number;
+  view_count: number;
+  last_viewed_at: string | null;
+}
+
+export interface StockLeadMatch {
+  lead_id: string;
+  customer_id: string;
+  customer_name: string;
+  phone: string;
+  stage: Stage;
+  score: Score | null;
+  model_interest: string | null;
+  hp_wanted: number | null;
+  budget_max: string | null;
+  match_score: number;
+  reasons: MatchReason[];
+  link: StockLink | null;
+  opted_out: boolean;
+  window_open: boolean;
+}
+
+export interface LeadStockMatch {
+  stock_id: string;
+  kind: StockKind;
+  brand: string;
+  model: string;
+  year: number | null;
+  hours: number | null;
+  hp: number | null;
+  asking_price: string;
+  status: string;
+  cover_url: string | null;
+  match_score: number;
+  reasons: MatchReason[];
+  link: StockLink | null;
+}
+
+export interface PublicListing {
+  kind: StockKind;
+  brand: string;
+  model: string;
+  year: number | null;
+  hours: number | null;
+  hp: number | null;
+  condition: StockCondition;
+  description: string | null;
+  asking_price: string | null;
+  status: "available" | "reserved" | "gone";
+  photos: string[];
+  dealer_name: string;
+  dealer_city: string | null;
+  dealer_phone: string | null;
 }

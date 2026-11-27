@@ -66,3 +66,20 @@ class StockPhoto(UUIDPKMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class LeadStockLink(UUIDPKMixin, TimestampMixin, Base):
+    """What staff did for one lead + stock item (share / interest) and listing opens."""
+
+    __tablename__ = "lead_stock_links"
+
+    dealer_id: Mapped[UUID] = _fk("dealers", nullable=False)
+    lead_id: Mapped[UUID] = _fk("leads", nullable=False)
+    stock_id: Mapped[UUID] = _fk("used_stock", nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)  # shared|interested|not_interested
+    shared_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    shared_by: Mapped[UUID | None] = _fk("users", nullable=True, ondelete="SET NULL")
+    share_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    first_viewed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    last_viewed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    view_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
