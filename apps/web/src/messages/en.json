@@ -594,7 +594,10 @@
       "final_amount_mismatch": "Bill doesn't match the job card total.",
       "hour_meter_required": "Enter the hour meter reading first.",
       "next_hours_must_exceed_meter": "Next service hours must be above the current reading.",
-      "hour_meter_went_back": "Hour meter can't go below the earlier reading."
+      "hour_meter_went_back": "Hour meter can't go below the earlier reading.",
+      "job_cancelled": "This job was cancelled.",
+      "opted_out": "Customer opted out of WhatsApp.",
+      "no_whatsapp_consent": "Chat window closed and no WhatsApp consent. Call instead."
     }
   },
   "dues": {
@@ -1086,6 +1089,8 @@
     "byHours": "At hour meter",
     "byHoursHint": "Next service at this reading. Reminder date is estimated at ~4 h use per day.",
     "printCard": "Job card / bill",
+    "shareWhatsApp": "Send on WhatsApp",
+    "shared": "Sent!",
     "print": "Print",
     "cardTitle": "Job card",
     "customer": "Customer",

@@ -594,7 +594,10 @@
       "final_amount_mismatch": "बिल जॉब कार्ड के कुल से मेल नहीं खाता।",
       "hour_meter_required": "पहले आवर मीटर रीडिंग डालें।",
       "next_hours_must_exceed_meter": "अगली सर्विस के घंटे अभी की रीडिंग से ज़्यादा हों।",
-      "hour_meter_went_back": "आवर मीटर पिछली रीडिंग से कम नहीं हो सकता।"
+      "hour_meter_went_back": "आवर मीटर पिछली रीडिंग से कम नहीं हो सकता।",
+      "job_cancelled": "यह जॉब रद्द हो चुका है।",
+      "opted_out": "ग्राहक ने WhatsApp से ऑप्ट आउट किया।",
+      "no_whatsapp_consent": "चैट विंडो बंद और WhatsApp सहमति नहीं। फ़ोन करें।"
     }
   },
   "dues": {
@@ -1086,6 +1089,8 @@
     "byHours": "आवर मीटर पर",
     "byHoursHint": "इस रीडिंग पर अगली सर्विस। रिमाइंडर तारीख ~4 घंटे/दिन से अनुमानित।",
     "printCard": "जॉब कार्ड / बिल",
+    "shareWhatsApp": "WhatsApp पर भेजें",
+    "shared": "भेजा!",
     "print": "प्रिंट",
     "cardTitle": "जॉब कार्ड",
     "customer": "ग्राहक",

@@ -145,6 +145,15 @@ class JobCardOut(BaseModel):
     printed_at: datetime
 
 
+class JobShareIn(BaseModel):
+    client_key: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class JobShareOut(BaseModel):
+    channel: Literal["wa_session", "wa_template"]
+    outbox_id: UUID
+
+
 # ---------------- dues ----------------
 
 
