@@ -116,7 +116,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-5xl pb-20 md:flex md:gap-6 md:pb-6">
-      <aside className="hidden md:block md:w-56 md:py-6">
+      <aside className="hidden md:block md:w-56 md:py-6 print:hidden">
         <div className="mb-6 px-3 text-lg font-semibold">Agrodesk</div>
         <nav className="space-y-1">
           {navItems.map(({ href, key, Icon }) => (
@@ -135,7 +135,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
       <main className="flex-1 px-4 pt-4 md:px-0 md:pt-6">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden print:hidden">
         {mobileItems.map(({ href, key, Icon, primary }) => {
           const active = isActive(href);
           if (primary) {

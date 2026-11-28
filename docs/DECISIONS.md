@@ -133,6 +133,14 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-28: D7 job card line items
+- **Lines own the bill once they exist**: delivery uses parts + labour + other minus discount; a typed final amount must match exactly (422 `final_amount_mismatch`), so the job card, the delivered amount and the due can never disagree. Jobs without lines keep the D2 typed-bill flow.
+- **Not a GST invoice**: the printed card says so. GSTIN / HSN / tax lines need an accountant's spec and are out of scope.
+- **Discount is a job-level amount**, never above the subtotal; no per-line discounts (keeps counter staff from guessing).
+- **Lines freeze on delivery / cancel** (409 `job_closed`), same as other job edits.
+- **Next service by hours**: the hour meter at delivery can only go up; the hours target must exceed it. The reminder still runs on a date, estimated at `service_avg_hours_per_day` (4) and clamped to 7-365 days, because nobody reads the meter between visits.
+- **Parts suggestions come from the dealer's own past lines** (last price + use count, RLS-scoped). No shared parts catalogue yet.
+
 ## 2026-11-27: D6 used stock <-> leads
 - **Matching is a rule, not a model**: HP from `leads.hp_wanted` or the first "<n> HP" in `model_interest`; > 10 HP apart or > budget + 10 % excludes; brand / model words add score. Explainable reasons ("HP fits", "In budget") show on every match. Only open leads and available stock.
 - **Staff actions per pair live in `lead_stock_links`** (shared / interested / not interested); "not interested" drops the pair from list counts but stays visible. Marking interest never downgrades on a later share.
