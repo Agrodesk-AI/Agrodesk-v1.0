@@ -22,6 +22,7 @@ class Profile(BaseModel):
     role: str
     dealer_id: str | None
     display_name: str
+    token_version: int = Field(default=0, exclude=True)  # staff only; never sent to clients
 
 
 class TokenPair(BaseModel):

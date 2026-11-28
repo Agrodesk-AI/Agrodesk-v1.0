@@ -1,5 +1,6 @@
 from app.models.account import Account
 from app.models.agent_run import AgentRun
+from app.models.audit import AuditLog
 from app.models.base import Base
 from app.models.catalogue import TractorCatalogue
 from app.models.community import (
@@ -35,7 +36,7 @@ from app.models.user import User
 __all__ = [
     "LeadStockLink", "StockPhoto", "UsedStock",
     "CustomerDue", "DuePayment", "ServiceJob", "ServiceJobLine",
-    "Account", "AgentRun", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
+    "Account", "AgentRun", "AuditLog", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
     "RentalNeed", "RentalRating", "BuyingInterest", "FarmerConsent", "LeadRoute", "DealerServiceArea", "District", "Farmer", "State", "Tehsil",
     "TehsilNeighbour", "Village", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
     "JobRun", "KbChunk", "KbDocument", "Lead", "LeadEvent", "Message",
