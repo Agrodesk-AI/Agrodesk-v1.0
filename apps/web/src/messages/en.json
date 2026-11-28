@@ -512,7 +512,16 @@
     "duesOutstanding": "Dues outstanding",
     "duesOverdue": "{amount} overdue",
     "usedStock": "Used stock",
-    "stockAged": "{value} · {n} over 90 days"
+    "stockAged": "{value} · {n} over 90 days",
+    "attention": {
+      "title": "Needs attention",
+      "clear": "All clear: nothing waiting on you.",
+      "handoffs": "{n, plural, one {# chat needs you} other {# chats need you}}",
+      "jobsReady": "{n, plural, one {# job ready for pickup} other {# jobs ready for pickup}}",
+      "duesOverdue": "{n} overdue dues · {amount}",
+      "agedStock": "{n, plural, one {# tractor 90+ days} other {# tractors 90+ days}}",
+      "stockOpens": "{n, plural, one {# stock link opened today} other {# stock links opened today}}"
+    }
   },
   "service": {
     "title": "Service",
@@ -847,7 +856,8 @@
     "agent_resumed": "Chat handed back to Mitra",
     "stock_shared": "Used stock shared on WhatsApp",
     "stock_interest": "Used stock interest updated",
-    "stock_viewed": "Customer opened the stock link"
+    "stock_viewed": "Customer opened the stock link",
+    "stock_reservation_lapsed": "Reservation lapsed, item back in stock"
   },
   "inbox": {
     "title": "Inbox",

@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.business_hours import IST
 from app.models import Customer, Dealer, Lead, LeadEvent, LeadRoute, Task, User
 from app.schemas.dashboard import (
+    AttentionOut,
     DashboardOut,
     GuideLeadOut,
     GuideStats,
@@ -25,6 +26,7 @@ from app.schemas.dashboard import (
     StageCount,
     Totals,
 )
+from app.services import maintenance_service
 
 OPEN_STAGES = ("new", "contacted", "qualified", "visit_planned", "negotiation")
 CLOSED_STAGES = ("won", "lost")
@@ -240,6 +242,7 @@ async def build(
         for u in users
     ]
 
+    att = await maintenance_service.attention(session, dealer_id, now)
     return DashboardOut(
         dealer_name=dealer.name,
         day=day,
@@ -251,4 +254,5 @@ async def build(
         guide=guide,
         guide_leads=guide_leads,
         staff=staff,
+        attention=AttentionOut(**att.__dict__),
     )

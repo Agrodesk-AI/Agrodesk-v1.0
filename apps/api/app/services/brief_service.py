@@ -41,7 +41,8 @@ TEMPLATES: dict[str, str] = {
         "Overdue follow-ups: {{6}}\n"
         "Agrodesk Guide waiting: {{7}}\n"
         "Won this month: {{8}}\n"
-        "First call today: {{9}}"
+        "First call today: {{9}}\n"
+        "Needs attention: {{10}}"
     ),
     "hi": (
         "सुप्रभात {{1}} — {{2}}\n"
@@ -50,7 +51,8 @@ TEMPLATES: dict[str, str] = {
         "बकाया फॉलो-अप: {{6}}\n"
         "Agrodesk Guide प्रतीक्षा में: {{7}}\n"
         "इस महीने जीते: {{8}}\n"
-        "आज पहला कॉल: {{9}}"
+        "आज पहला कॉल: {{9}}\n"
+        "ध्यान दें: {{10}}"
     ),
     "mr": (
         "सुप्रभात {{1}} — {{2}}\n"
@@ -59,10 +61,42 @@ TEMPLATES: dict[str, str] = {
         "थकलेले फॉलो-अप: {{6}}\n"
         "Agrodesk Guide प्रतीक्षेत: {{7}}\n"
         "या महिन्यात जिंकले: {{8}}\n"
-        "आजचा पहिला कॉल: {{9}}"
+        "आजचा पहिला कॉल: {{9}}\n"
+        "लक्ष द्या: {{10}}"
     ),
 }
 NOTHING_DUE = {"en": "nothing overdue", "hi": "कुछ बकाया नहीं", "mr": "काही थकलेले नाही"}
+ALL_CLEAR = {"en": "all clear", "hi": "सब ठीक", "mr": "सर्व ठीक"}
+ATTENTION = {
+    "en": {"handoffs": "{n} WhatsApp chats", "jobs_ready": "{n} jobs ready",
+           "dues_overdue": "{n} dues overdue", "aged_stock": "{n} tractors 90+ days",
+           "stock_opens_24h": "{n} stock links opened"},
+    "hi": {"handoffs": "{n} WhatsApp चैट", "jobs_ready": "{n} जॉब तैयार",
+           "dues_overdue": "{n} बकाया देय", "aged_stock": "{n} ट्रैक्टर 90+ दिन",
+           "stock_opens_24h": "{n} स्टॉक लिंक खुले"},
+    "mr": {"handoffs": "{n} WhatsApp चॅट", "jobs_ready": "{n} जॉब तयार",
+           "dues_overdue": "{n} थकबाकी", "aged_stock": "{n} ट्रॅक्टर 90+ दिवस",
+           "stock_opens_24h": "{n} स्टॉक लिंक उघडल्या"},
+}
+
+
+def attention_text(att, lang: str) -> str:
+    """Most urgent first; only non-zero items; fits a BSP variable (<= 60 chars)."""
+    lang = _lang(lang)
+    if att is None:
+        return ALL_CLEAR[lang]
+    parts = [
+        ATTENTION[lang][k].format(n=getattr(att, k))
+        for k in ("handoffs", "jobs_ready", "dues_overdue", "aged_stock", "stock_opens_24h")
+        if getattr(att, k)
+    ]
+    out = ""
+    for p in parts:
+        nxt = f"{out} · {p}" if out else p
+        if len(nxt) > 60:
+            break
+        out = nxt
+    return out or ALL_CLEAR[lang]
 
 
 def _lang(lang: str | None) -> str:
@@ -90,6 +124,7 @@ def template_vars(
         "7": str(dash.guide.pending),
         "8": str(dash.totals.won_mtd),
         "9": first_call[:60],  # BSP variables have length limits
+        "10": attention_text(dash.attention, lang),
     }
 
 

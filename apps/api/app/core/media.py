@@ -15,6 +15,7 @@ import hmac
 import io
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -39,6 +40,8 @@ class Storage(Protocol):
     def put(self, key: str, data: bytes) -> None: ...
     def get(self, key: str) -> bytes | None: ...
     def delete(self, key: str) -> None: ...
+    def list_keys(self) -> Iterator[tuple[str, float, bool]]: ...
+    def delete_tmp(self, key: str) -> None: ...
 
 
 class LocalStorage:
@@ -66,6 +69,23 @@ class LocalStorage:
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+    def list_keys(self) -> Iterator[tuple[str, float, bool]]:
+        """(key, mtime, is_tmp) for every stored file; tmp keys end in .tmp (half-written puts)."""
+        if not self.root.exists():
+            return
+        for p in self.root.glob("*/*"):
+            if not p.is_file():
+                continue
+            key = f"{p.parent.name}/{p.name}"
+            if p.suffix == ".tmp":
+                yield key, p.stat().st_mtime, True
+            elif KEY_RE.match(key):
+                yield key, p.stat().st_mtime, False
+
+    def delete_tmp(self, key: str) -> None:
+        base = key[:-4] + ".jpg" if key.endswith(".tmp") else key
+        self._path(base).with_suffix(".tmp").unlink(missing_ok=True)
 
 
 @lru_cache
