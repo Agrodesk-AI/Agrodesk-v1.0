@@ -67,6 +67,10 @@ export async function api<T = unknown>(
 
   if (res.status === 401 && retry) {
     if (await refresh()) return api<T>(path, init, false);
+    // Refresh refused (signed out everywhere, deactivated, role changed): back to login.
+    if (typeof window !== "undefined" && !authStore.access && !window.location.pathname.startsWith("/login")) {
+      window.location.assign("/login");
+    }
   }
   if (!res.ok) {
     const text = await res.text();

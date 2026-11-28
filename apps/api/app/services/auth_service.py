@@ -71,6 +71,7 @@ async def list_profiles(session: AsyncSession, account: Account) -> list[Profile
                 role=user.role,
                 dealer_id=str(user.dealer_id) if user.dealer_id else None,
                 display_name=user.name,
+                token_version=user.token_version,
             )
         )
     farmer = await session.scalar(

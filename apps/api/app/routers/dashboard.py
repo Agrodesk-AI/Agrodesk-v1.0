@@ -19,7 +19,7 @@ from app.schemas.dashboard import (
     DealerProfileOut,
 )
 from app.security.phone import normalize_phone
-from app.services import brief_service, dashboard_service
+from app.services import audit_service, brief_service, dashboard_service
 
 router = APIRouter(prefix="/v1/dealer", tags=["dealer"])
 owner_only = require_role("owner")
@@ -63,9 +63,16 @@ async def put_brief_settings(
     session: AsyncSession = Depends(get_session_platform),
 ) -> BriefSettingsOut:
     dealer = await _dealer(session, principal)
+    before = {"enabled": dealer.brief_enabled, "time": dealer.brief_time}
     dealer.brief_enabled = body.enabled
     dealer.brief_time = time.fromisoformat(body.time)
     await session.flush()
+    changes = audit_service.diff(before, {"enabled": dealer.brief_enabled, "time": dealer.brief_time})
+    if changes:
+        await audit_service.record(
+            session, principal=principal, action="dealer.brief_settings", entity_type="dealer",
+            entity_id=dealer.id, entity_label=dealer.name, changes=changes,
+        )
     return _settings_out(dealer)
 
 
@@ -119,10 +126,18 @@ async def put_profile(
         wa = normalize_phone(body.whatsapp_number) if body.whatsapp_number else None
     except ValueError:
         raise HTTPException(422, "bad_phone") from None
+    fields = ("brands", "city", "default_language", "whatsapp_number", "business_hours")
+    before = {f: getattr(dealer, f) for f in fields}
     dealer.brands = body.brands
     dealer.city = body.city
     dealer.default_language = body.default_language
     dealer.whatsapp_number = wa
     dealer.business_hours = body.business_hours
     await session.flush()
+    changes = audit_service.diff(before, {f: getattr(dealer, f) for f in fields})
+    if changes:
+        await audit_service.record(
+            session, principal=principal, action="dealer.profile", entity_type="dealer",
+            entity_id=dealer.id, entity_label=dealer.name, changes=changes,
+        )
     return _profile_out(dealer)

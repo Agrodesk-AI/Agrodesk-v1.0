@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Phone, Plus, UserMinus, UserPlus } from "lucide-react";
+import { LogOut, Phone, Plus, UserMinus, UserPlus } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -153,6 +153,25 @@ function EditSheet({
           <Button className="w-full" disabled={busy} onClick={() => patch({ active: true })}>
             <UserPlus className="h-4 w-4" /> {t("reactivate")}
           </Button>
+        )}
+        {person.active && person.id !== me && (
+          <div className="space-y-1 border-t border-border pt-3">
+            <Button variant="outline" className="w-full" disabled={busy} data-testid="sign-out-staff"
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await apiJson.post(`/v1/users/${person.id}/sign-out`, {});
+                  onDone();
+                } catch (e) {
+                  setError(errText(t, e));
+                  setBusy(false);
+                }
+              }}>
+              <LogOut className="h-4 w-4" /> {t("signOutStaff")}
+            </Button>
+            <p className="text-xs text-muted">{t("signOutStaffNote")}</p>
+          </div>
         )}
         {error && <p className="text-sm text-danger">{error}</p>}
       </div>

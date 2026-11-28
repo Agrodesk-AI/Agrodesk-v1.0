@@ -68,6 +68,16 @@ export default function ProfilePage() {
           )}
           <ProfileSwitcher />
           <Button variant="outline" onClick={logout} className="mt-3 w-full">{common("signOut")}</Button>
+          {me && (
+            <Button variant="ghost" className="w-full" data-testid="sign-out-all"
+              onClick={async () => {
+                if (!window.confirm(t("signOutAllConfirm"))) return;
+                try { await apiJson.post("/v1/auth/sign-out-all", {}); } catch { /* token already dead */ }
+                logout();
+              }}>
+              {t("signOutAll")}
+            </Button>
+          )}
         </Card>
       ) : (
         <p className="text-muted">{common("loading")}</p>

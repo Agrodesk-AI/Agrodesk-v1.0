@@ -165,7 +165,9 @@
     "title": "Profile",
     "language": "Language",
     "dealerSettings": "Dealer settings",
-    "usedStock": "Used stock"
+    "usedStock": "Used stock",
+    "signOutAll": "Sign out of all devices",
+    "signOutAllConfirm": "Sign out on every phone and computer, including this one?"
   },
   "import": {
     "title": "Bulk import",
@@ -678,7 +680,8 @@
     "tab": {
       "team": "Team",
       "business": "Business",
-      "areas": "Service areas"
+      "areas": "Service areas",
+      "activity": "Activity"
     },
     "loadFailed": "Couldn't load. Try again.",
     "saveFailed": "Couldn't save. Try again.",
@@ -753,6 +756,60 @@
       "last_owner": "There must be at least one active owner.",
       "cannot_deactivate_self": "You can't deactivate yourself.",
       "bad_reassign_target": "Pick an active person to hand work over to."
+    },
+    "signOutStaff": "Sign out of all devices",
+    "signOutStaffNote": "Use for a lost or shared phone. They log in again with OTP.",
+    "activity": {
+      "intro": "Every change to staff, prices, discounts, payments and settings. Nobody can edit or delete this list.",
+      "cat": {
+        "all": "All",
+        "team": "Team",
+        "money": "Money",
+        "stock": "Stock",
+        "settings": "Settings"
+      },
+      "empty": "Nothing recorded yet.",
+      "loadFailed": "Could not load activity.",
+      "more": "Load older",
+      "system": "System",
+      "action": {
+        "user_invite": "added staff",
+        "user_update": "changed staff",
+        "user_sessions_revoked": "signed out all devices of",
+        "auth_login": "logged in",
+        "stock_price": "changed price",
+        "stock_purchase_price": "changed purchase price",
+        "stock_withdraw": "withdrew",
+        "stock_sell": "sold",
+        "job_discount": "gave a discount on job",
+        "due_payment": "recorded a payment on",
+        "due_write_off": "wrote off",
+        "dealer_profile": "edited business profile",
+        "dealer_brief_settings": "changed daily brief"
+      },
+      "field": {
+        "role": "Role",
+        "active": "Active",
+        "name": "Name",
+        "phone": "Phone",
+        "asking_price": "Asking price",
+        "purchase_price": "Purchase price",
+        "sold_price": "Sold for",
+        "received": "Received",
+        "discount": "Discount",
+        "amount": "Amount",
+        "mode": "Mode",
+        "balance": "Balance",
+        "reason": "Reason",
+        "enabled": "Enabled",
+        "time": "Time",
+        "brands": "Brands",
+        "city": "City",
+        "default_language": "Language",
+        "whatsapp_number": "WhatsApp number",
+        "business_hours": "Business hours",
+        "reassigned_to": "Work handed to"
+      }
     }
   },
   "stock": {

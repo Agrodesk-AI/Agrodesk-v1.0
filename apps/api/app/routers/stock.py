@@ -29,7 +29,7 @@ from app.schemas.stock import (
     StockUpdateIn,
     WithdrawIn,
 )
-from app.services import stock_match_service, stock_service
+from app.services import audit_service, stock_match_service, stock_service
 from app.services.service_job_service import ServiceError, today_ist
 
 router = APIRouter(prefix="/v1/stock", tags=["stock"])
@@ -196,10 +196,18 @@ async def update_stock(
     if principal["role"] != "owner" and "purchase_price" in body.model_fields_set:
         raise HTTPException(403, "purchase_price_owner_only")
     s = await _get(session, stock_id)
+    before = {"asking_price": s.asking_price, "purchase_price": s.purchase_price}
     try:
         await stock_service.update(session, s, body)
     except ServiceError as e:
         _raise(e)
+    label = f"{s.brand} {s.model}"
+    for field, action in (("asking_price", "stock.price"), ("purchase_price", "stock.purchase_price")):
+        ch = audit_service.diff({field: before[field]}, {field: getattr(s, field)})
+        if ch:
+            await audit_service.record(session, principal=principal, action=action,
+                                       entity_type="stock", entity_id=s.id, entity_label=label,
+                                       changes=ch)
     return await _one(session, s.id, principal)
 
 
@@ -242,6 +250,11 @@ async def withdraw(
     s = await _get(session, stock_id)
     try:
         await stock_service.withdraw(session, stock=s, reason=body.reason)
+        await audit_service.record(
+            session, principal=principal, action="stock.withdraw", entity_type="stock",
+            entity_id=s.id, entity_label=f"{s.brand} {s.model}",
+            changes={"reason": [None, body.reason]},
+        )
     except ServiceError as e:
         _raise(e)
     return await _one(session, s.id, principal)
@@ -258,6 +271,12 @@ async def sell(
     s = await _get(session, stock_id)
     try:
         await stock_service.sell(session, stock=s, actor_id=user_id, data=body)
+        await audit_service.record(
+            session, principal=principal, action="stock.sell", entity_type="stock",
+            entity_id=s.id, entity_label=f"{s.brand} {s.model}",
+            changes={"sold_price": [None, body.sold_price], "asking_price": [s.asking_price, None],
+                     "received": [None, body.amount_received]},
+        )
     except ServiceError as e:
         _raise(e)
     return await _one(session, s.id, principal)

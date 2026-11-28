@@ -133,6 +133,13 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-28: D9 settings hardening (revocation + audit)
+- **Token version, not a denylist**: one integer per user, copied into staff tokens. Bumping it kills every outstanding access and refresh token at once; nothing to expire or clean up. Bumped on deactivate, role change and sign-out-everywhere (rename keeps sessions).
+- **Checked on every staff request** with one PK lookup (active, token_version, role). Cost accepted for the pilot; cache in Redis only if it shows up. Farmer tokens are unaffected.
+- **Audit log is append-only in the database**, not just in code: RLS has only SELECT and INSERT policies and the app role has no UPDATE / DELETE grant, so even a buggy route can't rewrite history.
+- **Recorded in the same transaction as the change** (rolled-back change = no audit row), with only changed fields as [before, after]; money as exact strings.
+- **What is audited**: who can do what (staff), money (prices, sale, discount, payments, write-offs), settings, and staff logins. Not every lead edit: those already have lead_events.
+
 ## 2026-11-28: D8 background jobs + needs attention
 - **Lapsed reservations release automatically** at 00:20 IST (day after `reserved_until`); nothing is silently lost: the reserving customer's open lead gets a timeline note so sales can follow up.
 - **Orphan photo sweep deletes only files with no DB row** after a 24 h grace (an upload may still be committing); a row whose file is missing is reported, never deleted, because the row is the record.
