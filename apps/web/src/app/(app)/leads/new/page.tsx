@@ -22,6 +22,8 @@ export default function QuickAdd() {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [model, setModel] = useState("");
+  const [hp, setHp] = useState("");
+  const [budget, setBudget] = useState("");
   const [source, setSource] = useState<Source>("walk_in");
   const presets = nextActionPresets();
   const PRESET_KEYS = ["today6pm", "tomorrow10am", "in3Days", "nextWeek"] as const;
@@ -33,11 +35,14 @@ export default function QuickAdd() {
     setError(null);
     setBusy(true);
     try {
+      const hpN = hp ? Number(hp) : null;
       const body: QuickAddBody = {
         name,
         phone,
         source,
         model_interest: model || null,
+        hp_wanted: hpN && hpN >= 10 && hpN <= 150 ? hpN : null,
+        budget_max: budget || null,
         next_action_at: nextAt,
       };
       const lead = await apiJson.post<Lead>("/v1/leads", body);
@@ -77,6 +82,20 @@ export default function QuickAdd() {
         <div className="space-y-1">
           <label className="text-xs text-muted">{t("model")}</label>
           <Input value={model} onChange={(e) => setModel(e.target.value)} />
+        </div>
+        <div className="flex gap-3">
+          <div className="flex-1 space-y-1">
+            <label className="text-xs text-muted">{t("hp")}</label>
+            <Input inputMode="numeric" placeholder="45" value={hp}
+              onChange={(e) => setHp(e.target.value.replace(/\D/g, "").slice(0, 3))}
+              data-testid="qa-hp" />
+          </div>
+          <div className="flex-1 space-y-1">
+            <label className="text-xs text-muted">{t("budget")}</label>
+            <Input inputMode="numeric" placeholder="5,00,000" value={budget}
+              onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))}
+              data-testid="qa-budget" />
+          </div>
         </div>
         <div className="space-y-1">
           <label className="text-xs text-muted">{t("source")}</label>

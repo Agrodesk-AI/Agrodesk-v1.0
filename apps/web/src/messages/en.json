@@ -76,6 +76,8 @@
     "model": "Model of interest",
     "source": "Source",
     "nextAction": "Next action",
+    "hp": "Tractor HP",
+    "budget": "Budget (₹)",
     "add": "Add lead",
     "adding": "Adding…"
   },
