@@ -1,4 +1,5 @@
 from datetime import date, datetime, time
+from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -59,6 +60,15 @@ class StaffRow(BaseModel):
     done_today: int
 
 
+class AttentionOut(BaseModel):
+    handoffs: int  # WhatsApp chats Mitra handed to staff
+    aged_stock: int  # used stock 90+ days
+    stock_opens_24h: int  # stock share links opened in the last 24 h
+    jobs_ready: int  # workshop jobs ready for pickup
+    dues_overdue: int
+    dues_overdue_amount: Decimal
+
+
 class DashboardOut(BaseModel):
     dealer_name: str
     day: date
@@ -70,6 +80,7 @@ class DashboardOut(BaseModel):
     guide: GuideStats
     guide_leads: list[GuideLeadOut]
     staff: list[StaffRow]
+    attention: AttentionOut | None = None
 
 
 class BriefSettingsOut(BaseModel):

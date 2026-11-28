@@ -133,6 +133,12 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-28: D8 background jobs + needs attention
+- **Lapsed reservations release automatically** at 00:20 IST (day after `reserved_until`); nothing is silently lost: the reserving customer's open lead gets a timeline note so sales can follow up.
+- **Orphan photo sweep deletes only files with no DB row** after a 24 h grace (an upload may still be committing); a row whose file is missing is reported, never deleted, because the row is the record.
+- **Both jobs are idempotent sweeps**, not per-item scheduled tasks: safe to re-run, survive worker restarts (same stance as lead routing SLA).
+- **"Needs attention" is counts, not lists**, computed under the dealer's RLS context, shared by the dashboard and the brief. The brief line keeps only non-zero items in urgency order and stops at 60 characters (BSP variable limit).
+
 ## 2026-11-28: D7 job card line items
 - **Lines own the bill once they exist**: delivery uses parts + labour + other minus discount; a typed final amount must match exactly (422 `final_amount_mismatch`), so the job card, the delivered amount and the due can never disagree. Jobs without lines keep the D2 typed-bill flow.
 - **Not a GST invoice**: the printed card says so. GSTIN / HSN / tax lines need an accountant's spec and are out of scope.

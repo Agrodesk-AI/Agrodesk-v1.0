@@ -15,6 +15,7 @@ celery_app = Celery(
         "app.jobs.brief",
         "app.jobs.service",
         "app.jobs.agent",
+        "app.jobs.maintenance",
     ],
 )
 celery_app.conf.update(
@@ -56,6 +57,14 @@ celery_app.conf.beat_schedule = {
     "service-reminders-daily": {  # 10:00 IST
         "task": "app.jobs.service.send_service_reminders",
         "schedule": crontab(minute=30, hour=4),
+    },
+    "stock-reservations-expire-nightly": {  # 00:20 IST
+        "task": "app.jobs.maintenance.expire_reservations",
+        "schedule": crontab(minute=50, hour=18),
+    },
+    "media-orphan-sweep-nightly": {  # 03:10 IST
+        "task": "app.jobs.maintenance.sweep_orphan_media",
+        "schedule": crontab(minute=40, hour=21),
     },
     "outbox-process-every-minute": {
         "task": "app.jobs.outbox.process_pending",
