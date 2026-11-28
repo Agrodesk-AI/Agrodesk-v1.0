@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from uuid import UUID
 
 import pytest
@@ -6,7 +7,7 @@ from sqlalchemy import select, text
 
 from app.agent.guards import escalation_reason, injection_reason, output_violation
 from app.core.db import SessionLocal
-from app.models import AgentRun, Customer, Lead, LeadEvent, Message, OutboxItem, Task
+from app.models import AgentRun, Customer, Lead, LeadEvent, Message, OutboxItem, Task, UsedStock
 from app.services import agent_service, outbox_service
 from packages.channels.whatsapp.factory import get_provider, reset_provider
 from packages.llm import LLMError, get_llm_provider, reset_llm_provider
@@ -264,3 +265,29 @@ async def test_cross_tenant_agent_runs_isolated(client):
         await s.execute(text("SELECT set_config('app.current_dealer', :d, true)"), {"d": a})
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'false', true)"))
         assert len((await s.scalars(select(AgentRun))).all()) == 1
+
+
+@pytest.mark.asyncio
+async def test_mitra_appends_stock_suggestions(client):
+    dealer_id = await _setup()
+    llm_reply = {**GOOD, "model_interest": "Mahindra 575 DI", "buying_timeline": "now"}
+    get_llm_provider().script(llm_reply)
+
+    # seed an available stock item that matches "Mahindra 575 DI"
+    async with SessionLocal() as s, s.begin():
+        await _admin(s)
+        s.add(UsedStock(
+            dealer_id=dealer_id, kind="tractor", brand="Mahindra", model="575 DI",
+            year=2020, hp=45, condition="good", asking_price=Decimal("425000"),
+            status="available",
+        ))
+
+    mid = await _inbound(client, "I want Mahindra 575 DI", msg_id="m_stock1")
+    res = await agent_service.run_for_message(mid)
+    assert res["outcome"] == "replied"
+
+    [row] = await _fetch(OutboxItem)
+    body = row.payload["body"]
+    assert "Mahindra" in body and "575 DI" in body
+    assert "₹4,25,000" in body
+    assert "📋" in body
