@@ -23,8 +23,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.business_hours import IST
+from app.core.config import settings
 from app.core.db import SessionLocal
-from app.models import Customer, CustomerDue, Dealer, ServiceJob, Task, User
+from app.models import Conversation, Customer, CustomerDue, Dealer, OutboxItem, ServiceJob, Task, User
 from app.schemas.customer import CustomerCreateIn
 from app.schemas.service import CustomerRef, JobCreateIn, JobTransitionIn, JobUpdateIn
 from app.security.tenant import set_tenant_context
@@ -353,3 +354,114 @@ async def send_service_reminders(now: datetime | None = None) -> dict:
             )
             sent += 1
     return {"status": "done", "queued": sent, "no_consent": no_consent}
+
+
+# ---------------- share job card via WhatsApp ----------------
+
+JOB_CARD_TEMPLATE = "job_card_summary_v1"
+
+_JOB_BODY = {
+    "en": (
+        "{dealer}\nJob #{job_no} · {tractor}\n"
+        "{complaint}\n{work}\n"
+        "Bill: {bill} | Paid: {paid}{balance}\n{next}"
+    ),
+    "hi": (
+        "{dealer}\nजॉब #{job_no} · {tractor}\n"
+        "{complaint}\n{work}\n"
+        "बिल: {bill} | भुगतान: {paid}{balance}\n{next}"
+    ),
+    "mr": (
+        "{dealer}\nजॉब #{job_no} · {tractor}\n"
+        "{complaint}\n{work}\n"
+        "बिल: {bill} | भरले: {paid}{balance}\n{next}"
+    ),
+}
+
+_BAL = {"en": " | Due: {bal}", "hi": " | बकाया: {bal}", "mr": " | बाकी: {bal}"}
+_NEXT = {
+    "en": "Next service: {date}",
+    "hi": "अगली सर्विस: {date}",
+    "mr": "पुढील सर्व्हिस: {date}",
+}
+_WORK_LABEL = {"en": "Work: ", "hi": "काम: ", "mr": "काम: "}
+
+
+def _fmt_inr(v) -> str:
+    from app.services.stock_match_service import fmt_inr as _fi
+    from decimal import Decimal
+    return _fi(Decimal(v)) if v is not None else "—"
+
+
+def _job_body(job: ServiceJob, customer: Customer, dealer: Dealer, lang: str) -> str:
+    lang = lang if lang in _JOB_BODY else "en"
+    bill = job.final_amount or job.estimate_amount
+    paid = job.amount_paid or 0
+    bal = (bill - paid) if bill is not None and paid is not None else None
+    work = (_WORK_LABEL[lang] + (job.work_done or "—"))[:200]
+    balance = _BAL[lang].format(bal=_fmt_inr(bal)) if bal and bal > 0 else ""
+    nxt = _NEXT[lang].format(date=job.next_service_due_on.strftime("%d %b")) if job.next_service_due_on else ""
+    return _JOB_BODY[lang].format(
+        dealer=dealer.name, job_no=job.job_no, tractor=job.tractor_model,
+        complaint=job.complaint[:100], work=work, bill=_fmt_inr(bill),
+        paid=_fmt_inr(paid), balance=balance, next=nxt,
+    ).strip()
+
+
+async def share_job_card(
+    session: AsyncSession,
+    *,
+    job: ServiceJob,
+    user_id: UUID,
+    client_key: str,
+) -> OutboxItem:
+    if job.status == "cancelled":
+        raise ServiceError("job_cancelled", 409)
+    customer = await session.get(Customer, job.customer_id)
+    if customer is None:
+        raise ServiceError("customer_not_found", 404)
+    if customer.opted_out_at is not None:
+        raise ServiceError("opted_out", 409)
+
+    key = f"jobshare:{job.id}:{client_key}"
+    existing = await session.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
+    if existing is not None:
+        return existing
+
+    dealer = await session.get(Dealer, job.dealer_id)
+    conv = await session.scalar(
+        select(Conversation).where(
+            Conversation.customer_id == customer.id, Conversation.channel == "whatsapp"
+        )
+    )
+    now = datetime.now(UTC)
+    closes = (
+        conv.last_customer_message_at + timedelta(hours=settings.whatsapp_session_window_hours)
+        if conv and conv.last_customer_message_at else None
+    )
+    in_window = closes is not None and closes > now
+
+    if not in_window and not customer.consent_whatsapp:
+        raise ServiceError("no_whatsapp_consent", 409)
+
+    lang = customer.language if customer.language in _JOB_BODY else "en"
+    base = {"from_phone": dealer.whatsapp_number or "", "to_phone": customer.phone}
+
+    if in_window:
+        kind = "wa_session"
+        payload = {**base, "body": _job_body(job, customer, dealer, lang)}
+    else:
+        kind = "wa_template"
+        payload = {
+            **base, "template_name": JOB_CARD_TEMPLATE, "language": lang,
+            "template_vars": {
+                "1": customer.name,
+                "2": f"#{job.job_no} {job.tractor_model}"[:60],
+                "3": _fmt_inr(job.final_amount or job.estimate_amount),
+                "4": dealer.name[:60],
+            },
+        }
+    return await outbox_service.enqueue(
+        session, dealer_id=job.dealer_id, customer_id=customer.id,
+        kind=kind, payload=payload, idempotency_key=key,
+    )
