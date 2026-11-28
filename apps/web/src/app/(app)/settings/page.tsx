@@ -5,12 +5,13 @@ import { useTranslations } from "next-intl";
 import { Settings } from "lucide-react";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { Chip } from "@/components/ui/chip";
+import { ActivitySection } from "@/components/settings/activity";
 import { AreasSection } from "@/components/settings/areas";
 import { BusinessSection } from "@/components/settings/business";
 import { TeamSection } from "@/components/settings/team";
 
-type Tab = "team" | "business" | "areas";
-const TABS: Tab[] = ["team", "business", "areas"];
+type Tab = "team" | "business" | "areas" | "activity";
+const TABS: Tab[] = ["team", "business", "areas", "activity"];
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
@@ -23,7 +24,7 @@ export default function SettingsPage() {
       <h1 className="flex items-center gap-2 text-xl font-semibold">
         <Settings className="h-5 w-5" /> {t("title")}
       </h1>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {TABS.map((x) => (
           <Chip key={x} active={tab === x} onClick={() => setTab(x)} testId={`tab-${x}`}>
             {t(`tab.${x}`)}
@@ -33,6 +34,7 @@ export default function SettingsPage() {
       {tab === "team" && <TeamSection />}
       {tab === "business" && <BusinessSection />}
       {tab === "areas" && <AreasSection />}
+      {tab === "activity" && <ActivitySection />}
     </div>
   );
 }

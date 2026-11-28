@@ -165,7 +165,9 @@
     "title": "प्रोफाइल",
     "language": "भाषा",
     "dealerSettings": "डीलर सेटिंग्ज",
-    "usedStock": "जुना स्टॉक"
+    "usedStock": "जुना स्टॉक",
+    "signOutAll": "सर्व डिव्हाइसवरून साइन आउट",
+    "signOutAllConfirm": "प्रत्येक फोन आणि कॉम्प्युटरवरून साइन आउट करायचे, यासह?"
   },
   "import": {
     "title": "बल्क इम्पोर्ट",
@@ -678,7 +680,8 @@
     "tab": {
       "team": "टीम",
       "business": "व्यवसाय",
-      "areas": "सेवा क्षेत्र"
+      "areas": "सेवा क्षेत्र",
+      "activity": "हालचाली"
     },
     "loadFailed": "लोड झाले नाही. पुन्हा प्रयत्न करा.",
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
@@ -753,6 +756,60 @@
       "last_owner": "किमान एक सक्रिय मालक हवा.",
       "cannot_deactivate_self": "तुम्ही स्वतःला निष्क्रिय करू शकत नाही.",
       "bad_reassign_target": "काम सोपवण्यासाठी सक्रिय व्यक्ती निवडा."
+    },
+    "signOutStaff": "सर्व डिव्हाइसवरून साइन आउट",
+    "signOutStaffNote": "हरवलेल्या किंवा शेअर फोनसाठी. ते OTP ने पुन्हा लॉगिन करतील.",
+    "activity": {
+      "intro": "स्टाफ, किंमत, सूट, पेमेंट आणि सेटिंगमधील प्रत्येक बदल. ही यादी कोणी बदलू किंवा पुसू शकत नाही.",
+      "cat": {
+        "all": "सर्व",
+        "team": "टीम",
+        "money": "पैसे",
+        "stock": "स्टॉक",
+        "settings": "सेटिंग"
+      },
+      "empty": "अजून काही नोंद नाही.",
+      "loadFailed": "हालचाली लोड झाल्या नाहीत.",
+      "more": "जुने पाहा",
+      "system": "सिस्टम",
+      "action": {
+        "user_invite": "ने स्टाफ जोडला",
+        "user_update": "ने स्टाफ बदलला",
+        "user_sessions_revoked": "ने सर्व डिव्हाइसवरून साइन आउट केले",
+        "auth_login": "ने लॉगिन केले",
+        "stock_price": "ने किंमत बदलली",
+        "stock_purchase_price": "ने खरेदी किंमत बदलली",
+        "stock_withdraw": "ने काढले",
+        "stock_sell": "ने विकले",
+        "job_discount": "ने जॉबवर सूट दिली",
+        "due_payment": "ने पेमेंट नोंदवले",
+        "due_write_off": "ने थकबाकी माफ केली",
+        "dealer_profile": "ने बिझनेस प्रोफाइल बदलले",
+        "dealer_brief_settings": "ने दैनिक ब्रीफ बदलले"
+      },
+      "field": {
+        "role": "भूमिका",
+        "active": "सक्रिय",
+        "name": "नाव",
+        "phone": "फोन",
+        "asking_price": "विचारलेली किंमत",
+        "purchase_price": "खरेदी किंमत",
+        "sold_price": "विक्री किंमत",
+        "received": "मिळाले",
+        "discount": "सूट",
+        "amount": "रक्कम",
+        "mode": "प्रकार",
+        "balance": "बाकी",
+        "reason": "कारण",
+        "enabled": "चालू",
+        "time": "वेळ",
+        "brands": "ब्रँड",
+        "city": "शहर",
+        "default_language": "भाषा",
+        "whatsapp_number": "WhatsApp नंबर",
+        "business_hours": "कामाचे तास",
+        "reassigned_to": "काम सोपवले"
+      }
     }
   },
   "stock": {

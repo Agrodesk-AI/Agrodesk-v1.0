@@ -165,7 +165,9 @@
     "title": "प्रोफ़ाइल",
     "language": "भाषा",
     "dealerSettings": "डीलर सेटिंग्स",
-    "usedStock": "पुराना स्टॉक"
+    "usedStock": "पुराना स्टॉक",
+    "signOutAll": "सभी डिवाइस से साइन आउट",
+    "signOutAllConfirm": "हर फ़ोन और कंप्यूटर से साइन आउट करें, यह भी?"
   },
   "import": {
     "title": "बल्क इम्पोर्ट",
@@ -678,7 +680,8 @@
     "tab": {
       "team": "टीम",
       "business": "व्यवसाय",
-      "areas": "सेवा क्षेत्र"
+      "areas": "सेवा क्षेत्र",
+      "activity": "गतिविधि"
     },
     "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",
     "saveFailed": "सेव नहीं हुआ। फिर से कोशिश करें।",
@@ -753,6 +756,60 @@
       "last_owner": "कम से कम एक सक्रिय मालिक होना चाहिए।",
       "cannot_deactivate_self": "आप खुद को निष्क्रिय नहीं कर सकते।",
       "bad_reassign_target": "काम सौंपने के लिए एक सक्रिय व्यक्ति चुनें।"
+    },
+    "signOutStaff": "सभी डिवाइस से साइन आउट",
+    "signOutStaffNote": "खोए या साझा फ़ोन के लिए। वे OTP से फिर लॉगिन करेंगे।",
+    "activity": {
+      "intro": "स्टाफ़, कीमत, छूट, भुगतान और सेटिंग का हर बदलाव। इस सूची को कोई बदल या मिटा नहीं सकता।",
+      "cat": {
+        "all": "सभी",
+        "team": "टीम",
+        "money": "पैसा",
+        "stock": "स्टॉक",
+        "settings": "सेटिंग"
+      },
+      "empty": "अभी कुछ दर्ज नहीं।",
+      "loadFailed": "गतिविधि लोड नहीं हुई।",
+      "more": "पुराने देखें",
+      "system": "सिस्टम",
+      "action": {
+        "user_invite": "ने स्टाफ़ जोड़ा",
+        "user_update": "ने स्टाफ़ बदला",
+        "user_sessions_revoked": "ने सभी डिवाइस से साइन आउट किया",
+        "auth_login": "ने लॉगिन किया",
+        "stock_price": "ने कीमत बदली",
+        "stock_purchase_price": "ने खरीद कीमत बदली",
+        "stock_withdraw": "ने हटाया",
+        "stock_sell": "ने बेचा",
+        "job_discount": "ने जॉब पर छूट दी",
+        "due_payment": "ने भुगतान दर्ज किया",
+        "due_write_off": "ने बकाया माफ़ किया",
+        "dealer_profile": "ने बिज़नेस प्रोफ़ाइल बदली",
+        "dealer_brief_settings": "ने रोज़ाना ब्रीफ़ बदला"
+      },
+      "field": {
+        "role": "भूमिका",
+        "active": "सक्रिय",
+        "name": "नाम",
+        "phone": "फ़ोन",
+        "asking_price": "मांगी कीमत",
+        "purchase_price": "खरीद कीमत",
+        "sold_price": "बिक्री कीमत",
+        "received": "मिला",
+        "discount": "छूट",
+        "amount": "रकम",
+        "mode": "तरीका",
+        "balance": "बाकी",
+        "reason": "कारण",
+        "enabled": "चालू",
+        "time": "समय",
+        "brands": "ब्रांड",
+        "city": "शहर",
+        "default_language": "भाषा",
+        "whatsapp_number": "WhatsApp नंबर",
+        "business_hours": "कामकाज के घंटे",
+        "reassigned_to": "काम सौंपा"
+      }
     }
   },
   "stock": {

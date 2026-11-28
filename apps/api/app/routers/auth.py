@@ -3,7 +3,7 @@ from packages.channels.sms import FakeSmsProvider
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.deps.auth import get_principal
+from app.deps.auth import get_current_user, get_principal
 from app.deps.db import get_session_platform
 from app.models import Account, Farmer, User
 from app.schemas.auth import (
@@ -23,7 +23,7 @@ from app.security.jwt import (
     create_refresh_token,
     decode_token,
 )
-from app.services import auth_service
+from app.services import audit_service, auth_service
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
@@ -35,11 +35,12 @@ def issue_tokens(account: Account, profile: Profile | None, profiles: list[Profi
         sub, role, dealer_id, kind = str(account.id), "account", None, KIND_ACCOUNT
     else:
         sub, role, dealer_id, kind = profile.id, profile.role, profile.dealer_id, profile.kind
+    tv = profile.token_version if profile is not None and kind == KIND_STAFF else 0
     return TokenPair(
         access_token=create_access_token(
-            sub, role, dealer_id, kind=kind, account_id=str(account.id)
+            sub, role, dealer_id, kind=kind, account_id=str(account.id), token_version=tv
         ),
-        refresh_token=create_refresh_token(sub, kind=kind),
+        refresh_token=create_refresh_token(sub, kind=kind, token_version=tv),
         active_kind=kind,
         active_profile_id=profile.id if profile else None,
         profiles=profiles,
@@ -55,6 +56,13 @@ async def tokens_for_account(
         raise HTTPException(status.HTTP_403_FORBIDDEN, "profile_not_owned")
     if profile is not None:
         await auth_service.mark_login(session, profile)
+        if profile.kind == KIND_STAFF and profile.dealer_id:
+            await audit_service.record(
+                session, action="auth.login", entity_type="user", entity_id=profile.id,
+                entity_label=profile.display_name, dealer_id=profile.dealer_id,
+                principal={"user_id": profile.id, "role": profile.role,
+                           "dealer_id": profile.dealer_id},
+            )
     return issue_tokens(account, profile, profiles)
 
 
@@ -140,6 +148,8 @@ async def refresh(
     account: Account | None = None
     if kind == KIND_STAFF:
         user = await session.scalar(select(User).where(User.id == sub, User.active.is_(True)))
+        if user is not None and user.token_version != payload.get("tv", 0):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "token_revoked")
         if user is not None:
             account = await auth_service.get_or_create_account(session, user.phone)
     elif kind == KIND_FARMER:
@@ -161,3 +171,18 @@ async def refresh(
     if profile is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "no_such_user")
     return issue_tokens(account, profile, all_profiles)
+
+
+@router.post("/sign-out-all", status_code=204)
+async def sign_out_all(
+    principal: dict = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session_platform),
+) -> None:
+    """Staff: sign this account out on every device (this one included)."""
+    user = await session.get(User, principal["user_id"])
+    user.token_version += 1
+    if principal.get("dealer_id"):
+        await audit_service.record(
+            session, principal=principal, action="user.sessions_revoked", entity_type="user",
+            entity_id=user.id, entity_label=user.name,
+        )

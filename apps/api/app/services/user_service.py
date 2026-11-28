@@ -166,11 +166,21 @@ async def update_user(
             raise UserError("bad_reassign_target")
         await _reassign_work(session, dealer_id, user.id, target.id)
 
+    before = (user.role, user.active)
     if "name" in changed:
         user.name = changed["name"].strip()
     if "role" in changed:
         user.role = changed["role"]
     if "active" in changed:
         user.active = changed["active"]
+    if (user.role, user.active) != before:
+        user.token_version += 1  # old tokens carry the old role / access: kill them now
+    await session.flush()
+    return user
+
+
+async def revoke_sessions(session: AsyncSession, user: User) -> User:
+    """Sign out everywhere: every access / refresh token issued so far stops working."""
+    user.token_version += 1
     await session.flush()
     return user

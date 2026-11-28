@@ -32,7 +32,7 @@ from app.schemas.service import (
     PaymentOut,
     WriteOffIn,
 )
-from app.services import dues_service, job_card_service, service_job_service
+from app.services import audit_service, dues_service, job_card_service, service_job_service
 from app.services.service_job_service import ServiceError, today_ist
 
 jobs_router = APIRouter(prefix="/v1/service/jobs", tags=["service"])
@@ -183,10 +183,17 @@ async def update_job(
     session: AsyncSession = Depends(get_session_tenant),
 ) -> JobOut:
     job = await _get_job(session, job_id)
+    before = job.discount_amount
     try:
         await service_job_service.update_job(session, job, body)
     except ServiceError as e:
         _raise(e)
+    ch = audit_service.diff({"discount": before}, {"discount": job.discount_amount})
+    if ch:
+        await audit_service.record(
+            session, principal=principal, action="job.discount", entity_type="service_job",
+            entity_id=job.id, entity_label=f"#{job.job_no} {job.tractor_model}", changes=ch,
+        )
     return await _load_job(session, job.id)
 
 
@@ -425,7 +432,14 @@ async def record_payment(
     _, user_id = _ids(principal)
     due = await _get_due(session, due_id)
     try:
+        bal_before = due.balance
         await dues_service.record_payment(session, due=due, actor_id=user_id, data=body)
+        await audit_service.record(
+            session, principal=principal, action="due.payment", entity_type="due",
+            entity_id=due.id, entity_label=due.description or due.kind,
+            changes={"amount": [None, body.amount], "mode": [None, body.mode],
+                     "balance": [bal_before, due.balance]},
+        )
         await dues_service.ensure_followup_after_payment(session, due, datetime.now(UTC))
     except ServiceError as e:
         _raise(e)
@@ -441,7 +455,13 @@ async def write_off(
 ) -> DueDetailOut:
     due = await _get_due(session, due_id)
     try:
+        bal_before = due.balance
         await dues_service.write_off(session, due=due, reason=body.reason)
+        await audit_service.record(
+            session, principal=principal, action="due.write_off", entity_type="due",
+            entity_id=due.id, entity_label=due.description or due.kind,
+            changes={"balance": [bal_before, due.balance], "reason": [None, body.reason]},
+        )
     except ServiceError as e:
         _raise(e)
     return await _load_due(session, due.id)

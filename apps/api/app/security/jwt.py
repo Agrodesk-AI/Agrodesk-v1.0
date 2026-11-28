@@ -25,6 +25,7 @@ def create_access_token(
     *,
     kind: str = KIND_STAFF,
     account_id: str | None = None,
+    token_version: int = 0,
 ) -> str:
     now = _now()
     payload = {
@@ -33,6 +34,7 @@ def create_access_token(
         "dealer_id": dealer_id,
         "kind": kind,
         "acct": account_id,
+        "tv": token_version,
         "type": "access",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=settings.access_token_minutes)).timestamp()),
@@ -40,11 +42,12 @@ def create_access_token(
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-def create_refresh_token(user_id: str, *, kind: str = KIND_STAFF) -> str:
+def create_refresh_token(user_id: str, *, kind: str = KIND_STAFF, token_version: int = 0) -> str:
     now = _now()
     payload = {
         "sub": user_id,
         "kind": kind,
+        "tv": token_version,
         "type": "refresh",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(days=settings.refresh_token_days)).timestamp()),
