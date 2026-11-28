@@ -225,6 +225,14 @@ export interface Dashboard {
     due_today: number;
     done_today: number;
   }[];
+  attention?: {
+    handoffs: number;
+    aged_stock: number;
+    stock_opens_24h: number;
+    jobs_ready: number;
+    dues_overdue: number;
+    dues_overdue_amount: string;
+  } | null;
 }
 
 export interface BriefSettings {

@@ -512,7 +512,16 @@
     "duesOutstanding": "एकूण थकबाकी",
     "duesOverdue": "{amount} मुदत संपली",
     "usedStock": "जुना स्टॉक",
-    "stockAged": "{value} · {n} 90 दिवसांपेक्षा जास्त"
+    "stockAged": "{value} · {n} 90 दिवसांपेक्षा जास्त",
+    "attention": {
+      "title": "लक्ष द्या",
+      "clear": "सर्व ठीक: काहीही तुमची वाट पाहत नाही.",
+      "handoffs": "{n} चॅट तुमच्यासाठी",
+      "jobsReady": "{n} जॉब डिलिव्हरीसाठी तयार",
+      "duesOverdue": "{n} थकबाकी · {amount}",
+      "agedStock": "{n} ट्रॅक्टर 90+ दिवस",
+      "stockOpens": "{n} स्टॉक लिंक आज उघडल्या"
+    }
   },
   "service": {
     "title": "सर्व्हिस",
@@ -847,7 +856,8 @@
     "agent_resumed": "चॅट मित्रकडे परत दिले",
     "stock_shared": "जुना स्टॉक WhatsApp वर पाठवला",
     "stock_interest": "जुन्या स्टॉकमधील रस अपडेट",
-    "stock_viewed": "ग्राहकाने स्टॉक लिंक उघडली"
+    "stock_viewed": "ग्राहकाने स्टॉक लिंक उघडली",
+    "stock_reservation_lapsed": "आरक्षण संपले, वस्तू पुन्हा स्टॉकमध्ये"
   },
   "inbox": {
     "title": "इनबॉक्स",

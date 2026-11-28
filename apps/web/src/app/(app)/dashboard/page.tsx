@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Clock, IndianRupee, MessageCircle, RefreshCw, Tractor, Wrench } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Eye, IndianRupee, MessageCircle, MessagesSquare, RefreshCw, Tractor, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -213,6 +213,36 @@ function BriefCard() {
   );
 }
 
+function AttentionRow({ a }: { a: NonNullable<Dashboard["attention"]> }) {
+  const t = useTranslations("dashboard.attention");
+  const items = [
+    { n: a.handoffs, href: "/inbox", Icon: MessagesSquare, label: t("handoffs", { n: a.handoffs }), hot: true },
+    { n: a.jobs_ready, href: "/service", Icon: Wrench, label: t("jobsReady", { n: a.jobs_ready }) },
+    { n: a.dues_overdue, href: "/dues", Icon: IndianRupee, hot: true,
+      label: t("duesOverdue", { n: a.dues_overdue, amount: fmtInr(a.dues_overdue_amount) }) },
+    { n: a.aged_stock, href: "/stock", Icon: Tractor, label: t("agedStock", { n: a.aged_stock }) },
+    { n: a.stock_opens_24h, href: "/stock", Icon: Eye, label: t("stockOpens", { n: a.stock_opens_24h }) },
+  ].filter((x) => x.n > 0);
+  return (
+    <section className="space-y-2" data-testid="attention">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{t("title")}</h2>
+      {items.length === 0 ? (
+        <p className="flex items-center gap-2 text-sm text-muted"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("clear")}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {items.map(({ href, Icon, label, hot }) => (
+            <Link key={label} href={href}
+              className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm hover:border-primary",
+                hot ? "border-accent/40 bg-accent/10" : "border-border bg-surface")}>
+              <Icon className="h-4 w-4" /> {label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function DashboardPage() {
   const t = useTranslations("dashboard");
   const common = useTranslations("common");
@@ -278,6 +308,8 @@ export default function DashboardPage() {
           sub={t("lostMonth", { n: totals.lost_mtd })}
         />
       </div>
+
+      {data.attention && <AttentionRow a={data.attention} />}
 
       <WorkshopDuesCard />
 

@@ -512,7 +512,16 @@
     "duesOutstanding": "कुल बकाया",
     "duesOverdue": "{amount} देय से ऊपर",
     "usedStock": "पुराना स्टॉक",
-    "stockAged": "{value} · {n} 90 दिन से ज़्यादा"
+    "stockAged": "{value} · {n} 90 दिन से ज़्यादा",
+    "attention": {
+      "title": "ध्यान दें",
+      "clear": "सब ठीक: कुछ भी आपका इंतज़ार नहीं कर रहा।",
+      "handoffs": "{n} चैट आपके लिए",
+      "jobsReady": "{n} जॉब डिलीवरी को तैयार",
+      "duesOverdue": "{n} बकाया देय · {amount}",
+      "agedStock": "{n} ट्रैक्टर 90+ दिन",
+      "stockOpens": "{n} स्टॉक लिंक आज खुले"
+    }
   },
   "service": {
     "title": "सर्विस",
@@ -847,7 +856,8 @@
     "agent_resumed": "चैट मित्र को वापस दी",
     "stock_shared": "पुराना स्टॉक WhatsApp पर भेजा",
     "stock_interest": "पुराने स्टॉक में रुचि अपडेट",
-    "stock_viewed": "ग्राहक ने स्टॉक लिंक खोला"
+    "stock_viewed": "ग्राहक ने स्टॉक लिंक खोला",
+    "stock_reservation_lapsed": "आरक्षण खत्म, आइटम फिर स्टॉक में"
   },
   "inbox": {
     "title": "इनबॉक्स",
