@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     # Public listing links sent to customers (stock share). The web app serves /s/<token>.
     public_web_url: str = "http://localhost:3010"
     stock_share_ttl_days: int = 30
+    # Hour-based next service: date estimate when only an hour-meter target is given.
+    service_avg_hours_per_day: float = 4.0
     # Lead routing (design §3.3)
     lead_routing_sla_hours: float = 4.0  # business hours before re-route
     lead_routing_max_reroutes: int = 3

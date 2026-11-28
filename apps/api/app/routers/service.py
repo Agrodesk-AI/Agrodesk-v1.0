@@ -11,8 +11,14 @@ from sqlalchemy.orm import aliased
 
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
-from app.models import Customer, CustomerDue, DuePayment, ServiceJob, User
+from app.models import Customer, CustomerDue, Dealer, DuePayment, ServiceJob, User
 from app.schemas.service import (
+    JobCardOut,
+    JobLineIn,
+    JobLineOut,
+    JobLineUpdateIn,
+    JobTotalsOut,
+    PartSuggestOut,
     DueCreateIn,
     DueDetailOut,
     DueOut,
@@ -26,7 +32,7 @@ from app.schemas.service import (
     PaymentOut,
     WriteOffIn,
 )
-from app.services import dues_service, service_job_service
+from app.services import dues_service, job_card_service, service_job_service
 from app.services.service_job_service import ServiceError, today_ist
 
 jobs_router = APIRouter(prefix="/v1/service/jobs", tags=["service"])
@@ -83,6 +89,8 @@ async def _job_out(session: AsyncSession, row) -> JobOut:
         delivered_at=job.delivered_at,
         cancelled_reason=job.cancelled_reason,
         next_service_due_on=job.next_service_due_on,
+        next_service_due_hours=job.next_service_due_hours,
+        discount_amount=job.discount_amount,
         due_id=await service_job_service.linked_due_id(session, job.id),
         created_at=job.created_at,
     )
@@ -92,7 +100,16 @@ async def _load_job(session: AsyncSession, job_id: UUID) -> JobOut:
     row = (await session.execute(_job_query().where(ServiceJob.id == job_id))).first()
     if row is None:
         raise HTTPException(404, "not_found")
-    return await _job_out(session, row)
+    out = await _job_out(session, row)
+    lines = await job_card_service.lines_for(session, job_id)
+    t = job_card_service.totals(lines, row[0].discount_amount)
+    out.lines = [
+        JobLineOut(id=ln.id, kind=ln.kind, description=ln.description, part_no=ln.part_no,
+                   qty=ln.qty, unit_price=ln.unit_price, amount=job_card_service.line_amount(ln))
+        for ln in lines
+    ]
+    out.totals = JobTotalsOut(**t.__dict__) if lines else None
+    return out
 
 
 async def _get_job(session: AsyncSession, job_id: UUID) -> ServiceJob:
@@ -140,6 +157,15 @@ async def list_jobs(
     return [await _job_out(session, r) for r in rows]
 
 
+@jobs_router.get("/parts", response_model=list[PartSuggestOut])
+async def suggest_parts(
+    q: str | None = Query(None, max_length=60),
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> list[dict]:
+    return await job_card_service.suggest_parts(session, q)
+
+
 @jobs_router.get("/{job_id}", response_model=JobOut)
 async def get_job(
     job_id: UUID,
@@ -162,6 +188,66 @@ async def update_job(
     except ServiceError as e:
         _raise(e)
     return await _load_job(session, job.id)
+
+
+@jobs_router.post("/{job_id}/lines", response_model=JobOut, status_code=201)
+async def add_line(
+    job_id: UUID,
+    body: JobLineIn,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> JobOut:
+    job = await _get_job(session, job_id)
+    try:
+        await job_card_service.add_line(session, job, data=body, actor_id=UUID(principal["user_id"]))
+    except ServiceError as e:
+        _raise(e)
+    return await _load_job(session, job.id)
+
+
+@jobs_router.patch("/{job_id}/lines/{line_id}", response_model=JobOut)
+async def update_line(
+    job_id: UUID,
+    line_id: UUID,
+    body: JobLineUpdateIn,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> JobOut:
+    job = await _get_job(session, job_id)
+    try:
+        await job_card_service.update_line(session, job, line_id, body)
+    except ServiceError as e:
+        _raise(e)
+    return await _load_job(session, job.id)
+
+
+@jobs_router.delete("/{job_id}/lines/{line_id}", response_model=JobOut)
+async def delete_line(
+    job_id: UUID,
+    line_id: UUID,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> JobOut:
+    job = await _get_job(session, job_id)
+    try:
+        await job_card_service.delete_line(session, job, line_id)
+    except ServiceError as e:
+        _raise(e)
+    return await _load_job(session, job.id)
+
+
+@jobs_router.get("/{job_id}/card", response_model=JobCardOut)
+async def job_card(
+    job_id: UUID,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> JobCardOut:
+    out = await _load_job(session, job_id)
+    dealer = await session.get(Dealer, UUID(principal["dealer_id"]))
+    return JobCardOut(
+        dealer_name=dealer.name, dealer_city=dealer.city, dealer_phone=dealer.whatsapp_number,
+        job=out, printed_at=datetime.now(UTC),
+    )
 
 
 @jobs_router.post("/{job_id}/transition", response_model=JobOut)
