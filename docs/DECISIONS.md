@@ -115,6 +115,14 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-28: D10 job card on WhatsApp
+- **Reuses the outbox + session/template pattern** from D6 stock share: within 24 h window → `wa_session` with a formatted text body, outside → `wa_template` (`job_card_summary_v1`, 4 vars: customer name, job number, tractor model, bill amount). Template requires `consent_whatsapp`; session messages don't. Opt-out always blocks (409 `opted_out`).
+- **Idempotent per click** via `jobshare:{job_id}:{client_key}` (same outbox dedup as inbox replies and stock share). Different clicks create new outbox rows — deliberate, since the job may have changed between sends.
+- **Cancelled jobs refuse** (409 `job_cancelled`); the button is hidden in the UI anyway.
+- **Message body is multilingual** (en/hi/mr, chosen by `customers.language`), formatted with dealer name, job number, tractor model, complaint, work done, bill/paid/balance and next-service info. `fmt_inr` for ₹ grouping. Template vars are language-independent (names and numbers).
+- **No migration**: uses existing outbox, conversations, customers, service_jobs tables.
+- **Frontend**: `MessageCircle` button on job detail, generates a unique `client_key` per click, shows "Sent!" after success, disabled while sending or after sent.
+
 ## 2026-11-28: D9 settings hardening (revocation + audit)
 - **Token version, not a denylist**: one integer per user, copied into staff tokens. Bumping it kills every outstanding access and refresh token at once; nothing to expire or clean up. Bumped on deactivate, role change and sign-out-everywhere (rename keeps sessions).
 - **Checked on every staff request** with one PK lookup (active, token_version, role). Cost accepted for the pilot; cache in Redis only if it shows up. Farmer tokens are unaffected.

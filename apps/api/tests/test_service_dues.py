@@ -360,3 +360,73 @@ async def test_service_reminder_sweep_needs_consent_and_runs_once(client):
         assert rows[0].payload["template_vars"]["2"] == "Mahindra 575 DI"
         assert (await s.get(ServiceJob, no["id"])).reminder_sent_at is not None
         assert (await s.get(ServiceJob, far["id"])).reminder_sent_at is None
+
+
+# ------------------------------------------------------------------ job card WhatsApp share
+
+
+@pytest.mark.asyncio
+async def test_share_job_card_via_whatsapp(client):
+    w = await _world(client)
+    job = await _job(client, w["hm"])
+
+    # Give customer WhatsApp consent so outside-window template works.
+    async with SessionLocal() as s, s.begin():
+        await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
+        cust = await s.get(Customer, job["customer_id"])
+        cust.consent_whatsapp = True
+
+    # Share while job open — should work (staff may send estimate).
+    r = await client.post(
+        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        json={"client_key": "test-key-00000001"},
+    )
+    assert r.status_code == 201, r.text
+    out = r.json()
+    assert out["channel"] == "wa_template"  # no conversation = outside window
+    assert out["outbox_id"]
+
+    # Idempotent: same client_key returns same outbox_id.
+    r2 = await client.post(
+        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        json={"client_key": "test-key-00000001"},
+    )
+    assert r2.status_code == 201
+    assert r2.json()["outbox_id"] == out["outbox_id"]
+
+    # Different client_key = new outbox row.
+    r3 = await client.post(
+        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        json={"client_key": "test-key-00000002"},
+    )
+    assert r3.status_code == 201
+    assert r3.json()["outbox_id"] != out["outbox_id"]
+
+    # Cancelled job cannot be shared.
+    await _move(client, w["hm"], job["id"], "in_progress")
+    can = await client.post(
+        f"/v1/service/jobs/{job['id']}/transition", headers=w["hm"],
+        json={"to_status": "cancelled", "cancelled_reason": "Gone"},
+    )
+    assert can.status_code == 200
+    r4 = await client.post(
+        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        json={"client_key": "test-key-00000003"},
+    )
+    assert r4.status_code == 409 and r4.json()["detail"] == "job_cancelled"
+
+    # Sales role cannot share (requires workshop role).
+    job2 = await _job(client, w["h"])
+    r5 = await client.post(
+        f"/v1/service/jobs/{job2['id']}/share", headers=w["hs"],
+        json={"client_key": "test-key-00000004"},
+    )
+    assert r5.status_code == 403
+
+    # Verify outbox payload.
+    async with SessionLocal() as s, s.begin():
+        await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
+        item = await s.get(OutboxItem, out["outbox_id"])
+        assert item.kind == "wa_template"
+        assert item.payload["template_name"] == "job_card_summary_v1"
+        assert "#1" in item.payload["template_vars"]["2"]

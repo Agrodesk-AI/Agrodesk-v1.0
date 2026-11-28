@@ -17,6 +17,8 @@ from app.schemas.service import (
     JobLineIn,
     JobLineOut,
     JobLineUpdateIn,
+    JobShareIn,
+    JobShareOut,
     JobTotalsOut,
     PartSuggestOut,
     DueCreateIn,
@@ -271,6 +273,24 @@ async def transition_job(
     except ServiceError as e:
         _raise(e)
     return await _load_job(session, job.id)
+
+
+@jobs_router.post("/{job_id}/share", response_model=JobShareOut, status_code=201)
+async def share_job(
+    job_id: UUID,
+    body: JobShareIn,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> JobShareOut:
+    job = await _get_job(session, job_id)
+    try:
+        row = await service_job_service.share_job_card(
+            session, job=job, user_id=UUID(principal["user_id"]),
+            client_key=body.client_key,
+        )
+    except ServiceError as e:
+        _raise(e)
+    return JobShareOut(channel=row.kind, outbox_id=row.id)
 
 
 # ======================= dues =======================

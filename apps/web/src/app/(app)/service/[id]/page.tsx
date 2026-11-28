@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Phone, Printer } from "lucide-react";
+import { ArrowLeft, MessageCircle, Phone, Printer } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -158,6 +158,8 @@ export default function JobDetail() {
   const [delivering, setDelivering] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
+  const [sharing, setSharing] = useState(false);
+  const [shared, setShared] = useState(false);
   const canSeeDues = ["owner", "recovery"].includes(decodePrincipal(authStore.access)?.role ?? "");
 
   const load = useCallback(async () => {
@@ -251,10 +253,36 @@ export default function JobDetail() {
       </Card>
 
       <JobLines job={job} editable={open} onChange={setJob} />
-      <Link href={`/service/${job.id}/card`} data-testid="print-card"
-        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-        <Printer className="h-4 w-4" /> {jcT("printCard")}
-      </Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <Link href={`/service/${job.id}/card`} data-testid="print-card"
+          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+          <Printer className="h-4 w-4" /> {jcT("printCard")}
+        </Link>
+        {job.status !== "cancelled" && (
+          <button
+            className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline disabled:opacity-50"
+            disabled={sharing || shared}
+            data-testid="share-whatsapp"
+            onClick={async () => {
+              setSharing(true);
+              setError(null);
+              try {
+                await apiJson.post(`/v1/service/jobs/${job.id}/share`, {
+                  client_key: `wa-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+                });
+                setShared(true);
+              } catch (e) {
+                setError(errText(t, e));
+              } finally {
+                setSharing(false);
+              }
+            }}
+          >
+            <MessageCircle className="h-4 w-4" />
+            {shared ? jcT("shared") : jcT("shareWhatsApp")}
+          </button>
+        )}
+      </div>
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {open && (
