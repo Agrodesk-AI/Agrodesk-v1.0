@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Phone } from "lucide-react";
+import { ArrowLeft, Phone, Printer } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
+import { JobLines } from "@/components/job-lines";
 import { Sheet } from "@/components/ui/sheet";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
 import { addDaysIso, fmtDay, fmtInr, todayIst } from "@/lib/money";
@@ -46,7 +47,14 @@ function DeliverSheet({
   onCancel(): void;
 }) {
   const t = useTranslations("service");
-  const [bill, setBill] = useState(job.estimate_amount ? String(Number(job.estimate_amount)) : "");
+  const jc = useTranslations("jobCard");
+  const fromLines = !!job.totals;
+  const [bill, setBill] = useState(
+    job.totals ? String(Number(job.totals.total)) : job.estimate_amount ? String(Number(job.estimate_amount)) : "",
+  );
+  const [meter, setMeter] = useState(job.hour_meter != null ? String(job.hour_meter) : "");
+  const [byHours, setByHours] = useState(false);
+  const [dueHours, setDueHours] = useState(job.hour_meter != null ? String(job.hour_meter + 250) : "");
   const [paid, setPaid] = useState<string | null>(null);
   const [nextDays, setNextDays] = useState<number | null>(job.job_type.endsWith("service") ? 90 : null);
   const [work, setWork] = useState(job.work_done ?? "");
@@ -62,10 +70,12 @@ function DeliverSheet({
       onDone(
         await apiJson.post<ServiceJob>(`/v1/service/jobs/${job.id}/transition`, {
           to_status: "delivered",
-          final_amount: bill,
+          ...(fromLines ? {} : { final_amount: bill }),
           amount_paid: paidValue || "0",
           work_done: work || null,
-          next_service_due_on: nextDays ? addDaysIso(todayIst(), nextDays) : null,
+          hour_meter: meter ? Number(meter) : null,
+          next_service_due_on: !byHours && nextDays ? addDaysIso(todayIst(), nextDays) : null,
+          next_service_due_hours: byHours && dueHours ? Number(dueHours) : null,
         }),
       );
     } catch (e) {
@@ -79,8 +89,10 @@ function DeliverSheet({
       <div className="space-y-3">
         <label className="block space-y-1">
           <span className="text-xs text-muted">{t("finalBill")}</span>
-          <Input inputMode="decimal" value={bill} data-testid="deliver-bill"
+          <Input inputMode="decimal" value={bill} data-testid="deliver-bill" readOnly={fromLines}
+            className={fromLines ? "bg-black/5" : undefined}
             onChange={(e) => setBill(e.target.value.replace(/[^\d.]/g, ""))} />
+          {fromLines && <span className="text-xs text-muted">{jc("billFromLines")}</span>}
         </label>
         <label className="block space-y-1">
           <span className="text-xs text-muted">{t("paidNow")}</span>
@@ -92,18 +104,31 @@ function DeliverSheet({
             {t("balanceToDues", { amount: fmtInr(balance) })}
           </p>
         )}
+        <label className="block space-y-1">
+          <span className="text-xs text-muted">{jc("meterNow")}</span>
+          <Input inputMode="numeric" value={meter} data-testid="deliver-meter"
+            onChange={(e) => setMeter(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+        </label>
         <div className="space-y-1">
           <span className="text-xs text-muted">{t("nextService")}</span>
           <div className="flex flex-wrap gap-2">
             {NEXT_SERVICE_PRESETS.map((d) => (
-              <Chip key={d} active={nextDays === d} onClick={() => setNextDays(d)}>
+              <Chip key={d} active={!byHours && nextDays === d} onClick={() => { setByHours(false); setNextDays(d); }}>
                 {t("inDays", { n: d })}
               </Chip>
             ))}
-            <Chip active={nextDays === null} onClick={() => setNextDays(null)}>
+            <Chip active={byHours} onClick={() => setByHours(true)} data-testid="by-hours">{jc("byHours")}</Chip>
+            <Chip active={!byHours && nextDays === null} onClick={() => { setByHours(false); setNextDays(null); }}>
               {t("noReminder")}
             </Chip>
           </div>
+          {byHours && (
+            <div className="space-y-1">
+              <Input inputMode="numeric" value={dueHours} placeholder="1500" data-testid="deliver-due-hours"
+                onChange={(e) => setDueHours(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+              <span className="text-xs text-muted">{jc("byHoursHint")}</span>
+            </div>
+          )}
         </div>
         <textarea
           className="min-h-16 w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary"
@@ -112,7 +137,8 @@ function DeliverSheet({
           onChange={(e) => setWork(e.target.value)}
         />
         {error && <p className="text-sm text-danger">{error}</p>}
-        <Button className="w-full" size="lg" disabled={!bill || busy} onClick={submit}
+        <Button className="w-full" size="lg"
+          disabled={!bill || busy || (byHours && !(Number(dueHours) > Number(meter || 0) && meter))} onClick={submit}
           data-testid="deliver-submit">
           {t("confirmDeliver")}
         </Button>
@@ -123,6 +149,7 @@ function DeliverSheet({
 
 export default function JobDetail() {
   const t = useTranslations("service");
+  const jcT = useTranslations("jobCard");
   const common = useTranslations("common");
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<ServiceJob | null>(null);
@@ -203,7 +230,10 @@ export default function JobDetail() {
         {job.amount_paid && <Row label={t("paidNow")}>{fmtInr(job.amount_paid)}</Row>}
         {job.delivered_at && <Row label={t("deliveredAt")}>{fmtDateTime(job.delivered_at)}</Row>}
         {job.next_service_due_on && (
-          <Row label={t("nextService")}>{fmtDay(job.next_service_due_on)}</Row>
+          <Row label={t("nextService")}>
+            {fmtDay(job.next_service_due_on)}
+            {job.next_service_due_hours ? ` · ${job.next_service_due_hours} h` : ""}
+          </Row>
         )}
         {job.cancelled_reason && <Row label={t("cancelReason")}>{job.cancelled_reason}</Row>}
         {job.due_id && (
@@ -219,6 +249,12 @@ export default function JobDetail() {
           </Row>
         )}
       </Card>
+
+      <JobLines job={job} editable={open} onChange={setJob} />
+      <Link href={`/service/${job.id}/card`} data-testid="print-card"
+        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+        <Printer className="h-4 w-4" /> {jcT("printCard")}
+      </Link>
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {open && (

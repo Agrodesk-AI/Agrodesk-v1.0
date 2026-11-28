@@ -579,7 +579,11 @@
       "next_service_must_be_future": "Next service must be a future date.",
       "cancelled_reason_required": "Give a reason.",
       "invalid_phone": "Check the phone number.",
-      "job_closed": "This job is closed."
+      "job_closed": "This job is closed.",
+      "final_amount_mismatch": "Bill doesn't match the job card total.",
+      "hour_meter_required": "Enter the hour meter reading first.",
+      "next_hours_must_exceed_meter": "Next service hours must be above the current reading.",
+      "hour_meter_went_back": "Hour meter can't go below the earlier reading."
     }
   },
   "dues": {
@@ -986,5 +990,54 @@
     "waText": "Hi, I saw the {item} you shared. Is it still available?",
     "swipe": "Swipe for {n} photos",
     "footer": "Shared via Agrodesk. Prices and details are set by the dealer."
+  },
+  "jobCard": {
+    "title": "Parts & labour",
+    "addLine": "Add item",
+    "editLine": "Edit item",
+    "remove": "Remove",
+    "empty": "No parts or labour added yet. Add items to build the bill.",
+    "kind": {
+      "part": "Part",
+      "labour": "Labour",
+      "other": "Other"
+    },
+    "descPlaceholder": "Part name (e.g. Oil filter)",
+    "labourPlaceholder": "Work (e.g. Clutch overhaul)",
+    "partNo": "Part no. (optional)",
+    "qty": "Qty",
+    "hoursQty": "Hours / qty",
+    "unitPrice": "Unit price (₹)",
+    "rate": "Rate (₹)",
+    "lineAmount": "Amount",
+    "save": "Save",
+    "discount": "Discount",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "billFromLines": "Bill comes from parts & labour on the job card.",
+    "meterNow": "Hour meter now",
+    "byHours": "At hour meter",
+    "byHoursHint": "Next service at this reading. Reminder date is estimated at ~4 h use per day.",
+    "printCard": "Job card / bill",
+    "print": "Print",
+    "cardTitle": "Job card",
+    "customer": "Customer",
+    "tractor": "Tractor",
+    "item": "Item",
+    "amount": "Amount",
+    "estimateTotal": "Estimate",
+    "paid": "Paid",
+    "balance": "Balance due",
+    "nextServiceLine": "Next service due: {date}{hours}",
+    "customerSign": "Customer signature",
+    "workshopSign": "For the workshop",
+    "notTaxInvoice": "Workshop job card. Not a tax invoice.",
+    "saveFailed": "Could not save. Try again.",
+    "err": {
+      "job_closed": "This job is closed; items can't change.",
+      "discount_exceeds_subtotal": "Discount is more than the parts & labour total.",
+      "discount_needs_lines": "Add parts or labour before a discount.",
+      "too_many_lines": "Too many items on one job card."
+    }
   }
 }

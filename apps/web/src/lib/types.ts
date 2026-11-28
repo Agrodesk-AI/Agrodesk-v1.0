@@ -271,6 +271,10 @@ export interface ServiceJob {
   delivered_at: string | null;
   cancelled_reason: string | null;
   next_service_due_on: string | null;
+  next_service_due_hours?: number | null;
+  discount_amount?: string;
+  lines?: JobLine[];
+  totals?: JobTotals | null;
   due_id: string | null;
   created_at: string;
 }
@@ -532,4 +536,42 @@ export interface PublicListing {
   dealer_name: string;
   dealer_city: string | null;
   dealer_phone: string | null;
+}
+
+// ---- job card ----
+export type JobLineKind = "part" | "labour" | "other";
+
+export interface JobLine {
+  id: string;
+  kind: JobLineKind;
+  description: string;
+  part_no: string | null;
+  qty: string;
+  unit_price: string;
+  amount: string;
+}
+
+export interface JobTotals {
+  parts: string;
+  labour: string;
+  other: string;
+  subtotal: string;
+  discount: string;
+  total: string;
+}
+
+export interface PartSuggest {
+  kind: JobLineKind;
+  description: string;
+  part_no: string | null;
+  unit_price: string;
+  uses: number;
+}
+
+export interface JobCard {
+  dealer_name: string;
+  dealer_city: string | null;
+  dealer_phone: string | null;
+  job: ServiceJob;
+  printed_at: string;
 }

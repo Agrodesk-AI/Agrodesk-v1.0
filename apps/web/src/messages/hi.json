@@ -579,7 +579,11 @@
       "next_service_must_be_future": "अगली सर्विस भविष्य की तारीख होनी चाहिए।",
       "cancelled_reason_required": "कारण लिखें।",
       "invalid_phone": "फ़ोन नंबर जाँचें।",
-      "job_closed": "यह जॉब बंद है।"
+      "job_closed": "यह जॉब बंद है।",
+      "final_amount_mismatch": "बिल जॉब कार्ड के कुल से मेल नहीं खाता।",
+      "hour_meter_required": "पहले आवर मीटर रीडिंग डालें।",
+      "next_hours_must_exceed_meter": "अगली सर्विस के घंटे अभी की रीडिंग से ज़्यादा हों।",
+      "hour_meter_went_back": "आवर मीटर पिछली रीडिंग से कम नहीं हो सकता।"
     }
   },
   "dues": {
@@ -986,5 +990,54 @@
     "waText": "नमस्ते, आपने भेजा {item} देखा। क्या यह अभी उपलब्ध है?",
     "swipe": "{n} फ़ोटो के लिए स्वाइप करें",
     "footer": "Agrodesk से भेजा गया। कीमत और जानकारी डीलर तय करता है।"
+  },
+  "jobCard": {
+    "title": "पार्ट्स और लेबर",
+    "addLine": "आइटम जोड़ें",
+    "editLine": "आइटम बदलें",
+    "remove": "हटाएँ",
+    "empty": "अभी कोई पार्ट या लेबर नहीं। बिल बनाने के लिए आइटम जोड़ें।",
+    "kind": {
+      "part": "पार्ट",
+      "labour": "लेबर",
+      "other": "अन्य"
+    },
+    "descPlaceholder": "पार्ट का नाम (जैसे ऑयल फ़िल्टर)",
+    "labourPlaceholder": "काम (जैसे क्लच ओवरहॉल)",
+    "partNo": "पार्ट नंबर (वैकल्पिक)",
+    "qty": "मात्रा",
+    "hoursQty": "घंटे / मात्रा",
+    "unitPrice": "दर (₹)",
+    "rate": "दर (₹)",
+    "lineAmount": "रकम",
+    "save": "सेव करें",
+    "discount": "छूट",
+    "total": "कुल",
+    "subtotal": "उप-कुल",
+    "billFromLines": "बिल जॉब कार्ड के पार्ट्स और लेबर से बनता है।",
+    "meterNow": "अभी आवर मीटर",
+    "byHours": "आवर मीटर पर",
+    "byHoursHint": "इस रीडिंग पर अगली सर्विस। रिमाइंडर तारीख ~4 घंटे/दिन से अनुमानित।",
+    "printCard": "जॉब कार्ड / बिल",
+    "print": "प्रिंट",
+    "cardTitle": "जॉब कार्ड",
+    "customer": "ग्राहक",
+    "tractor": "ट्रैक्टर",
+    "item": "आइटम",
+    "amount": "रकम",
+    "estimateTotal": "अनुमान",
+    "paid": "जमा",
+    "balance": "बाकी",
+    "nextServiceLine": "अगली सर्विस: {date}{hours}",
+    "customerSign": "ग्राहक के हस्ताक्षर",
+    "workshopSign": "वर्कशॉप की ओर से",
+    "notTaxInvoice": "वर्कशॉप जॉब कार्ड। टैक्स इनवॉइस नहीं।",
+    "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
+    "err": {
+      "job_closed": "यह जॉब बंद है; आइटम नहीं बदल सकते।",
+      "discount_exceeds_subtotal": "छूट पार्ट्स और लेबर के कुल से ज़्यादा है।",
+      "discount_needs_lines": "छूट से पहले पार्ट्स या लेबर जोड़ें।",
+      "too_many_lines": "एक जॉब कार्ड पर बहुत ज़्यादा आइटम।"
+    }
   }
 }

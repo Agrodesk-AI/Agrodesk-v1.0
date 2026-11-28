@@ -49,6 +49,7 @@ class JobUpdateIn(BaseModel):
     estimate_amount: Money | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     work_done: str | None = Field(default=None, max_length=4000)
     hour_meter: int | None = Field(default=None, ge=0, le=100000)
+    discount_amount: Money | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
 
 
 class JobTransitionIn(BaseModel):
@@ -58,6 +59,8 @@ class JobTransitionIn(BaseModel):
     amount_paid: Money | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     next_service_due_on: date | None = None
     cancelled_reason: str | None = Field(default=None, max_length=500)
+    hour_meter: int | None = Field(default=None, ge=0, le=100000)  # reading at delivery
+    next_service_due_hours: int | None = Field(default=None, gt=0, le=100000)
 
 
 class JobOut(BaseModel):
@@ -83,8 +86,63 @@ class JobOut(BaseModel):
     delivered_at: datetime | None
     cancelled_reason: str | None
     next_service_due_on: date | None
+    next_service_due_hours: int | None = None
+    discount_amount: MoneyOut = Decimal("0")
     due_id: UUID | None
     created_at: datetime
+    lines: list["JobLineOut"] = []
+    totals: "JobTotalsOut | None" = None
+
+
+class JobLineIn(BaseModel):
+    kind: Literal["part", "labour", "other"]
+    description: str = Field(min_length=1, max_length=200)
+    part_no: str | None = Field(default=None, max_length=50)
+    qty: Decimal = Field(gt=0, le=9999, max_digits=10, decimal_places=2)
+    unit_price: Money = Field(ge=0, max_digits=12, decimal_places=2)
+
+
+class JobLineUpdateIn(BaseModel):
+    kind: Literal["part", "labour", "other"] | None = None
+    description: str | None = Field(default=None, min_length=1, max_length=200)
+    part_no: str | None = Field(default=None, max_length=50)
+    qty: Decimal | None = Field(default=None, gt=0, le=9999, max_digits=10, decimal_places=2)
+    unit_price: Money | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
+
+
+class JobLineOut(BaseModel):
+    id: UUID
+    kind: str
+    description: str
+    part_no: str | None
+    qty: Decimal
+    unit_price: MoneyOut
+    amount: MoneyOut
+
+
+class JobTotalsOut(BaseModel):
+    parts: MoneyOut
+    labour: MoneyOut
+    other: MoneyOut
+    subtotal: MoneyOut
+    discount: MoneyOut
+    total: MoneyOut
+
+
+class PartSuggestOut(BaseModel):
+    kind: str
+    description: str
+    part_no: str | None
+    unit_price: MoneyOut
+    uses: int
+
+
+class JobCardOut(BaseModel):
+    dealer_name: str
+    dealer_city: str | None
+    dealer_phone: str | None
+    job: "JobOut"
+    printed_at: datetime
 
 
 # ---------------- dues ----------------
@@ -168,3 +226,7 @@ class DuesSummaryOut(BaseModel):
     promised_this_week: MoneyOut
     collected_this_month: MoneyOut
     buckets: list[AgeingBucket]
+
+
+JobOut.model_rebuild()
+JobCardOut.model_rebuild()

@@ -150,6 +150,12 @@ async def update_job(session: AsyncSession, job: ServiceJob, data: JobUpdateIn) 
         await check_assignee(
             session, job.dealer_id, changed["assigned_user_id"], {"owner", "service"}
         )
+    if changed.get("discount_amount") is not None:
+        from app.services import job_card_service
+
+        await job_card_service.check_discount(session, job, changed["discount_amount"])
+    elif "discount_amount" in changed:
+        changed["discount_amount"] = Decimal("0")
     for k, v in changed.items():
         setattr(job, k, v)
     await session.flush()
@@ -181,17 +187,34 @@ async def transition(
         job.work_done = data.work_done
 
     if to == "delivered":
-        if data.final_amount is None:
+        from app.services import job_card_service
+
+        bill = await job_card_service.bill_for_delivery(session, job, data.final_amount)
+        if bill is None:
             raise ServiceError("final_amount_required")
-        paid = data.amount_paid if data.amount_paid is not None else data.final_amount
-        if paid > data.final_amount:
+        paid = data.amount_paid if data.amount_paid is not None else bill
+        if paid > bill:
             raise ServiceError("paid_exceeds_bill")
         if data.next_service_due_on is not None and data.next_service_due_on <= today_ist(now):
             raise ServiceError("next_service_must_be_future")
-        job.final_amount = data.final_amount
+        if data.hour_meter is not None:
+            if job.hour_meter is not None and data.hour_meter < job.hour_meter:
+                raise ServiceError("hour_meter_went_back")
+            job.hour_meter = data.hour_meter
+        due_on = data.next_service_due_on
+        if data.next_service_due_hours is not None:
+            if job.hour_meter is None:
+                raise ServiceError("hour_meter_required")
+            if data.next_service_due_hours <= job.hour_meter:
+                raise ServiceError("next_hours_must_exceed_meter")
+            job.next_service_due_hours = data.next_service_due_hours
+            due_on = due_on or job_card_service.estimate_due_on(
+                job.hour_meter, data.next_service_due_hours, today_ist(now)
+            )
+        job.final_amount = bill
         job.amount_paid = paid
         job.delivered_at = now
-        job.next_service_due_on = data.next_service_due_on
+        job.next_service_due_on = due_on
         job.status = to
         await session.flush()
         await _after_delivery(session, job, actor_id, now)
