@@ -115,6 +115,12 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-28: D11 Mitra suggests stock
+- **Rule-based, not LLM**: reuses D6's deterministic `match()` (HP, budget, brand/model words) in the agent's `respond` node. The LLM never sees stock data, so it can't hallucinate prices or availability. Output guards don't need updating because the suggestion text is code-generated, not model-generated.
+- **Appended to the reply, not a separate message**: one WhatsApp message = LLM reply + stock block. Avoids burning the 24 h window on a second send.
+- **Max 3 suggestions** sorted by match score. Each line shows brand, model, year, HP, ₹ price. Multilingual header (en/hi/mr from `customers.language`).
+- **No new tool call by the LLM**: `suggest_stock` is called deterministically in `respond`, not offered as an LLM-callable tool. Keeps the graph simple and the LLM out of inventory decisions.
+
 ## 2026-11-28: D10 job card on WhatsApp
 - **Reuses the outbox + session/template pattern** from D6 stock share: within 24 h window → `wa_session` with a formatted text body, outside → `wa_template` (`job_card_summary_v1`, 4 vars: customer name, job number, tractor model, bill amount). Template requires `consent_whatsapp`; session messages don't. Opt-out always blocks (409 `opted_out`).
 - **Idempotent per click** via `jobshare:{job_id}:{client_key}` (same outbox dedup as inbox replies and stock share). Different clicks create new outbox rows — deliberate, since the job may have changed between sends.
