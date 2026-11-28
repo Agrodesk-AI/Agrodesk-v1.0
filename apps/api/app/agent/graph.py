@@ -196,8 +196,12 @@ def build_graph(
             current=lead.score,
         )
         await toolbox.update_lead(lead, model_interest=d["model_interest"], score=score)
+        body = d["reply"]
+        stock_block = await toolbox.suggest_stock(lead)
+        if stock_block:
+            body += stock_block
         await toolbox.send_message_intent(
-            lead, body=d["reply"], idempotency_key=f"agent:{state['message_id']}"
+            lead, body=body, idempotency_key=f"agent:{state['message_id']}"
         )
         return {"outcome": "replied", "lead_id": str(lead.id), "trace": ["respond"]}
 

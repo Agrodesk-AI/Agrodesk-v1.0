@@ -11,10 +11,20 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Customer, Dealer, Lead, LeadEvent, Task, User
+from app.models import Customer, Dealer, Lead, LeadEvent, Task, UsedStock, User
 from app.services import kb_service, outbox_service
+from app.services.stock_match_service import fmt_inr, match as stock_match
 
-ALLOWED_TOOLS = ("retrieve_kb", "score_lead", "create_task", "update_lead", "send_message_intent")
+ALLOWED_TOOLS = ("retrieve_kb", "score_lead", "create_task", "update_lead", "send_message_intent", "suggest_stock")
+
+MAX_STOCK_SUGGESTIONS = 3
+
+_STOCK_HEADER = {
+    "en": "\n\n📋 We have used tractors that may interest you:",
+    "hi": "\n\n📋 हमारे पास पुराने ट्रैक्टर हैं जो आपको पसंद आ सकते हैं:",
+    "mr": "\n\n📋 आमच्याकडे जुने ट्रॅक्टर आहेत जे तुम्हाला आवडू शकतात:",
+}
+_STOCK_LINE = "• {brand} {model} ({year}) — {hp} HP — {price}"
 
 
 def score_lead(*, wants_visit: bool, buying_timeline: str, current: str | None) -> str | None:
@@ -119,6 +129,34 @@ class Toolbox:
         ))
         await self._s.flush()
         return task
+
+    async def suggest_stock(self, lead: Lead) -> str | None:
+        """Return a formatted stock suggestion block if matching items exist."""
+        available = (await self._s.scalars(
+            select(UsedStock).where(
+                UsedStock.dealer_id == self.dealer_id,
+                UsedStock.status == "available",
+            )
+        )).all()
+        scored = []
+        for item in available:
+            m = stock_match(lead, item)
+            if m is not None:
+                scored.append((m.score, item))
+        if not scored:
+            return None
+        scored.sort(key=lambda t: -t[0])
+        lang = self._customer.language or self._dealer.default_language or "en"
+        header = _STOCK_HEADER.get(lang, _STOCK_HEADER["en"])
+        lines = [header]
+        for _, item in scored[:MAX_STOCK_SUGGESTIONS]:
+            lines.append(_STOCK_LINE.format(
+                brand=item.brand, model=item.model,
+                year=item.year or "—",
+                hp=item.hp or "—",
+                price=fmt_inr(item.asking_price),
+            ))
+        return "\n".join(lines)
 
     async def send_message_intent(self, lead: Lead, *, body: str, idempotency_key: str) -> None:
         """Queue a reply through the outbox (which enforces opt-out + 24h window)."""
