@@ -153,6 +153,8 @@ export interface QuickAddBody {
   campaign?: string | null;
   ad_name?: string | null;
   score?: Score | null;
+  hp_wanted?: number | null;
+  budget_max?: string | null;
 }
 
 export type InterestStatus = "routing" | "assigned" | "waitlist" | "cancelled" | "closed";

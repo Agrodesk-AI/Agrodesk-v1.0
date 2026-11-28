@@ -115,6 +115,12 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-29: D12 Quick Add HP/budget fields
+- Frontend-only change: HP and budget inputs added to Quick Add form below model.
+- API already accepted `hp_wanted` and `budget_max` on `POST /v1/leads` since D6.
+- HP clamped 10–150 (inputMode numeric, 3-digit max). Budget is free numeric (stripped non-digits).
+- Both optional; sent as null when empty or out of range.
+
 ## 2026-11-28: D11 Mitra suggests stock
 - **Rule-based, not LLM**: reuses D6's deterministic `match()` (HP, budget, brand/model words) in the agent's `respond` node. The LLM never sees stock data, so it can't hallucinate prices or availability. Output guards don't need updating because the suggestion text is code-generated, not model-generated.
 - **Appended to the reply, not a separate message**: one WhatsApp message = LLM reply + stock block. Avoids burning the 24 h window on a second send.
