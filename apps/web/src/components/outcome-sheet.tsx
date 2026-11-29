@@ -16,6 +16,7 @@ const OUTCOMES: Record<string, Outcome[]> = {
   ],
   service_reminder: ["booked", "not_picked", "not_needed", "sold_tractor"],
   dues_followup: ["promised_to_pay", "paid", "not_picked", "refused", "dispute"],
+  stock_match: ["interested", "not_interested", "not_picked"],
 };
 
 interface Suggest { outcome: string; next_action_at: string | null; }

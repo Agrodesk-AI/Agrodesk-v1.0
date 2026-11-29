@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import media
 from app.core.config import settings
 from app.models import (
-    Customer, Dealer, Lead, LeadEvent, LeadStockLink, OutboxItem, StockPhoto, UsedStock,
+    Customer, Dealer, Lead, LeadEvent, LeadStockLink, OutboxItem, StockPhoto, Task, UsedStock,
 )
 from app.services import inbox_service, outbox_service
 from app.services.service_job_service import ServiceError
@@ -407,3 +407,73 @@ async def public_listing(s: AsyncSession, link_id: UUID) -> dict | None:
         "dealer_name": dealer.name, "dealer_city": dealer.city,
         "dealer_phone": dealer.whatsapp_number,
     }
+
+
+# ---------------- auto-match tasks ----------------
+
+STOCK_MATCH_TASK = "stock_match"
+
+
+async def _has_pending_stock_task(s: AsyncSession, lead_id: UUID) -> bool:
+    return await s.scalar(
+        select(Task.id).where(
+            Task.lead_id == lead_id,
+            Task.type == STOCK_MATCH_TASK,
+            Task.status == "pending",
+        ).limit(1)
+    ) is not None
+
+
+async def auto_tasks_for_lead(s: AsyncSession, lead: Lead) -> int:
+    """Create a stock_match task if any available stock matches this new lead."""
+    if lead.owner_user_id is None:
+        return 0
+    if not (lead.hp_wanted or lead.budget_max or lead.model_interest):
+        return 0
+    if await _has_pending_stock_task(s, lead.id):
+        return 0
+    stocks = (await s.scalars(
+        select(UsedStock).where(
+            UsedStock.dealer_id == lead.dealer_id,
+            UsedStock.status == "available",
+        )
+    )).all()
+    hits = sum(1 for st in stocks if match(lead, st))
+    if hits == 0:
+        return 0
+    s.add(Task(
+        dealer_id=lead.dealer_id,
+        lead_id=lead.id,
+        user_id=lead.owner_user_id,
+        due_at=datetime.now(UTC),
+        type=STOCK_MATCH_TASK,
+    ))
+    await s.flush()
+    return hits
+
+
+async def auto_tasks_for_stock(s: AsyncSession, stock: UsedStock) -> int:
+    """Create stock_match tasks for open leads that match this new stock item."""
+    if stock.status != "available":
+        return 0
+    created = 0
+    for lead, _cust in await _open_leads(s):
+        if lead.dealer_id != stock.dealer_id:
+            continue
+        if lead.owner_user_id is None:
+            continue
+        if match(lead, stock) is None:
+            continue
+        if await _has_pending_stock_task(s, lead.id):
+            continue
+        s.add(Task(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            user_id=lead.owner_user_id,
+            due_at=datetime.now(UTC),
+            type=STOCK_MATCH_TASK,
+        ))
+        created += 1
+    if created:
+        await s.flush()
+    return created
