@@ -12,6 +12,7 @@
     "dues": "Dues",
     "settings": "Settings",
     "stock": "Used stock",
+    "parts": "Parts",
     "inbox": "Inbox"
   },
   "common": {
@@ -1115,5 +1116,27 @@
       "discount_needs_lines": "Add parts or labour before a discount.",
       "too_many_lines": "Too many items on one job card."
     }
+  },
+  "parts": {
+    "title": "Parts Inventory",
+    "add": "Add part",
+    "search": "Search parts…",
+    "lowStock": "Low stock",
+    "low": "Low",
+    "empty": "No parts yet",
+    "qty": "Qty",
+    "partNo": "Part number",
+    "description": "Description",
+    "unitPrice": "Selling price (₹)",
+    "costPrice": "Cost price (₹)",
+    "qtyOnHand": "Quantity on hand",
+    "minQty": "Reorder level",
+    "save": "Save",
+    "restock": "Restock",
+    "addPart": "Add part",
+    "editPart": "Edit part",
+    "restockTitle": "Restock part",
+    "currentQty": "Current stock",
+    "addQty": "Quantity to add"
   }
 }

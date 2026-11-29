@@ -76,6 +76,9 @@ async def add_line(s: AsyncSession, job: ServiceJob, *, data, actor_id: UUID) ->
     )
     s.add(ln)
     await s.flush()
+    if ln.kind == "part" and ln.part_no:
+        from app.services.parts_inventory_service import deduct_for_line
+        await deduct_for_line(s, job.dealer_id, ln.part_no, ln.qty)
     return ln
 
 
@@ -107,7 +110,11 @@ async def update_line(s: AsyncSession, job: ServiceJob, line_id: UUID, data) -> 
 
 async def delete_line(s: AsyncSession, job: ServiceJob, line_id: UUID) -> None:
     _editable(job)
-    await s.delete(await _line(s, job, line_id))
+    ln = await _line(s, job, line_id)
+    if ln.kind == "part" and ln.part_no:
+        from app.services.parts_inventory_service import restore_for_line
+        await restore_for_line(s, job.dealer_id, ln.part_no, ln.qty)
+    await s.delete(ln)
     await s.flush()
 
 
