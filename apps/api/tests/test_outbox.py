@@ -1,21 +1,22 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from packages.channels.whatsapp.factory import reset_provider
+from packages.channels.whatsapp.fake import FakeWhatsAppProvider
 from sqlalchemy import select, text
 
 from app.core.db import SessionLocal
 from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem
 from app.security.tenant import set_tenant_context
 from app.services import outbox_service
-from packages.channels.whatsapp.factory import get_provider, reset_provider
-from packages.channels.whatsapp.fake import FakeWhatsAppProvider
 from tests._helpers import future, make_dealer_and_owner, token_for
 
 
 async def _mklead_and_customer(client, hdr, phone):
     r = await client.post(
-        "/v1/leads", headers=hdr,
+        "/v1/leads",
+        headers=hdr,
         json={"name": "R", "phone": phone, "source": "facebook", "next_action_at": future()},
     )
     assert r.status_code == 201, r.text
@@ -28,8 +29,11 @@ async def _make_session_conversation(dealer_id: str, customer_id: str) -> None:
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
         conv = Conversation(
-            dealer_id=dealer_id, customer_id=customer_id, channel="whatsapp",
-            last_customer_message_at=now, last_message_at=now,
+            dealer_id=dealer_id,
+            customer_id=customer_id,
+            channel="whatsapp",
+            last_customer_message_at=now,
+            last_message_at=now,
         )
         s.add(conv)
 
@@ -212,18 +216,21 @@ async def test_dead_letter_after_max_attempts(client):
         await outbox_service.process_pending()
         async with SessionLocal() as s, s.begin():
             await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-            await s.execute(text(
-                "UPDATE outbox SET next_attempt_at = now() WHERE idempotency_key = :k"
-            ), {"k": key})
+            await s.execute(
+                text("UPDATE outbox SET next_attempt_at = now() WHERE idempotency_key = :k"),
+                {"k": key},
+            )
 
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
         row = await s.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
         assert row.status == "failed"
         # Dead-letter event on the lead
-        events = (await s.scalars(
-            select(LeadEvent).where(LeadEvent.lead_id == lead["id"], LeadEvent.type == "note")
-        )).all()
+        events = (
+            await s.scalars(
+                select(LeadEvent).where(LeadEvent.lead_id == lead["id"], LeadEvent.type == "note")
+            )
+        ).all()
         kinds = [e.payload.get("kind") for e in events]
         assert "message_dead_letter" in kinds
 

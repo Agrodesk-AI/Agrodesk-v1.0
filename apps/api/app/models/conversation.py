@@ -11,8 +11,9 @@ from app.models.base import Base, TimestampMixin, UUIDPKMixin
 class Conversation(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "conversations"
     __table_args__ = (
-        UniqueConstraint("dealer_id", "customer_id", "channel",
-                         name="conversations_tenant_channel_key"),
+        UniqueConstraint(
+            "dealer_id", "customer_id", "channel", name="conversations_tenant_channel_key"
+        ),
     )
 
     dealer_id: Mapped[UUID] = mapped_column(

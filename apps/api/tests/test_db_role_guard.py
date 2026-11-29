@@ -1,4 +1,5 @@
 """Guards against running with a role that bypasses row-level security."""
+
 import pytest
 from sqlalchemy import text
 
@@ -11,9 +12,11 @@ async def test_test_suite_runs_as_rls_enforced_role():
     # If this fails, every cross-tenant test is meaningless: point
     # TEST_DATABASE_URL at the agrodesk_app role, not the owner/superuser.
     async with db.engine.connect() as conn:
-        is_super, bypass = (await conn.execute(text(
-            "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user"
-        ))).one()
+        is_super, bypass = (
+            await conn.execute(
+                text("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
+            )
+        ).one()
     assert not is_super and not bypass
     await db.assert_rls_enforced()
 

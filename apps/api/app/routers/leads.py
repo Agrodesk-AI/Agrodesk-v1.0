@@ -37,6 +37,9 @@ def _out(lead) -> LeadOut:
         ad_name=lead.ad_name,
         created_via=lead.created_via,
         created_at=lead.created_at,
+        needs_human=lead.needs_human,
+        hp_wanted=lead.hp_wanted,
+        budget_max=lead.budget_max,
     )
 
 
@@ -145,7 +148,9 @@ async def transition(
             session, lead=lead, actor_user_id=UUID(principal["user_id"]), data=body
         )
     except lead_service.InvalidTransition as e:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"invalid_transition:{e}") from None
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, f"invalid_transition:{e}"
+        ) from None
     except lead_service.UnknownStage as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"unknown_stage:{e}") from None
     except lead_service.LostReasonRequired:

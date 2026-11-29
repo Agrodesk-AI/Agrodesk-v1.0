@@ -37,8 +37,10 @@ async def last_otp_for(phone: str) -> OtpCode | None:
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
         return await s.scalar(
-            select(OtpCode).where(OtpCode.phone == normalize_phone(phone))
-            .order_by(OtpCode.created_at.desc()).limit(1)
+            select(OtpCode)
+            .where(OtpCode.phone == normalize_phone(phone))
+            .order_by(OtpCode.created_at.desc())
+            .limit(1)
         )
 
 

@@ -10,6 +10,7 @@ export function Timeline({ events }: { events: LeadEvent[] }) {
   const t = useTranslations("eventType");
   const detail = useTranslations("leadDetail");
   const stageT = useTranslations("stage");
+  const note = useTranslations("noteKind");
   if (events.length === 0) return <p className="text-sm text-muted">{detail("none")}</p>;
   return (
     <ol className="space-y-2" data-testid="timeline">
@@ -31,6 +32,12 @@ export function Timeline({ events }: { events: LeadEvent[] }) {
             </div>
             {typeof e.payload?.lost_reason === "string" && (
               <p className="mt-1 text-sm">{e.payload.lost_reason}</p>
+            )}
+            {e.type === "note" && typeof e.payload?.kind === "string" && (
+              <p className="mt-1 text-sm">
+                {safeT(note, e.payload.kind)}
+                {typeof e.payload.stock === "string" && <span className="text-muted"> · {e.payload.stock}</span>}
+              </p>
             )}
             {typeof e.payload?.notes === "string" && (
               <p className="mt-1 text-sm">{e.payload.notes}</p>

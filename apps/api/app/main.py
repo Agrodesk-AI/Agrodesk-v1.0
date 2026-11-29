@@ -5,19 +5,25 @@ from fastapi import FastAPI
 
 from app.core.db import assert_rls_enforced
 from app.routers import (
+    audit,
     auth,
     catalogue,
     community,
     customers,
+    dashboard,
     dealers,
     farmer,
     imports,
+    inbox,
     kb,
     leads,
     locations,
     me,
+    parts,
     rentals,
     routing,
+    service,
+    stock,
     tasks,
     trust,
     users,
@@ -56,6 +62,15 @@ app.include_router(community.router)
 app.include_router(community.admin_router)
 app.include_router(trust.router)
 app.include_router(trust.admin_router)
+app.include_router(dashboard.router)
+app.include_router(parts.router)
+app.include_router(service.jobs_router)
+app.include_router(service.dues_router)
+app.include_router(stock.router)
+app.include_router(stock.media_router)
+app.include_router(stock.public_router)
+app.include_router(inbox.router)
+app.include_router(audit.router)
 
 
 @app.get("/health")

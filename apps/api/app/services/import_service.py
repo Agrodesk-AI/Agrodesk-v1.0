@@ -1,6 +1,6 @@
 import csv
 import io
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Customer, Lead
 from app.schemas.import_ import ImportMapping, ImportResult, ImportRowError
 from app.security.phone import normalize_phone
-from app.services.lead_service import ALLOWED_SOURCES, _write_event, _upsert_task_for_next_action
+from app.services.lead_service import ALLOWED_SOURCES, _upsert_task_for_next_action, _write_event
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 5000
@@ -87,7 +87,9 @@ def _parse_datetime(raw: str) -> datetime | None:
 
 
 def _default_next_action() -> datetime:
-    return (datetime.now(UTC) + timedelta(days=1)).replace(hour=4, minute=30, second=0, microsecond=0)
+    return (datetime.now(UTC) + timedelta(days=1)).replace(
+        hour=4, minute=30, second=0, microsecond=0
+    )
     # 04:30 UTC = 10:00 IST
 
 
@@ -146,15 +148,13 @@ async def run_import(
 
             source = _cell(row, idx["source"]).lower() or default_source
             if source not in ALLOWED_SOURCES:
-                errors.append(ImportRowError(row=i, field="source",
-                                             message=f"invalid:{source}"))
+                errors.append(ImportRowError(row=i, field="source", message=f"invalid:{source}"))
                 continue
 
             next_at_raw = _cell(row, idx["next_action_at"])
             next_at = _parse_datetime(next_at_raw) if next_at_raw else default_next
             if next_at_raw and next_at is None:
-                errors.append(ImportRowError(row=i, field="next_action_at",
-                                             message="unparseable"))
+                errors.append(ImportRowError(row=i, field="next_action_at", message="unparseable"))
                 continue
 
             model_interest = _cell(row, idx["model_interest"]) or None

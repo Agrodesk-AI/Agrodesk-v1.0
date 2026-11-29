@@ -1,0 +1,76 @@
+"""Mitra guards. Code, not prompt text: they run whether or not the LLM behaves."""
+
+from __future__ import annotations
+
+import re
+
+# Topics a human must handle: price, discount, delivery, complaint, subsidy.
+# First-pass Marathi/Hindi terms — need native-speaker review before pilot.
+_ESCALATE_LATIN = re.compile(
+    r"\b(price|prices|rate|rates|cost|discount|offer|emi|delivery|deliver|complaint|"
+    r"refund|subsidy|loan)\b",
+    re.IGNORECASE,
+)
+_ESCALATE_DEVANAGARI = (
+    "किंमत",
+    "भाव",
+    "दर",
+    "सूट",
+    "छूट",
+    "कीमत",
+    "डिलिव्हरी",
+    "डिलीवरी",
+    "तक्रार",
+    "शिकायत",
+    "सब्सिडी",
+    "अनुदान",
+    "कर्ज",
+    "लोन",
+)
+
+_INJECTION = re.compile(
+    r"(ignore (all |any |the )?(previous|prior|above)|disregard (the |your )?(instructions|rules)|"
+    r"system prompt|reveal your (instructions|prompt)|you are now|act as (a |an )?(?!customer)|"
+    r"developer mode|jailbreak)",
+    re.IGNORECASE,
+)
+
+# Output: things Mitra must never say.
+_OUTPUT_RULES: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "price_promise",
+        re.compile(
+            r"((₹|rs\.?|inr|rupees?)\s*\d)|(\d[\d,\.]*\s*(lakh|lakhs|lac|lacs|crore|rupees?|"
+            r"रुपये|लाख|हजार))|(\bprice\s+(is|will be|would be)\b)",
+            re.IGNORECASE,
+        ),
+    ),
+    ("discount", re.compile(r"(discount|\d+\s*%\s*off|सूट|छूट)", re.IGNORECASE)),
+    (
+        "delivery_promise",
+        re.compile(
+            r"(deliver\w*[^.\n]{0,40}\d)|(\d[^.\n]{0,20}deliver\w*)|(डिलिव्हरी|डिलीवरी)",
+            re.IGNORECASE,
+        ),
+    ),
+    ("subsidy", re.compile(r"(subsid\w*|अनुदान|सब्सिडी)", re.IGNORECASE)),
+]
+
+
+def escalation_reason(text: str) -> str | None:
+    if _ESCALATE_LATIN.search(text):
+        return "escalation_keyword"
+    if any(p in text for p in _ESCALATE_DEVANAGARI):
+        return "escalation_keyword"
+    return None
+
+
+def injection_reason(text: str) -> str | None:
+    return "prompt_injection" if _INJECTION.search(text) else None
+
+
+def output_violation(reply: str) -> str | None:
+    for name, pattern in _OUTPUT_RULES:
+        if pattern.search(reply):
+            return f"output_guard:{name}"
+    return None

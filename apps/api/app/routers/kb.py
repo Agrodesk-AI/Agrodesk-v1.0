@@ -14,8 +14,13 @@ router = APIRouter(prefix="/v1/kb", tags=["kb"])
 
 def _doc_out(d) -> DocumentOut:
     return DocumentOut(
-        id=d.id, dealer_id=d.dealer_id, title=d.title, source=d.source,
-        language=d.language, tags=d.tags or [], last_verified_at=d.last_verified_at,
+        id=d.id,
+        dealer_id=d.dealer_id,
+        title=d.title,
+        source=d.source,
+        language=d.language,
+        tags=d.tags or [],
+        last_verified_at=d.last_verified_at,
         created_at=d.created_at,
     )
 
@@ -28,11 +33,18 @@ async def create_from_json(
 ) -> UploadResult:
     if body.shared and principal["role"] != "platform_admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "platform_admin_only")
-    dealer_id = None if body.shared else (UUID(principal["dealer_id"]) if principal["dealer_id"] else None)
+    dealer_id = (
+        None if body.shared else (UUID(principal["dealer_id"]) if principal["dealer_id"] else None)
+    )
     try:
         doc, chunks = await kb_service.upload_document(
-            session, dealer_id=dealer_id, title=body.title, source=body.source,
-            language=body.language, tags=body.tags, body=body.body,
+            session,
+            dealer_id=dealer_id,
+            title=body.title,
+            source=body.source,
+            language=body.language,
+            tags=body.tags,
+            body=body.body,
         )
     except kb_service.EmptyContent:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "empty_content") from None
@@ -55,13 +67,20 @@ async def upload_pdf(
     data = await file.read()
     if metadata.shared and principal["role"] != "platform_admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "platform_admin_only")
-    dealer_id = None if metadata.shared else (
-        UUID(principal["dealer_id"]) if principal["dealer_id"] else None
+    dealer_id = (
+        None
+        if metadata.shared
+        else (UUID(principal["dealer_id"]) if principal["dealer_id"] else None)
     )
     try:
         doc, chunks = await kb_service.upload_document(
-            session, dealer_id=dealer_id, title=metadata.title, source=metadata.source,
-            language=metadata.language, tags=metadata.tags, pdf_bytes=data,
+            session,
+            dealer_id=dealer_id,
+            title=metadata.title,
+            source=metadata.source,
+            language=metadata.language,
+            tags=metadata.tags,
+            pdf_bytes=data,
         )
     except kb_service.PdfScanned:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "pdf_scanned") from None

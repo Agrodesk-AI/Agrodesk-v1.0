@@ -1,19 +1,20 @@
 """Outbox pattern. Writers call enqueue() inside their own transaction;
 process_pending() runs on a Celery beat tick, dispatches to the WhatsApp
 provider, handles retries, dead-letters after N attempts."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db import SessionLocal
-from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem
+from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem, User
 from app.security.tenant import set_tenant_context
-from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 
 RETRY_DELAYS_SEC = [60, 300, 900, 3600, 14400, 86400]
 
@@ -47,7 +48,78 @@ async def enqueue(
     return row
 
 
+async def enqueue_to_user(
+    session: AsyncSession,
+    *,
+    dealer_id: UUID,
+    user_id: UUID,
+    template_name: str,
+    template_vars: dict,
+    idempotency_key: str,
+    from_phone: str = "",
+) -> OutboxItem | None:
+    """Template message to a staff user (e.g. the owner's brief). Returns None if
+    the idempotency key was already used, so re-running a job never double-sends."""
+    exists_ = await session.scalar(
+        select(OutboxItem.id).where(OutboxItem.idempotency_key == idempotency_key)
+    )
+    if exists_ is not None:
+        return None
+    row = OutboxItem(
+        dealer_id=dealer_id,
+        recipient_user_id=user_id,
+        kind="wa_template",
+        payload={
+            "template_name": template_name,
+            "template_vars": template_vars,
+            "from_phone": from_phone,
+        },
+        idempotency_key=idempotency_key,
+        next_attempt_at=datetime.now(UTC),
+    )
+    session.add(row)
+    await session.flush()
+    return row
+
+
+async def _dispatch_to_user(session: AsyncSession, row: OutboxItem) -> None:
+    """Staff messages are templates only and never touch customer conversations."""
+    user = await session.get(User, row.recipient_user_id)
+    if user is None or not user.active:
+        row.status = "rejected"
+        row.last_error = "recipient_inactive"
+        return
+    if row.kind != "wa_template":
+        row.status = "rejected"
+        row.last_error = f"staff_kind_not_allowed:{row.kind}"
+        return
+    try:
+        res = await get_provider().send_template(
+            to_phone=user.phone,
+            from_phone=row.payload.get("from_phone", ""),
+            template_name=row.payload["template_name"],
+            template_vars=row.payload.get("template_vars", {}),
+            idempotency_key=row.idempotency_key,
+        )
+    except OptOutError:
+        row.status = "rejected"
+        row.last_error = "opted_out_at_provider"
+        return
+    except ProviderError as e:
+        if not e.retryable:
+            row.status = "rejected"
+            row.last_error = str(e)
+            return
+        raise
+    row.payload = {**row.payload, "provider_message_id": res.provider_message_id}
+    row.status = "sent"
+    row.last_error = None
+
+
 async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
+    if row.recipient_user_id is not None:
+        await _dispatch_to_user(session, row)
+        return
     provider = get_provider()
 
     customer = await session.scalar(select(Customer).where(Customer.id == row.customer_id))
@@ -121,7 +193,9 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
 
     if conv is None:
         conv = Conversation(
-            dealer_id=row.dealer_id, customer_id=row.customer_id, channel="whatsapp",
+            dealer_id=row.dealer_id,
+            customer_id=row.customer_id,
+            channel="whatsapp",
             last_message_at=now,
         )
         session.add(conv)
@@ -154,12 +228,14 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
     sent = failed = rejected = retried = 0
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
-        rows = (await s.scalars(
-            select(OutboxItem)
-            .where(OutboxItem.status == "pending", OutboxItem.next_attempt_at <= now)
-            .order_by(OutboxItem.next_attempt_at.asc())
-            .limit(limit)
-        )).all()
+        rows = (
+            await s.scalars(
+                select(OutboxItem)
+                .where(OutboxItem.status == "pending", OutboxItem.next_attempt_at <= now)
+                .order_by(OutboxItem.next_attempt_at.asc())
+                .limit(limit)
+            )
+        ).all()
         for row in rows:
             try:
                 await _dispatch_one(s, row)
@@ -169,12 +245,20 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
                 if row.attempts >= settings.outbox_max_attempts:
                     row.status = "failed"
                     if row.lead_id is not None:
-                        s.add(LeadEvent(
-                            dealer_id=row.dealer_id, lead_id=row.lead_id, type="note",
-                            payload={"kind": "message_dead_letter", "outbox_id": str(row.id),
-                                     "last_error": row.last_error},
-                            actor_type="system", occurred_at=now,
-                        ))
+                        s.add(
+                            LeadEvent(
+                                dealer_id=row.dealer_id,
+                                lead_id=row.lead_id,
+                                type="note",
+                                payload={
+                                    "kind": "message_dead_letter",
+                                    "outbox_id": str(row.id),
+                                    "last_error": row.last_error,
+                                },
+                                actor_type="system",
+                                occurred_at=now,
+                            )
+                        )
                     failed += 1
                 else:
                     delay_sec = RETRY_DELAYS_SEC[min(row.attempts, len(RETRY_DELAYS_SEC)) - 1]

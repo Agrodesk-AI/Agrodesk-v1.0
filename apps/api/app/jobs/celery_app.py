@@ -7,7 +7,16 @@ celery_app = Celery(
     "agrodesk",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["app.jobs.planner", "app.jobs.outbox", "app.jobs.routing", "app.jobs.trust"],
+    include=[
+        "app.jobs.planner",
+        "app.jobs.outbox",
+        "app.jobs.routing",
+        "app.jobs.trust",
+        "app.jobs.brief",
+        "app.jobs.service",
+        "app.jobs.agent",
+        "app.jobs.maintenance",
+    ],
 )
 celery_app.conf.update(
     timezone="UTC",
@@ -40,8 +49,29 @@ celery_app.conf.beat_schedule = {
         "task": "app.jobs.trust.recompute_all",
         "schedule": crontab(minute=45, hour=20),
     },
+    # Per-dealer brief_time (IST, 15-min steps); claimed once per dealer per day.
+    "owner-brief-every-15-minutes": {
+        "task": "app.jobs.brief.send_daily_briefs",
+        "schedule": crontab(minute="*/15"),
+    },
+    "service-reminders-daily": {  # 10:00 IST
+        "task": "app.jobs.service.send_service_reminders",
+        "schedule": crontab(minute=30, hour=4),
+    },
+    "stock-reservations-expire-nightly": {  # 00:20 IST
+        "task": "app.jobs.maintenance.expire_reservations",
+        "schedule": crontab(minute=50, hour=18),
+    },
+    "media-orphan-sweep-nightly": {  # 03:10 IST
+        "task": "app.jobs.maintenance.sweep_orphan_media",
+        "schedule": crontab(minute=40, hour=21),
+    },
     "outbox-process-every-minute": {
         "task": "app.jobs.outbox.process_pending",
         "schedule": 60.0,  # seconds
+    },
+    "agent-sweep-every-minute": {
+        "task": "app.jobs.agent.sweep_unprocessed",
+        "schedule": 60.0,
     },
 }

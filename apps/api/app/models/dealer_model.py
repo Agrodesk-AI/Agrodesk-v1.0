@@ -20,7 +20,8 @@ class DealerModel(UUIDPKMixin, TimestampMixin, Base):
         PGUUID(as_uuid=True), ForeignKey("dealers.id", ondelete="CASCADE"), nullable=False
     )
     catalogue_id: Mapped[UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("tractor_catalogue.id", ondelete="CASCADE"),
+        PGUUID(as_uuid=True),
+        ForeignKey("tractor_catalogue.id", ondelete="CASCADE"),
         nullable=False,
     )
     price_min: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))

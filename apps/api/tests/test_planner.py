@@ -29,9 +29,10 @@ async def _set_next_action_at(lead_id: str, new_at: datetime) -> None:
 async def _remove_pending_tasks(lead_id: str) -> None:
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        await s.execute(text(
-            "UPDATE tasks SET status='skipped' WHERE lead_id=:id AND status='pending'"
-        ), {"id": lead_id})
+        await s.execute(
+            text("UPDATE tasks SET status='skipped' WHERE lead_id=:id AND status='pending'"),
+            {"id": lead_id},
+        )
 
 
 @pytest.mark.asyncio
@@ -49,9 +50,11 @@ async def test_generate_tasks_idempotent(client):
     # exactly one new pending task for the lead
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        rows = (await s.scalars(
-            select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
-        )).all()
+        rows = (
+            await s.scalars(
+                select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
+            )
+        ).all()
         assert len(rows) == 1
 
 
@@ -63,15 +66,18 @@ async def test_generate_tasks_skips_leads_without_owner(client):
     # Null-out the owner
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        await s.execute(text("UPDATE leads SET owner_user_id=NULL WHERE id=:id"),
-                        {"id": lead["id"]})
+        await s.execute(
+            text("UPDATE leads SET owner_user_id=NULL WHERE id=:id"), {"id": lead["id"]}
+        )
     await _remove_pending_tasks(lead["id"])
     await planner_service.generate_tasks_for_due()
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        rows = (await s.scalars(
-            select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
-        )).all()
+        rows = (
+            await s.scalars(
+                select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
+            )
+        ).all()
         assert rows == []
 
 
@@ -84,16 +90,17 @@ async def test_stale_leads_flagged(client):
     # Backdate all events to 20 days ago
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        await s.execute(text(
-            "UPDATE lead_events SET occurred_at = now() - interval '20 days' WHERE lead_id=:id"
-        ), {"id": lead["id"]})
+        await s.execute(
+            text(
+                "UPDATE lead_events SET occurred_at = now() - interval '20 days' WHERE lead_id=:id"
+            ),
+            {"id": lead["id"]},
+        )
 
     await planner_service.check_stale_leads()
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        events = (await s.scalars(
-            select(LeadEvent).where(LeadEvent.lead_id == lead["id"])
-        )).all()
+        events = (await s.scalars(select(LeadEvent).where(LeadEvent.lead_id == lead["id"]))).all()
         kinds = [e.payload.get("kind") for e in events if e.type == "note"]
         assert "stale_flagged" in kinds
 
@@ -113,9 +120,11 @@ async def test_overdue_alerts_once_per_day(client):
 
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        events = (await s.scalars(
-            select(LeadEvent).where(LeadEvent.lead_id == lead["id"], LeadEvent.type == "note")
-        )).all()
+        events = (
+            await s.scalars(
+                select(LeadEvent).where(LeadEvent.lead_id == lead["id"], LeadEvent.type == "note")
+            )
+        ).all()
         kinds = [e.payload.get("kind") for e in events]
         assert kinds.count("overdue_alert") == 1
 
@@ -167,9 +176,11 @@ async def test_outcome_reschedules_lead(client):
     # the new task might be outside "today" window (+1d); just check at DB level
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        rows = (await s.scalars(
-            select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
-        )).all()
+        rows = (
+            await s.scalars(
+                select(Task).where(Task.lead_id == lead["id"], Task.status == "pending")
+            )
+        ).all()
         assert len(rows) == 1
 
 
@@ -183,7 +194,8 @@ async def test_outcome_bought_elsewhere_doesnt_reschedule(client):
     before_next = lead["next_action_at"]
 
     r = await client.post(
-        f"/v1/tasks/{task['id']}/outcome", headers=hdr,
+        f"/v1/tasks/{task['id']}/outcome",
+        headers=hdr,
         json={"outcome": "bought_elsewhere"},
     )
     assert r.status_code == 200
@@ -201,9 +213,7 @@ async def test_suggest_endpoint(client):
     r = await client.get("/v1/tasks/today", headers=hdr)
     task = next(t for t in r.json() if t["lead_id"] == lead["id"])
 
-    r = await client.get(
-        f"/v1/tasks/{task['id']}/suggest?outcome=interested", headers=hdr
-    )
+    r = await client.get(f"/v1/tasks/{task['id']}/suggest?outcome=interested", headers=hdr)
     assert r.status_code == 200
     data = r.json()
     assert data["outcome"] == "interested"

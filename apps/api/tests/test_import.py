@@ -80,8 +80,11 @@ async def test_xlsx_all_valid(client):
 async def test_bad_phone_is_reported(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9004000003")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
-    rows = [_HEADER, ["abc", "Bad", "", "facebook", _tomorrow_iso()],
-            ["9876500001", "Good", "", "facebook", _tomorrow_iso()]]
+    rows = [
+        _HEADER,
+        ["abc", "Bad", "", "facebook", _tomorrow_iso()],
+        ["9876500001", "Good", "", "facebook", _tomorrow_iso()],
+    ]
     r = await _post(client, hdr, _csv(rows))
     d = r.json()
     assert d["created"] == 1
@@ -104,9 +107,11 @@ async def test_bad_source_is_reported(client):
 async def test_duplicate_skip(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9004000005")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
-    rows = [_HEADER,
-            ["9876500010", "A", "", "facebook", _tomorrow_iso()],
-            ["9876500010", "A again", "", "facebook", _tomorrow_iso()]]
+    rows = [
+        _HEADER,
+        ["9876500010", "A", "", "facebook", _tomorrow_iso()],
+        ["9876500010", "A again", "", "facebook", _tomorrow_iso()],
+    ]
     r = await _post(client, hdr, _csv(rows), duplicate_policy="skip")
     d = r.json()
     assert d["created"] == 1 and d["skipped"] == 1
@@ -116,9 +121,11 @@ async def test_duplicate_skip(client):
 async def test_duplicate_update_customer(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9004000006")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
-    rows = [_HEADER,
-            ["9876500020", "First Name", "", "facebook", _tomorrow_iso()],
-            ["9876500020", "Updated Name", "", "facebook", _tomorrow_iso()]]
+    rows = [
+        _HEADER,
+        ["9876500020", "First Name", "", "facebook", _tomorrow_iso()],
+        ["9876500020", "Updated Name", "", "facebook", _tomorrow_iso()],
+    ]
     r = await _post(client, hdr, _csv(rows), duplicate_policy="update_customer")
     d = r.json()
     assert d["created"] == 2 and d["updated"] == 1
@@ -128,9 +135,11 @@ async def test_duplicate_update_customer(client):
 async def test_duplicate_create_lead_only_keeps_customer(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9004000007")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
-    rows = [_HEADER,
-            ["9876500030", "First", "", "facebook", _tomorrow_iso()],
-            ["9876500030", "Should Be Ignored", "", "facebook", _tomorrow_iso()]]
+    rows = [
+        _HEADER,
+        ["9876500030", "First", "", "facebook", _tomorrow_iso()],
+        ["9876500030", "Should Be Ignored", "", "facebook", _tomorrow_iso()],
+    ]
     r = await _post(client, hdr, _csv(rows), duplicate_policy="create_lead_only")
     d = r.json()
     assert d["created"] == 2 and d["updated"] == 0
