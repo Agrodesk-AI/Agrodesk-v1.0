@@ -51,7 +51,8 @@
       "follow_up": "Lead follow-up",
       "service_reminder": "Service reminder",
       "dues_followup": "Dues follow-up",
-      "agent_handoff": "Mitra needs you"
+      "agent_handoff": "Mitra needs you",
+      "stock_match": "Stock match found"
     },
     "call": "Call",
     "open": "Open",

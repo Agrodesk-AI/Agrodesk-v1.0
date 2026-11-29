@@ -162,6 +162,8 @@ async def create_lead(
         actor_id=actor_user_id,
     )
     await _upsert_task_for_next_action(session, lead)
+    from app.services.stock_match_service import auto_tasks_for_lead
+    await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead
 
@@ -211,6 +213,8 @@ async def update_lead(
             actor_id=actor_user_id,
         )
     await _upsert_task_for_next_action(session, lead)
+    from app.services.stock_match_service import auto_tasks_for_lead
+    await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead
 
@@ -280,6 +284,8 @@ async def transition(
         )
     else:
         await _upsert_task_for_next_action(session, lead)
+    from app.services.stock_match_service import auto_tasks_for_lead
+    await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead, ev
 

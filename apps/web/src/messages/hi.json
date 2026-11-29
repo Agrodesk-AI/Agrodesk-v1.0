@@ -51,7 +51,8 @@
       "follow_up": "लीड फॉलो-अप",
       "service_reminder": "सर्विस रिमाइंडर",
       "dues_followup": "बकाया फॉलो-अप",
-      "agent_handoff": "मित्र को आपकी ज़रूरत है"
+      "agent_handoff": "मित्र को आपकी ज़रूरत है",
+      "stock_match": "स्टॉक मैच मिला"
     },
     "call": "कॉल",
     "open": "खोलें",

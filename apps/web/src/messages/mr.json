@@ -51,7 +51,8 @@
       "follow_up": "लीड फॉलो-अप",
       "service_reminder": "सर्व्हिस आठवण",
       "dues_followup": "थकबाकी फॉलो-अप",
-      "agent_handoff": "मित्रला तुमची गरज आहे"
+      "agent_handoff": "मित्रला तुमची गरज आहे",
+      "stock_match": "स्टॉक मॅच सापडला"
     },
     "call": "कॉल",
     "open": "उघडा",

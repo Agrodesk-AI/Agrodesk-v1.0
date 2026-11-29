@@ -115,6 +115,12 @@
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
 
+## 2026-11-29: D13 Auto-match stock→tasks
+- **One task per lead, not per match**: avoids task flood when a lead matches 5 items. Task links to the lead; lead detail already shows all matching stock.
+- **Hooked into create, not update**: runs only on lead create and stock create. Editing HP/budget on an existing lead does not retrigger (keeps it simple; staff can manually check matches on the lead page).
+- **Reuses D6 match rules**: same deterministic `match()` function. No LLM, no new migration (Task.type is String(30)).
+- **Deduplication**: skips creating a `stock_match` task if one is already pending for that lead.
+
 ## 2026-11-29: D12 Quick Add HP/budget fields
 - Frontend-only change: HP and budget inputs added to Quick Add form below model.
 - API already accepted `hp_wanted` and `budget_max` on `POST /v1/leads` since D6.
