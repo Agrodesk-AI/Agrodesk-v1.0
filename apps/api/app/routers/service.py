@@ -259,6 +259,51 @@ async def job_card(
     )
 
 
+@jobs_router.get("/{job_id}/card.pdf")
+async def job_card_pdf(
+    job_id: UUID,
+    principal: dict = Depends(workshop),
+    session: AsyncSession = Depends(get_session_tenant),
+):
+    from fastapi.responses import Response
+    from app.services import job_card_pdf as pdf_svc
+
+    out = await _load_job(session, job_id)
+    dealer = await session.get(Dealer, UUID(principal["dealer_id"]))
+    tot = out.totals
+    data = pdf_svc.generate(
+        dealer_name=dealer.name,
+        dealer_city=dealer.city,
+        dealer_phone=dealer.whatsapp_number,
+        job_no=out.job_no,
+        job_type=out.job_type,
+        customer_name=out.customer_name,
+        customer_phone=out.customer_phone,
+        tractor_model=out.tractor_model,
+        registration_no=out.registration_no,
+        hour_meter=out.hour_meter,
+        complaint=out.complaint,
+        work_done=out.work_done,
+        lines=[ln.model_dump() for ln in (out.lines or [])],
+        subtotal=tot.subtotal if tot else None,
+        discount=tot.discount if tot else None,
+        total=tot.total if tot else None,
+        final_amount=out.final_amount,
+        estimate_amount=out.estimate_amount,
+        amount_paid=out.amount_paid,
+        next_service_due_on=out.next_service_due_on,
+        next_service_due_hours=out.next_service_due_hours,
+        created_at=str(out.created_at),
+        delivered_at=str(out.delivered_at) if out.delivered_at else None,
+    )
+    fname = f"job-card-{out.job_no}.pdf"
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
 @jobs_router.post("/{job_id}/transition", response_model=JobOut)
 async def transition_job(
     job_id: UUID,

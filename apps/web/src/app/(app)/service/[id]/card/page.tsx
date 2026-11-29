@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Printer } from "lucide-react";
-import { apiJson } from "@/lib/api";
+import { ArrowLeft, Download, Printer } from "lucide-react";
+import { apiJson, apiRaw } from "@/lib/api";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
 import { fmtDay, fmtInr } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -38,9 +38,24 @@ export default function JobCardPage() {
         <Link href={`/service/${id}`} className="inline-flex items-center gap-1 text-sm text-muted">
           <ArrowLeft className="h-4 w-4" /> #{j.job_no}
         </Link>
-        <Button size="sm" onClick={() => window.print()} data-testid="print-now">
-          <Printer className="h-4 w-4" /> {t("print")}
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={async () => {
+            const res = await apiRaw(`${process.env.NEXT_PUBLIC_API_BASE || "/api/backend"}/v1/service/jobs/${id}/card.pdf`);
+            if (!res.ok) return;
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `job-card-${j.job_no}.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }} data-testid="download-pdf">
+            <Download className="h-4 w-4" /> {t("downloadPdf")}
+          </Button>
+          <Button size="sm" onClick={() => window.print()} data-testid="print-now">
+            <Printer className="h-4 w-4" /> {t("print")}
+          </Button>
+        </div>
       </div>
 
       <article className="mx-auto max-w-2xl space-y-4 rounded-xl border border-border bg-white p-5 text-sm text-black print:max-w-none print:rounded-none print:border-0 print:p-0"
