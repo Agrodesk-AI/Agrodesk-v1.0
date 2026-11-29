@@ -1,11 +1,11 @@
 import json
 
 import pytest
+from packages.channels.whatsapp.factory import get_provider, reset_provider
 from sqlalchemy import select, text
 
 from app.core.db import SessionLocal
 from app.models import Conversation, Customer, Message
-from packages.channels.whatsapp.factory import get_provider, reset_provider
 from tests._helpers import make_dealer_and_owner
 
 
@@ -36,10 +36,17 @@ async def test_inbound_message_creates_conversation(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9006000001")
     await _set_dealer_whatsapp(dealer, "+919100000001")
 
-    body = {"events": [
-        {"type": "message", "id": "wa-msg-1", "from": "9876000001",
-         "to": "+919100000001", "text": "Hello"}
-    ]}
+    body = {
+        "events": [
+            {
+                "type": "message",
+                "id": "wa-msg-1",
+                "from": "9876000001",
+                "to": "+919100000001",
+                "text": "Hello",
+            }
+        ]
+    }
     r = await _post_webhook(client, body)
     assert r.status_code == 200, r.text
     assert r.json()["processed"] == 1
@@ -59,19 +66,26 @@ async def test_webhook_replay_is_idempotent(client):
     dealer, _, _, _ = await make_dealer_and_owner("A", "9006000002")
     await _set_dealer_whatsapp(dealer, "+919100000002")
 
-    body = {"events": [
-        {"type": "message", "id": "wa-msg-2", "from": "9876000002",
-         "to": "+919100000002", "text": "Hi"}
-    ]}
+    body = {
+        "events": [
+            {
+                "type": "message",
+                "id": "wa-msg-2",
+                "from": "9876000002",
+                "to": "+919100000002",
+                "text": "Hi",
+            }
+        ]
+    }
     r1 = await _post_webhook(client, body)
     r2 = await _post_webhook(client, body)
     assert r1.json()["processed"] == 1 and r2.json()["duplicates"] == 1
 
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        rows = (await s.scalars(
-            select(Message).where(Message.provider_message_id == "wa-msg-2")
-        )).all()
+        rows = (
+            await s.scalars(select(Message).where(Message.provider_message_id == "wa-msg-2"))
+        ).all()
         assert len(rows) == 1
 
 
@@ -94,14 +108,19 @@ async def test_status_updates_message(client):
     dealer, _, _, _ = await make_dealer_and_owner("A", "9006000004")
     await _set_dealer_whatsapp(dealer, "+919100000004")
 
-    inbound = {"events": [
-        {"type": "message", "id": "wa-msg-s1", "from": "9876000004",
-         "to": "+919100000004", "text": "Hey"}
-    ]}
+    inbound = {
+        "events": [
+            {
+                "type": "message",
+                "id": "wa-msg-s1",
+                "from": "9876000004",
+                "to": "+919100000004",
+                "text": "Hey",
+            }
+        ]
+    }
     await _post_webhook(client, inbound)
-    status = {"events": [
-        {"type": "status", "id": "wa-msg-s1", "status": "delivered"}
-    ]}
+    status = {"events": [{"type": "status", "id": "wa-msg-s1", "status": "delivered"}]}
     r = await _post_webhook(client, status)
     assert r.json()["status_updates"] == 1
     async with SessionLocal() as s, s.begin():
@@ -116,10 +135,17 @@ async def test_opt_out_marks_customer(client):
     dealer, _, _, _ = await make_dealer_and_owner("A", "9006000005")
     await _set_dealer_whatsapp(dealer, "+919100000005")
 
-    body = {"events": [
-        {"type": "message", "id": "wa-msg-opt1", "from": "9876000005",
-         "to": "+919100000005", "text": "STOP"}
-    ]}
+    body = {
+        "events": [
+            {
+                "type": "message",
+                "id": "wa-msg-opt1",
+                "from": "9876000005",
+                "to": "+919100000005",
+                "text": "STOP",
+            }
+        ]
+    }
     r = await _post_webhook(client, body)
     assert r.json()["processed"] == 1
 
@@ -134,10 +160,17 @@ async def test_opt_out_marks_customer(client):
 async def test_unknown_dealer_does_not_crash(client):
     reset_provider()
     # No dealer has this business number
-    body = {"events": [
-        {"type": "message", "id": "wa-msg-x", "from": "9876000099",
-         "to": "+919999999999", "text": "Hi"}
-    ]}
+    body = {
+        "events": [
+            {
+                "type": "message",
+                "id": "wa-msg-x",
+                "from": "9876000099",
+                "to": "+919999999999",
+                "text": "Hi",
+            }
+        ]
+    }
     r = await _post_webhook(client, body)
     assert r.status_code == 200
     assert r.json()["unknown_dealer"] == 1

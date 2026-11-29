@@ -6,12 +6,12 @@ import io
 from datetime import UTC, datetime
 from uuid import UUID
 
+from packages.channels.embeddings import get_embedding_provider
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models import KbChunk, KbDocument
-from packages.channels.embeddings import get_embedding_provider
 
 
 class KbError(Exception):
@@ -150,9 +150,7 @@ async def search(session: AsyncSession, *, query: str, k: int = 5) -> list[dict]
 
 
 async def list_documents(session: AsyncSession) -> list[KbDocument]:
-    rows = await session.scalars(
-        select(KbDocument).order_by(KbDocument.created_at.desc())
-    )
+    rows = await session.scalars(select(KbDocument).order_by(KbDocument.created_at.desc()))
     return list(rows)
 
 

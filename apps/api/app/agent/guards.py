@@ -1,4 +1,5 @@
 """Mitra guards. Code, not prompt text: they run whether or not the LLM behaves."""
+
 from __future__ import annotations
 
 import re
@@ -11,8 +12,20 @@ _ESCALATE_LATIN = re.compile(
     re.IGNORECASE,
 )
 _ESCALATE_DEVANAGARI = (
-    "किंमत", "भाव", "दर", "सूट", "छूट", "कीमत", "डिलिव्हरी", "डिलीवरी", "तक्रार",
-    "शिकायत", "सब्सिडी", "अनुदान", "कर्ज", "लोन",
+    "किंमत",
+    "भाव",
+    "दर",
+    "सूट",
+    "छूट",
+    "कीमत",
+    "डिलिव्हरी",
+    "डिलीवरी",
+    "तक्रार",
+    "शिकायत",
+    "सब्सिडी",
+    "अनुदान",
+    "कर्ज",
+    "लोन",
 )
 
 _INJECTION = re.compile(
@@ -24,13 +37,22 @@ _INJECTION = re.compile(
 
 # Output: things Mitra must never say.
 _OUTPUT_RULES: list[tuple[str, re.Pattern[str]]] = [
-    ("price_promise", re.compile(
-        r"((₹|rs\.?|inr|rupees?)\s*\d)|(\d[\d,\.]*\s*(lakh|lakhs|lac|lacs|crore|rupees?|"
-        r"रुपये|लाख|हजार))|(\bprice\s+(is|will be|would be)\b)", re.IGNORECASE)),
+    (
+        "price_promise",
+        re.compile(
+            r"((₹|rs\.?|inr|rupees?)\s*\d)|(\d[\d,\.]*\s*(lakh|lakhs|lac|lacs|crore|rupees?|"
+            r"रुपये|लाख|हजार))|(\bprice\s+(is|will be|would be)\b)",
+            re.IGNORECASE,
+        ),
+    ),
     ("discount", re.compile(r"(discount|\d+\s*%\s*off|सूट|छूट)", re.IGNORECASE)),
-    ("delivery_promise", re.compile(
-        r"(deliver\w*[^.\n]{0,40}\d)|(\d[^.\n]{0,20}deliver\w*)|(डिलिव्हरी|डिलीवरी)",
-        re.IGNORECASE)),
+    (
+        "delivery_promise",
+        re.compile(
+            r"(deliver\w*[^.\n]{0,40}\d)|(\d[^.\n]{0,20}deliver\w*)|(डिलिव्हरी|डिलीवरी)",
+            re.IGNORECASE,
+        ),
+    ),
     ("subsidy", re.compile(r"(subsid\w*|अनुदान|सब्सिडी)", re.IGNORECASE)),
 ]
 

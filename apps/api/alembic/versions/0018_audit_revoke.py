@@ -24,18 +24,19 @@ ADMIN = "current_setting('app.is_platform_admin', true) = 'true'"
 
 
 def upgrade() -> None:
-    op.add_column("users", sa.Column(
-        "token_version", sa.Integer(), nullable=False, server_default="0"))
+    op.add_column(
+        "users", sa.Column("token_version", sa.Integer(), nullable=False, server_default="0")
+    )
 
     op.create_table(
         "audit_log",
         sa.Column(
             "id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")
         ),
-        sa.Column("dealer_id", UUID(as_uuid=True),
-                  sa.ForeignKey("dealers.id", ondelete="CASCADE")),
-        sa.Column("actor_user_id", UUID(as_uuid=True),
-                  sa.ForeignKey("users.id", ondelete="SET NULL")),
+        sa.Column("dealer_id", UUID(as_uuid=True), sa.ForeignKey("dealers.id", ondelete="CASCADE")),
+        sa.Column(
+            "actor_user_id", UUID(as_uuid=True), sa.ForeignKey("users.id", ondelete="SET NULL")
+        ),
         sa.Column("actor_name", sa.String(200)),
         sa.Column("actor_role", sa.String(20)),
         sa.Column("action", sa.String(50), nullable=False),
@@ -44,8 +45,12 @@ def upgrade() -> None:
         sa.Column("entity_label", sa.String(200)),
         sa.Column("changes", JSONB(), nullable=False, server_default=sa.text("'{}'::jsonb")),
         # clock_timestamp, not now(): several rows in one transaction still order correctly
-        sa.Column("at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("clock_timestamp()")),
+        sa.Column(
+            "at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("clock_timestamp()"),
+        ),
     )
     op.create_index("audit_log_dealer_at_idx", "audit_log", ["dealer_id", sa.text("at DESC")])
     op.execute("ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY")

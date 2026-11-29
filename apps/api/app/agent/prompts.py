@@ -4,10 +4,17 @@ DRAFT_SCHEMA = {
     "type": "object",
     "required": ["intent", "reply", "confidence"],
     "properties": {
-        "intent": {"enum": [
-            "greeting", "product_question", "visit_request", "price_or_discount",
-            "delivery", "complaint", "other",
-        ]},
+        "intent": {
+            "enum": [
+                "greeting",
+                "product_question",
+                "visit_request",
+                "price_or_discount",
+                "delivery",
+                "complaint",
+                "other",
+            ]
+        },
         "reply": {"type": "string"},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
         "model_interest": {"type": ["string", "null"]},

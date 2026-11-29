@@ -58,10 +58,17 @@ async def tokens_for_account(
         await auth_service.mark_login(session, profile)
         if profile.kind == KIND_STAFF and profile.dealer_id:
             await audit_service.record(
-                session, action="auth.login", entity_type="user", entity_id=profile.id,
-                entity_label=profile.display_name, dealer_id=profile.dealer_id,
-                principal={"user_id": profile.id, "role": profile.role,
-                           "dealer_id": profile.dealer_id},
+                session,
+                action="auth.login",
+                entity_type="user",
+                entity_id=profile.id,
+                entity_label=profile.display_name,
+                dealer_id=profile.dealer_id,
+                principal={
+                    "user_id": profile.id,
+                    "role": profile.role,
+                    "dealer_id": profile.dealer_id,
+                },
             )
     return issue_tokens(account, profile, profiles)
 
@@ -183,6 +190,10 @@ async def sign_out_all(
     user.token_version += 1
     if principal.get("dealer_id"):
         await audit_service.record(
-            session, principal=principal, action="user.sessions_revoked", entity_type="user",
-            entity_id=user.id, entity_label=user.name,
+            session,
+            principal=principal,
+            action="user.sessions_revoked",
+            entity_type="user",
+            entity_id=user.id,
+            entity_label=user.name,
         )

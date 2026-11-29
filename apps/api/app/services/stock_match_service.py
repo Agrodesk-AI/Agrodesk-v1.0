@@ -8,6 +8,7 @@ Matching is a rule, not a model opinion (same stance as Mitra's lead scoring):
 Only open leads (not won/lost) and available stock are matched. Anything staff already did
 for a pair (lead_stock_links) is always shown, even if the rules no longer match.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -25,7 +26,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import media
 from app.core.config import settings
 from app.models import (
-    Customer, Dealer, Lead, LeadEvent, LeadStockLink, OutboxItem, StockPhoto, Task, UsedStock,
+    Customer,
+    Dealer,
+    Lead,
+    LeadEvent,
+    LeadStockLink,
+    OutboxItem,
+    StockPhoto,
+    Task,
+    UsedStock,
 )
 from app.services import inbox_service, outbox_service
 from app.services.service_job_service import ServiceError
@@ -96,23 +105,27 @@ async def _open_leads(s: AsyncSession) -> list[tuple[Lead, Customer]]:
 
 
 async def match_counts(s: AsyncSession, stocks: list[UsedStock]) -> dict[UUID, int]:
-    """Open matching leads per available item (for list badges). Not-interested pairs don't count."""
+    """Open matching leads per available item (for list badges).
+
+    Not-interested pairs don't count.
+    """
     avail = [x for x in stocks if x.status == "available"]
     if not avail:
         return {}
     leads = [ld for ld, _ in await _open_leads(s)]
     nope = {
         (r.lead_id, r.stock_id)
-        for r in (await s.scalars(
-            select(LeadStockLink).where(
-                LeadStockLink.stock_id.in_([x.id for x in avail]),
-                LeadStockLink.status == "not_interested",
+        for r in (
+            await s.scalars(
+                select(LeadStockLink).where(
+                    LeadStockLink.stock_id.in_([x.id for x in avail]),
+                    LeadStockLink.status == "not_interested",
+                )
             )
-        )).all()
+        ).all()
     }
     return {
-        x.id: sum(1 for ld in leads if (ld.id, x.id) not in nope and match(ld, x))
-        for x in avail
+        x.id: sum(1 for ld in leads if (ld.id, x.id) not in nope and match(ld, x)) for x in avail
     }
 
 
@@ -120,17 +133,20 @@ def _link_out(link: LeadStockLink | None) -> dict | None:
     if link is None:
         return None
     return {
-        "status": link.status, "shared_at": link.shared_at, "share_count": link.share_count,
-        "view_count": link.view_count, "last_viewed_at": link.last_viewed_at,
+        "status": link.status,
+        "shared_at": link.shared_at,
+        "share_count": link.share_count,
+        "view_count": link.view_count,
+        "last_viewed_at": link.last_viewed_at,
     }
 
 
 async def matches_for_stock(s: AsyncSession, stock: UsedStock) -> list[dict]:
     links = {
         r.lead_id: r
-        for r in (await s.scalars(
-            select(LeadStockLink).where(LeadStockLink.stock_id == stock.id)
-        )).all()
+        for r in (
+            await s.scalars(select(LeadStockLink).where(LeadStockLink.stock_id == stock.id))
+        ).all()
     }
     convs = await _windows(s)
     out = []
@@ -139,16 +155,24 @@ async def matches_for_stock(s: AsyncSession, stock: UsedStock) -> list[dict]:
         m = match(lead, stock) if stock.status == "available" else None
         if m is None and link is None:
             continue
-        out.append({
-            "lead_id": lead.id, "customer_id": cust.id, "customer_name": cust.name,
-            "phone": cust.phone, "stage": lead.stage, "score": lead.score,
-            "model_interest": lead.model_interest, "hp_wanted": hp_of(lead),
-            "budget_max": lead.budget_max,
-            "match_score": m.score if m else 0, "reasons": m.reasons if m else [],
-            "link": _link_out(link),
-            "opted_out": cust.opted_out_at is not None,
-            "window_open": convs.get(cust.id, False),
-        })
+        out.append(
+            {
+                "lead_id": lead.id,
+                "customer_id": cust.id,
+                "customer_name": cust.name,
+                "phone": cust.phone,
+                "stage": lead.stage,
+                "score": lead.score,
+                "model_interest": lead.model_interest,
+                "hp_wanted": hp_of(lead),
+                "budget_max": lead.budget_max,
+                "match_score": m.score if m else 0,
+                "reasons": m.reasons if m else [],
+                "link": _link_out(link),
+                "opted_out": cust.opted_out_at is not None,
+                "window_open": convs.get(cust.id, False),
+            }
+        )
     rank = {"interested": 0, "shared": 1, None: 2, "not_interested": 3}
     out.sort(key=lambda r: (rank[r["link"]["status"] if r["link"] else None], -r["match_score"]))
     return out
@@ -157,9 +181,9 @@ async def matches_for_stock(s: AsyncSession, stock: UsedStock) -> list[dict]:
 async def matches_for_lead(s: AsyncSession, lead: Lead) -> list[dict]:
     links = {
         r.stock_id: r
-        for r in (await s.scalars(
-            select(LeadStockLink).where(LeadStockLink.lead_id == lead.id)
-        )).all()
+        for r in (
+            await s.scalars(select(LeadStockLink).where(LeadStockLink.lead_id == lead.id))
+        ).all()
     }
     cond = UsedStock.status == "available"
     if links:
@@ -172,27 +196,41 @@ async def matches_for_lead(s: AsyncSession, lead: Lead) -> list[dict]:
         m = match(lead, x) if x.status == "available" and lead.stage not in CLOSED_STAGES else None
         if m is None and link is None:
             continue
-        out.append({
-            "stock_id": x.id, "kind": x.kind, "brand": x.brand, "model": x.model,
-            "year": x.year, "hours": x.hours, "hp": x.hp, "asking_price": x.asking_price,
-            "status": x.status, "cover_url": covers.get(x.id),
-            "match_score": m.score if m else 0, "reasons": m.reasons if m else [],
-            "link": _link_out(link),
-        })
+        out.append(
+            {
+                "stock_id": x.id,
+                "kind": x.kind,
+                "brand": x.brand,
+                "model": x.model,
+                "year": x.year,
+                "hours": x.hours,
+                "hp": x.hp,
+                "asking_price": x.asking_price,
+                "status": x.status,
+                "cover_url": covers.get(x.id),
+                "match_score": m.score if m else 0,
+                "reasons": m.reasons if m else [],
+                "link": _link_out(link),
+            }
+        )
     rank = {"interested": 0, "shared": 1, None: 2, "not_interested": 3}
     out.sort(key=lambda r: (rank[r["link"]["status"] if r["link"] else None], -r["match_score"]))
     return out
 
 
-async def _covers(s: AsyncSession, stock_ids: list[UUID], ttl: int | None = None) -> dict[UUID, str]:
+async def _covers(
+    s: AsyncSession, stock_ids: list[UUID], ttl: int | None = None
+) -> dict[UUID, str]:
     if not stock_ids:
         return {}
     out: dict[UUID, str] = {}
-    for p in (await s.scalars(
-        select(StockPhoto)
-        .where(StockPhoto.stock_id.in_(stock_ids))
-        .order_by(StockPhoto.stock_id, StockPhoto.sort, StockPhoto.created_at)
-    )).all():
+    for p in (
+        await s.scalars(
+            select(StockPhoto)
+            .where(StockPhoto.stock_id.in_(stock_ids))
+            .order_by(StockPhoto.stock_id, StockPhoto.sort, StockPhoto.created_at)
+        )
+    ).all():
         out.setdefault(p.stock_id, media.signed_url(p.storage_key, ttl))
     return out
 
@@ -203,9 +241,9 @@ async def _windows(s: AsyncSession) -> dict[UUID, bool]:
     now = datetime.now(UTC)
     return {
         c.customer_id: inbox_service.window(c, now)[0]
-        for c in (await s.scalars(
-            select(Conversation).where(Conversation.channel == "whatsapp")
-        )).all()
+        for c in (
+            await s.scalars(select(Conversation).where(Conversation.channel == "whatsapp"))
+        ).all()
     }
 
 
@@ -220,8 +258,12 @@ async def _link(s: AsyncSession, lead: Lead, stock: UsedStock, status: str) -> L
     )
     if link is None:
         link = LeadStockLink(
-            dealer_id=stock.dealer_id, lead_id=lead.id, stock_id=stock.id, status=status,
-            share_count=0, view_count=0,
+            dealer_id=stock.dealer_id,
+            lead_id=lead.id,
+            stock_id=stock.id,
+            status=status,
+            share_count=0,
+            view_count=0,
         )
         s.add(link)
         await s.flush()
@@ -245,12 +287,22 @@ async def set_interest(
     link = await _link(s, lead, stock, status)
     if link.status != status:
         link.status = status
-    s.add(LeadEvent(
-        dealer_id=lead.dealer_id, lead_id=lead.id, type="note",
-        payload={"kind": "stock_interest", "status": status, "stock_id": str(stock.id),
-                 "stock": stock_label(stock)},
-        actor_type="user", actor_id=user_id, occurred_at=datetime.now(UTC),
-    ))
+    s.add(
+        LeadEvent(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            type="note",
+            payload={
+                "kind": "stock_interest",
+                "status": status,
+                "stock_id": str(stock.id),
+                "stock": stock_label(stock),
+            },
+            actor_type="user",
+            actor_id=user_id,
+            occurred_at=datetime.now(UTC),
+        )
+    )
     if status == "interested" and lead.model_interest is None:
         lead.model_interest = f"{stock.brand} {stock.model}"[:200]
     await s.flush()
@@ -331,31 +383,56 @@ async def share(
     dealer = await s.scalar(select(Dealer).where(Dealer.id == stock.dealer_id))
     lang = cust.language if cust.language in _BODY else "en"
     url = share_url(link, lang)
-    v = {"name": cust.name, "dealer": dealer.name, "item": stock_label(stock),
-         "price": fmt_inr(stock.asking_price), "url": url}
+    v = {
+        "name": cust.name,
+        "dealer": dealer.name,
+        "item": stock_label(stock),
+        "price": fmt_inr(stock.asking_price),
+        "url": url,
+    }
     base = {"from_phone": dealer.whatsapp_number or "", "to_phone": cust.phone}
     if in_window:
         kind, payload = "wa_session", {**base, "body": _BODY[lang].format(**v)}
     else:  # outside 24 h: approved template (submit to the BSP before pilot)
-        kind, payload = "wa_template", {
-            **base, "template_name": SHARE_TEMPLATE, "language": lang,
-            "template_vars": {k: v[k] for k in ("name", "dealer", "item", "price", "url")},
-        }
+        kind, payload = (
+            "wa_template",
+            {
+                **base,
+                "template_name": SHARE_TEMPLATE,
+                "language": lang,
+                "template_vars": {k: v[k] for k in ("name", "dealer", "item", "price", "url")},
+            },
+        )
     row = await outbox_service.enqueue(
-        s, dealer_id=stock.dealer_id, customer_id=cust.id, lead_id=lead.id,
-        kind=kind, payload=payload, idempotency_key=key,
+        s,
+        dealer_id=stock.dealer_id,
+        customer_id=cust.id,
+        lead_id=lead.id,
+        kind=kind,
+        payload=payload,
+        idempotency_key=key,
     )
     if link.status != "interested":  # don't downgrade a stated interest
         link.status = "shared"
     link.shared_at = now
     link.shared_by = user_id
     link.share_count += 1
-    s.add(LeadEvent(
-        dealer_id=lead.dealer_id, lead_id=lead.id, type="note",
-        payload={"kind": "stock_shared", "stock_id": str(stock.id), "stock": stock_label(stock),
-                 "channel": kind},
-        actor_type="user", actor_id=user_id, occurred_at=now,
-    ))
+    s.add(
+        LeadEvent(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            type="note",
+            payload={
+                "kind": "stock_shared",
+                "stock_id": str(stock.id),
+                "stock": stock_label(stock),
+                "channel": kind,
+            },
+            actor_type="user",
+            actor_id=user_id,
+            occurred_at=now,
+        )
+    )
     await s.flush()
     return link, row
 
@@ -380,31 +457,47 @@ async def public_listing(s: AsyncSession, link_id: UUID) -> dict | None:
     link.last_viewed_at = now
     if link.first_viewed_at is None:
         link.first_viewed_at = now
-        s.add(LeadEvent(
-            dealer_id=link.dealer_id, lead_id=link.lead_id, type="note",
-            payload={"kind": "stock_viewed", "stock_id": str(stock.id),
-                     "stock": stock_label(stock)},
-            actor_type="system", occurred_at=now,
-        ))
+        s.add(
+            LeadEvent(
+                dealer_id=link.dealer_id,
+                lead_id=link.lead_id,
+                type="note",
+                payload={
+                    "kind": "stock_viewed",
+                    "stock_id": str(stock.id),
+                    "stock": stock_label(stock),
+                },
+                actor_type="system",
+                occurred_at=now,
+            )
+        )
     photos = [
         media.signed_url(p.storage_key)
-        for p in (await s.scalars(
-            select(StockPhoto)
-            .where(StockPhoto.stock_id == stock.id)
-            .order_by(StockPhoto.sort, StockPhoto.created_at)
-        )).all()
+        for p in (
+            await s.scalars(
+                select(StockPhoto)
+                .where(StockPhoto.stock_id == stock.id)
+                .order_by(StockPhoto.sort, StockPhoto.created_at)
+            )
+        ).all()
     ]
     await s.flush()
     available = stock.status in ("available", "reserved")
     return {
         # Registration no., purchase price, buyer names never leave the dealer app.
-        "kind": stock.kind, "brand": stock.brand, "model": stock.model, "year": stock.year,
-        "hours": stock.hours, "hp": stock.hp, "condition": stock.condition,
+        "kind": stock.kind,
+        "brand": stock.brand,
+        "model": stock.model,
+        "year": stock.year,
+        "hours": stock.hours,
+        "hp": stock.hp,
+        "condition": stock.condition,
         "description": stock.description,
         "asking_price": stock.asking_price if stock.status == "available" else None,
         "status": stock.status if available else "gone",
         "photos": photos if available else photos[:1],
-        "dealer_name": dealer.name, "dealer_city": dealer.city,
+        "dealer_name": dealer.name,
+        "dealer_city": dealer.city,
         "dealer_phone": dealer.whatsapp_number,
     }
 
@@ -415,13 +508,18 @@ STOCK_MATCH_TASK = "stock_match"
 
 
 async def _has_pending_stock_task(s: AsyncSession, lead_id: UUID) -> bool:
-    return await s.scalar(
-        select(Task.id).where(
-            Task.lead_id == lead_id,
-            Task.type == STOCK_MATCH_TASK,
-            Task.status == "pending",
-        ).limit(1)
-    ) is not None
+    return (
+        await s.scalar(
+            select(Task.id)
+            .where(
+                Task.lead_id == lead_id,
+                Task.type == STOCK_MATCH_TASK,
+                Task.status == "pending",
+            )
+            .limit(1)
+        )
+        is not None
+    )
 
 
 async def auto_tasks_for_lead(s: AsyncSession, lead: Lead) -> int:
@@ -432,22 +530,26 @@ async def auto_tasks_for_lead(s: AsyncSession, lead: Lead) -> int:
         return 0
     if await _has_pending_stock_task(s, lead.id):
         return 0
-    stocks = (await s.scalars(
-        select(UsedStock).where(
-            UsedStock.dealer_id == lead.dealer_id,
-            UsedStock.status == "available",
+    stocks = (
+        await s.scalars(
+            select(UsedStock).where(
+                UsedStock.dealer_id == lead.dealer_id,
+                UsedStock.status == "available",
+            )
         )
-    )).all()
+    ).all()
     hits = sum(1 for st in stocks if match(lead, st))
     if hits == 0:
         return 0
-    s.add(Task(
-        dealer_id=lead.dealer_id,
-        lead_id=lead.id,
-        user_id=lead.owner_user_id,
-        due_at=datetime.now(UTC),
-        type=STOCK_MATCH_TASK,
-    ))
+    s.add(
+        Task(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            user_id=lead.owner_user_id,
+            due_at=datetime.now(UTC),
+            type=STOCK_MATCH_TASK,
+        )
+    )
     await s.flush()
     return hits
 
@@ -466,13 +568,15 @@ async def auto_tasks_for_stock(s: AsyncSession, stock: UsedStock) -> int:
             continue
         if await _has_pending_stock_task(s, lead.id):
             continue
-        s.add(Task(
-            dealer_id=lead.dealer_id,
-            lead_id=lead.id,
-            user_id=lead.owner_user_id,
-            due_at=datetime.now(UTC),
-            type=STOCK_MATCH_TASK,
-        ))
+        s.add(
+            Task(
+                dealer_id=lead.dealer_id,
+                lead_id=lead.id,
+                user_id=lead.owner_user_id,
+                due_at=datetime.now(UTC),
+                type=STOCK_MATCH_TASK,
+            )
+        )
         created += 1
     if created:
         await s.flush()

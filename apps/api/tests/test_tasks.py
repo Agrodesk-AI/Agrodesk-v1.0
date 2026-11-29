@@ -1,6 +1,6 @@
 import pytest
 
-from tests._helpers import future, make_dealer_and_owner, past, token_for
+from tests._helpers import future, make_dealer_and_owner, token_for
 
 
 @pytest.mark.asyncio
@@ -8,9 +8,14 @@ async def test_today_task_appears_and_completes(client):
     dealer, owner_id, _, _ = await make_dealer_and_owner("A", "9003000001")
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     r = await client.post(
-        "/v1/leads", headers=hdr,
-        json={"name": "R", "phone": "9876700001", "source": "facebook",
-              "next_action_at": future(60)},
+        "/v1/leads",
+        headers=hdr,
+        json={
+            "name": "R",
+            "phone": "9876700001",
+            "source": "facebook",
+            "next_action_at": future(60),
+        },
     )
     assert r.status_code == 201
     lid = r.json()["id"]
@@ -39,9 +44,9 @@ async def test_outcome_requires_matching_user(client):
     hdr_a = {"Authorization": f"Bearer {token_for(owner_a, 'owner', dealer_a)}"}
 
     r = await client.post(
-        "/v1/leads", headers=hdr_a,
-        json={"name": "R", "phone": "9876700010", "source": "facebook",
-              "next_action_at": future()},
+        "/v1/leads",
+        headers=hdr_a,
+        json={"name": "R", "phone": "9876700010", "source": "facebook", "next_action_at": future()},
     )
     lid = r.json()["id"]
     r = await client.get("/v1/tasks/today", headers=hdr_a)

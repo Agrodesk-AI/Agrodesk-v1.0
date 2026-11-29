@@ -1,6 +1,5 @@
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
 from sqlalchemy import select
 
 from app.core.db import SessionLocal
@@ -54,9 +53,13 @@ async def _check_staff_live(principal: dict) -> None:
     not when the access token expires: the token's version must match the user row."""
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
-        row = (await s.execute(
-            select(User.active, User.token_version, User.role).where(User.id == principal["user_id"])
-        )).first()
+        row = (
+            await s.execute(
+                select(User.active, User.token_version, User.role).where(
+                    User.id == principal["user_id"]
+                )
+            )
+        ).first()
     if row is None or not row.active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "user_inactive")
     if row.token_version != principal.get("tv", 0) or row.role != principal["role"]:

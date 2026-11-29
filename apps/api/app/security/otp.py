@@ -6,7 +6,7 @@ from app.core.config import settings
 
 
 def generate_code() -> str:
-    upper = 10 ** settings.otp_length
+    upper = 10**settings.otp_length
     return f"{secrets.randbelow(upper):0{settings.otp_length}d}"
 
 

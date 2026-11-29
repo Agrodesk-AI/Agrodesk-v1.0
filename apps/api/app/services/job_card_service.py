@@ -4,6 +4,7 @@ Once a job has lines, its bill is the line total minus the discount, and deliver
 number (a typed final amount must agree). Jobs without lines keep the typed bill (D2 flow).
 This is a job card / workshop bill, not a GST tax invoice.
 """
+
 from __future__ import annotations
 
 import math
@@ -51,11 +52,15 @@ def totals(lines: list[ServiceJobLine], discount: Decimal | None) -> Totals:
 
 
 async def lines_for(s: AsyncSession, job_id: UUID) -> list[ServiceJobLine]:
-    return list((await s.scalars(
-        select(ServiceJobLine)
-        .where(ServiceJobLine.job_id == job_id)
-        .order_by(ServiceJobLine.sort, ServiceJobLine.created_at)
-    )).all())
+    return list(
+        (
+            await s.scalars(
+                select(ServiceJobLine)
+                .where(ServiceJobLine.job_id == job_id)
+                .order_by(ServiceJobLine.sort, ServiceJobLine.created_at)
+            )
+        ).all()
+    )
 
 
 def _editable(job: ServiceJob) -> None:
@@ -69,15 +74,21 @@ async def add_line(s: AsyncSession, job: ServiceJob, *, data, actor_id: UUID) ->
     if len(existing) >= MAX_LINES:
         raise ServiceError("too_many_lines", 409)
     ln = ServiceJobLine(
-        dealer_id=job.dealer_id, job_id=job.id, kind=data.kind,
-        description=data.description.strip(), part_no=(data.part_no or "").strip().upper() or None,
-        qty=data.qty, unit_price=data.unit_price,
-        sort=(max((x.sort for x in existing), default=-1) + 1), created_by=actor_id,
+        dealer_id=job.dealer_id,
+        job_id=job.id,
+        kind=data.kind,
+        description=data.description.strip(),
+        part_no=(data.part_no or "").strip().upper() or None,
+        qty=data.qty,
+        unit_price=data.unit_price,
+        sort=(max((x.sort for x in existing), default=-1) + 1),
+        created_by=actor_id,
     )
     s.add(ln)
     await s.flush()
     if ln.kind == "part" and ln.part_no:
         from app.services.parts_inventory_service import deduct_for_line
+
         await deduct_for_line(s, job.dealer_id, ln.part_no, ln.qty)
     return ln
 
@@ -113,6 +124,7 @@ async def delete_line(s: AsyncSession, job: ServiceJob, line_id: UUID) -> None:
     ln = await _line(s, job, line_id)
     if ln.kind == "part" and ln.part_no:
         from app.services.parts_inventory_service import restore_for_line
+
         await restore_for_line(s, job.dealer_id, ln.part_no, ln.qty)
     await s.delete(ln)
     await s.flush()
@@ -150,31 +162,45 @@ def estimate_due_on(hour_meter: int, due_hours: int, today: date) -> date:
 
 async def suggest_parts(s: AsyncSession, q: str | None, limit: int = 10) -> list[dict]:
     """Dealer's own recent line descriptions with the last price used (RLS-scoped)."""
-    last = (
-        select(
-            ServiceJobLine.kind, ServiceJobLine.description, ServiceJobLine.part_no,
-            ServiceJobLine.unit_price, ServiceJobLine.created_at,
-            func.row_number().over(
-                partition_by=(ServiceJobLine.kind, func.lower(ServiceJobLine.description)),
-                order_by=ServiceJobLine.created_at.desc(),
-            ).label("rn"),
-            func.count().over(
-                partition_by=(ServiceJobLine.kind, func.lower(ServiceJobLine.description)),
-            ).label("uses"),
+    last = select(
+        ServiceJobLine.kind,
+        ServiceJobLine.description,
+        ServiceJobLine.part_no,
+        ServiceJobLine.unit_price,
+        ServiceJobLine.created_at,
+        func.row_number()
+        .over(
+            partition_by=(ServiceJobLine.kind, func.lower(ServiceJobLine.description)),
+            order_by=ServiceJobLine.created_at.desc(),
         )
+        .label("rn"),
+        func.count()
+        .over(
+            partition_by=(ServiceJobLine.kind, func.lower(ServiceJobLine.description)),
+        )
+        .label("uses"),
     )
     if q:
         like = f"%{q.strip()}%"
-        last = last.where(ServiceJobLine.description.ilike(like) | ServiceJobLine.part_no.ilike(like))
+        last = last.where(
+            ServiceJobLine.description.ilike(like) | ServiceJobLine.part_no.ilike(like)
+        )
     sub = last.subquery()
-    rows = (await s.execute(
-        select(sub.c.kind, sub.c.description, sub.c.part_no, sub.c.unit_price, sub.c.uses)
-        .where(sub.c.rn == 1)
-        .order_by(sub.c.uses.desc(), sub.c.created_at.desc())
-        .limit(limit)
-    )).all()
+    rows = (
+        await s.execute(
+            select(sub.c.kind, sub.c.description, sub.c.part_no, sub.c.unit_price, sub.c.uses)
+            .where(sub.c.rn == 1)
+            .order_by(sub.c.uses.desc(), sub.c.created_at.desc())
+            .limit(limit)
+        )
+    ).all()
     return [
-        {"kind": r.kind, "description": r.description, "part_no": r.part_no,
-         "unit_price": r.unit_price, "uses": r.uses}
+        {
+            "kind": r.kind,
+            "description": r.description,
+            "part_no": r.part_no,
+            "unit_price": r.unit_price,
+            "uses": r.uses,
+        }
         for r in rows
     ]

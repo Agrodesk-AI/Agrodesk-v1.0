@@ -29,11 +29,17 @@ async def _world(client, n: int = 1) -> dict:
     h = _hdr(owner, "owner", dealer)
     users = {}
     for i, role in enumerate(("sales", "service", "recovery"), start=2):
-        r = await client.post("/v1/users", headers=h,
-                              json={"name": role.title(), "phone": f"94{n:02d}00000{i}", "role": role})
+        r = await client.post(
+            "/v1/users",
+            headers=h,
+            json={"name": role.title(), "phone": f"94{n:02d}00000{i}", "role": role},
+        )
         users[role] = r.json()["id"]
     return {
-        "dealer": dealer, "owner": owner, "h": h, **users,
+        "dealer": dealer,
+        "owner": owner,
+        "h": h,
+        **users,
         "hs": _hdr(users["sales"], "sales", dealer),
         "hm": _hdr(users["service"], "service", dealer),
     }
@@ -41,9 +47,16 @@ async def _world(client, n: int = 1) -> dict:
 
 async def _stock(client, h, **kw) -> dict:
     body = {
-        "kind": "tractor", "brand": "Mahindra", "model": "575 DI", "year": 2017,
-        "hours": 4200, "hp": 47, "registration_no": "mh15 ab 1234", "condition": "good",
-        "asking_price": "425000", "purchase_price": "360000",
+        "kind": "tractor",
+        "brand": "Mahindra",
+        "model": "575 DI",
+        "year": 2017,
+        "hours": 4200,
+        "hp": 47,
+        "registration_no": "mh15 ab 1234",
+        "condition": "good",
+        "asking_price": "425000",
+        "purchase_price": "360000",
     }
     body.update(kw)
     r = await client.post("/v1/stock", headers=h, json=body)
@@ -89,9 +102,16 @@ async def test_create_roles_and_purchase_price_privacy(client):
     assert (await client.get(f"/v1/stock/{s['id']}", headers=other["h"])).status_code == 404
     assert (await client.get("/v1/stock", headers=other["h"])).json() == []
 
-    r = await client.post("/v1/stock", headers=w["h"], json={
-        "brand": "X", "model": "Y", "asking_price": "1000",
-        "acquired_on": (today_ist() + timedelta(days=2)).isoformat()})
+    r = await client.post(
+        "/v1/stock",
+        headers=w["h"],
+        json={
+            "brand": "X",
+            "model": "Y",
+            "asking_price": "1000",
+            "acquired_on": (today_ist() + timedelta(days=2)).isoformat(),
+        },
+    )
     assert r.json()["detail"] == "acquired_in_future"
 
 
@@ -129,11 +149,17 @@ async def test_sell_with_balance_creates_due(client):
     url = f"/v1/stock/{s['id']}/sell"
     cust = {"name": "Vijay More", "phone": "9876700002"}
 
-    r = await client.post(url, headers=w["hs"], json={
-        "customer": cust, "sold_price": "400000", "amount_received": "500000"})
+    r = await client.post(
+        url,
+        headers=w["hs"],
+        json={"customer": cust, "sold_price": "400000", "amount_received": "500000"},
+    )
     assert r.json()["detail"] == "received_exceeds_price"
-    r = await client.post(url, headers=w["hs"], json={
-        "customer": cust, "sold_price": "400000", "amount_received": "250000"})
+    r = await client.post(
+        url,
+        headers=w["hs"],
+        json={"customer": cust, "sold_price": "400000", "amount_received": "250000"},
+    )
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["status"] == "sold" and d["sold_customer_name"] == "Vijay More" and d["due_id"]
@@ -145,15 +171,19 @@ async def test_sell_with_balance_creates_due(client):
     assert due["due_on"] == (today_ist() + timedelta(days=30)).isoformat()
 
     # sold is final
-    assert (await client.patch(f"/v1/stock/{s['id']}", headers=w["h"],
-                               json={"asking_price": "1"})).status_code == 409
+    assert (
+        await client.patch(f"/v1/stock/{s['id']}", headers=w["h"], json={"asking_price": "1"})
+    ).status_code == 409
     r = await client.post(f"/v1/stock/{s['id']}/release", headers=w["h"])
     assert r.status_code == 409
 
     # full payment: no due
     s2 = await _stock(client, w["h"], model="Yuvo 475")
-    r = await client.post(f"/v1/stock/{s2['id']}/sell", headers=w["h"], json={
-        "customer": cust, "sold_price": "300000", "amount_received": "300000"})
+    r = await client.post(
+        f"/v1/stock/{s2['id']}/sell",
+        headers=w["h"],
+        json={"customer": cust, "sold_price": "300000", "amount_received": "300000"},
+    )
     assert r.json()["due_id"] is None
 
     summ = (await client.get("/v1/stock/summary", headers=w["h"])).json()
@@ -169,8 +199,12 @@ async def test_summary_ageing(client):
     await _stock(client, w["h"], model="Arjun 555", asking_price="500000")
     s = (await client.get("/v1/stock/summary", headers=w["h"])).json()
     assert s == {
-        "available": 2, "reserved": 0, "stock_value": "925000.00", "aged_90": 1,
-        "sold_this_month": 0, "sold_value_this_month": "0.00",
+        "available": 2,
+        "reserved": 0,
+        "stock_value": "925000.00",
+        "aged_90": 1,
+        "sold_this_month": 0,
+        "sold_value_this_month": "0.00",
     }
     lst = (await client.get("/v1/stock", headers=w["h"])).json()
     assert lst[0]["days_in_stock"] == 120  # oldest first
@@ -185,8 +219,7 @@ async def test_photo_upload_is_cleaned_and_signed(client, media_tmp):
     s = await _stock(client, w["hs"])
     url = f"/v1/stock/{s['id']}/photos"
 
-    r = await client.post(url, headers=w["hs"],
-                          files={"file": ("p.jpg", _jpeg(), "image/jpeg")})
+    r = await client.post(url, headers=w["hs"], files={"file": ("p.jpg", _jpeg(), "image/jpeg")})
     assert r.status_code == 201, r.text
     [photo] = r.json()["photos"]
     assert max(photo["width"], photo["height"]) == settings.media_max_side
@@ -214,22 +247,26 @@ async def test_photo_rejections_limits_cover_delete(client, media_tmp, monkeypat
     s = await _stock(client, w["h"])
     url = f"/v1/stock/{s['id']}/photos"
 
-    r = await client.post(url, headers=w["h"],
-                          files={"file": ("x.jpg", b"<?php echo 1; ?>", "image/jpeg")})
+    r = await client.post(
+        url, headers=w["h"], files={"file": ("x.jpg", b"<?php echo 1; ?>", "image/jpeg")}
+    )
     assert r.json()["detail"] == "unsupported_image"
     gif = io.BytesIO()
     Image.new("RGB", (10, 10)).save(gif, "GIF")
-    r = await client.post(url, headers=w["h"],
-                          files={"file": ("x.gif", gif.getvalue(), "image/gif")})
+    r = await client.post(
+        url, headers=w["h"], files={"file": ("x.gif", gif.getvalue(), "image/gif")}
+    )
     assert r.json()["detail"] == "unsupported_image"
 
     monkeypatch.setattr(settings, "stock_max_photos", 2)
     for _ in range(2):
-        r = await client.post(url, headers=w["h"],
-                              files={"file": ("p.jpg", _jpeg(400, 300, False), "image/jpeg")})
+        r = await client.post(
+            url, headers=w["h"], files={"file": ("p.jpg", _jpeg(400, 300, False), "image/jpeg")}
+        )
         assert r.status_code == 201
-    r = await client.post(url, headers=w["h"],
-                          files={"file": ("p.jpg", _jpeg(400, 300, False), "image/jpeg")})
+    r = await client.post(
+        url, headers=w["h"], files={"file": ("p.jpg", _jpeg(400, 300, False), "image/jpeg")}
+    )
     assert r.json()["detail"] == "too_many_photos"
 
     photos = (await client.get(f"/v1/stock/{s['id']}", headers=w["h"])).json()["photos"]

@@ -52,28 +52,58 @@ async def test_admin_dispute_list(client):
     r = await _quick_farmer("9555000012", "Renter")
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
-        lst = EquipmentListing(owner_farmer_id=o, owner_name="Owner", tehsil_id=NIPHAD,
-                               kind="tractor", title="575 DI", rate_paise=50000,
-                               rate_unit="hour", status="active")
+        lst = EquipmentListing(
+            owner_farmer_id=o,
+            owner_name="Owner",
+            tehsil_id=NIPHAD,
+            kind="tractor",
+            title="575 DI",
+            rate_paise=50000,
+            rate_unit="hour",
+            status="active",
+        )
         s.add(lst)
         await s.flush()
         d = date.today() - timedelta(days=3)
-        s.add(RentalBooking(listing_id=lst.id, owner_farmer_id=o, renter_farmer_id=r,
-                            owner_name="Owner", renter_name="Renter", start_date=d, end_date=d,
-                            state="disputed", dispute_reason="Hydraulics failed"))
-        s.add(RentalBooking(listing_id=lst.id, owner_farmer_id=o, renter_farmer_id=r,
-                            owner_name="Owner", renter_name="Renter", start_date=d, end_date=d,
-                            state="rated"))
+        s.add(
+            RentalBooking(
+                listing_id=lst.id,
+                owner_farmer_id=o,
+                renter_farmer_id=r,
+                owner_name="Owner",
+                renter_name="Renter",
+                start_date=d,
+                end_date=d,
+                state="disputed",
+                dispute_reason="Hydraulics failed",
+            )
+        )
+        s.add(
+            RentalBooking(
+                listing_id=lst.id,
+                owner_farmer_id=o,
+                renter_farmer_id=r,
+                owner_name="Owner",
+                renter_name="Renter",
+                start_date=d,
+                end_date=d,
+                state="rated",
+            )
+        )
     admin = await _admin_h()
     rows = (await client.get("/v1/admin/rentals/bookings", headers=admin)).json()
     assert len(rows) == 1
     assert rows[0]["listing_title"] == "575 DI" and rows[0]["dispute_reason"] == "Hydraulics failed"
     assert rows[0]["events"] == []
 
-    r2 = await client.post(f"/v1/admin/rentals/bookings/{rows[0]['id']}/resolve",
-                           json={"resolution": "Owner refunds half"}, headers=admin)
+    r2 = await client.post(
+        f"/v1/admin/rentals/bookings/{rows[0]['id']}/resolve",
+        json={"resolution": "Owner refunds half"},
+        headers=admin,
+    )
     assert r2.json()["state"] == "resolved"
     assert (await client.get("/v1/admin/rentals/bookings", headers=admin)).json() == []
-    resolved = (await client.get("/v1/admin/rentals/bookings", params={"state": "resolved"},
-                                 headers=admin)).json()
+    resolved = (
+        await client.get("/v1/admin/rentals/bookings", params={"state": "resolved"}, headers=admin)
+    ).json()
     assert resolved[0]["resolution"] == "Owner refunds half"

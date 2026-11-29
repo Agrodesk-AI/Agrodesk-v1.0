@@ -1,7 +1,8 @@
 """Parts inventory: CRUD, restock, and auto-deduction on job card lines."""
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -32,9 +33,9 @@ async def list_parts(
         base = base.where(PartsInventory.qty_on_hand <= PartsInventory.min_qty)
     count = await s.scalar(select(func.count()).select_from(base.subquery()))
     rows = list(
-        (await s.scalars(
-            base.order_by(PartsInventory.description).offset(offset).limit(limit)
-        )).all()
+        (
+            await s.scalars(base.order_by(PartsInventory.description).offset(offset).limit(limit))
+        ).all()
     )
     return rows, count or 0
 
@@ -80,7 +81,7 @@ async def update_part(s: AsyncSession, part_id: UUID, *, data, is_owner: bool) -
         elif k == "description" and v is not None:
             v = v.strip()
         setattr(row, k, v)
-    row.updated_at = datetime.now(timezone.utc)
+    row.updated_at = datetime.now(UTC)
     await s.flush()
     return row
 
@@ -88,13 +89,16 @@ async def update_part(s: AsyncSession, part_id: UUID, *, data, is_owner: bool) -
 async def restock(s: AsyncSession, part_id: UUID, qty: Decimal) -> PartsInventory:
     row = await get_part(s, part_id)
     row.qty_on_hand = Decimal(row.qty_on_hand) + qty
-    row.updated_at = datetime.now(timezone.utc)
+    row.updated_at = datetime.now(UTC)
     await s.flush()
     return row
 
 
 async def deduct_for_line(s: AsyncSession, dealer_id: UUID, part_no: str, qty: Decimal) -> bool:
-    """Deduct qty from inventory if the part exists and has enough stock. Returns True if deducted."""
+    """Deduct qty from inventory if part exists and has enough stock.
+
+    Returns True if deducted.
+    """
     if not part_no:
         return False
     row = await s.scalar(
@@ -108,7 +112,7 @@ async def deduct_for_line(s: AsyncSession, dealer_id: UUID, part_no: str, qty: D
     if Decimal(row.qty_on_hand) < qty:
         return False
     row.qty_on_hand = Decimal(row.qty_on_hand) - qty
-    row.updated_at = datetime.now(timezone.utc)
+    row.updated_at = datetime.now(UTC)
     await s.flush()
     return True
 
@@ -126,16 +130,19 @@ async def restore_for_line(s: AsyncSession, dealer_id: UUID, part_no: str, qty: 
     if row is None:
         return
     row.qty_on_hand = Decimal(row.qty_on_hand) + qty
-    row.updated_at = datetime.now(timezone.utc)
+    row.updated_at = datetime.now(UTC)
     await s.flush()
 
 
 async def low_stock_count(s: AsyncSession) -> int:
-    return await s.scalar(
-        select(func.count()).select_from(
-            select(PartsInventory)
-            .where(PartsInventory.qty_on_hand <= PartsInventory.min_qty)
-            .where(PartsInventory.min_qty > 0)
-            .subquery()
+    return (
+        await s.scalar(
+            select(func.count()).select_from(
+                select(PartsInventory)
+                .where(PartsInventory.qty_on_hand <= PartsInventory.min_qty)
+                .where(PartsInventory.min_qty > 0)
+                .subquery()
+            )
         )
-    ) or 0
+        or 0
+    )

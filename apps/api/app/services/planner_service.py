@@ -111,7 +111,10 @@ async def generate_tasks_for_due(now: datetime | None = None) -> dict:
             created += 1
 
         await _finish_run(
-            s, "generate_tasks_for_due", logical_date, None,
+            s,
+            "generate_tasks_for_due",
+            logical_date,
+            None,
             {"created": created, "skipped": skipped},
         )
     return {"status": "done", "created": created, "skipped": skipped}

@@ -4,7 +4,11 @@ from app.models.audit import AuditLog
 from app.models.base import Base
 from app.models.catalogue import TractorCatalogue
 from app.models.community import (
-    ContentReport, ModerationItem, Post, PostHelpful, PostReply,
+    ContentReport,
+    ModerationItem,
+    Post,
+    PostHelpful,
+    PostReply,
 )
 from app.models.consent import Consent
 from app.models.conversation import Conversation
@@ -18,16 +22,25 @@ from app.models.kb_document import KbDocument
 from app.models.lead import Lead
 from app.models.lead_event import LeadEvent
 from app.models.location import (
-    DealerServiceArea, District, State, Tehsil, TehsilNeighbour, Village,
+    DealerServiceArea,
+    District,
+    State,
+    Tehsil,
+    TehsilNeighbour,
+    Village,
 )
 from app.models.message import Message
 from app.models.otp import OtpCode
-from app.models.rental import (
-    EquipmentListing, RentalBooking, RentalBookingEvent, RentalNeed, RentalRating,
-)
-from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.outbox import OutboxItem
 from app.models.parts_inventory import PartsInventory
+from app.models.rental import (
+    EquipmentListing,
+    RentalBooking,
+    RentalBookingEvent,
+    RentalNeed,
+    RentalRating,
+)
+from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLine
 from app.models.stock import LeadStockLink, StockPhoto, UsedStock
 from app.models.task import Task
@@ -35,11 +48,54 @@ from app.models.trust import FarmerBadge, TrustFlag
 from app.models.user import User
 
 __all__ = [
-    "LeadStockLink", "StockPhoto", "UsedStock",
-    "CustomerDue", "DuePayment", "ServiceJob", "ServiceJobLine",
-    "Account", "AgentRun", "AuditLog", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
-    "RentalNeed", "RentalRating", "BuyingInterest", "FarmerConsent", "LeadRoute", "DealerServiceArea", "District", "Farmer", "State", "Tehsil",
-    "TehsilNeighbour", "Village", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
-    "JobRun", "KbChunk", "KbDocument", "Lead", "LeadEvent", "Message",
-    "OtpCode", "OutboxItem", "PartsInventory", "Task", "TractorCatalogue", "User",
+    "LeadStockLink",
+    "StockPhoto",
+    "UsedStock",
+    "CustomerDue",
+    "DuePayment",
+    "ServiceJob",
+    "ServiceJobLine",
+    "Account",
+    "AgentRun",
+    "AuditLog",
+    "Base",
+    "FarmerBadge",
+    "TrustFlag",
+    "ContentReport",
+    "ModerationItem",
+    "Post",
+    "PostHelpful",
+    "PostReply",
+    "EquipmentListing",
+    "RentalBooking",
+    "RentalBookingEvent",
+    "RentalNeed",
+    "RentalRating",
+    "BuyingInterest",
+    "FarmerConsent",
+    "LeadRoute",
+    "DealerServiceArea",
+    "District",
+    "Farmer",
+    "State",
+    "Tehsil",
+    "TehsilNeighbour",
+    "Village",
+    "Consent",
+    "Conversation",
+    "Customer",
+    "Dealer",
+    "DealerModel",
+    "JobRun",
+    "KbChunk",
+    "KbDocument",
+    "Lead",
+    "LeadEvent",
+    "Message",
+    "OtpCode",
+    "OutboxItem",
+    "PartsInventory",
+    "Task",
+    "TractorCatalogue",
+    "User",
 ]

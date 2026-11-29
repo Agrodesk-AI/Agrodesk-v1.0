@@ -5,7 +5,9 @@ from app.schemas.dealer import DealerCreateIn
 from app.security.phone import normalize_phone
 
 
-async def create_dealer_with_owner(session: AsyncSession, data: DealerCreateIn) -> tuple[Dealer, User]:
+async def create_dealer_with_owner(
+    session: AsyncSession, data: DealerCreateIn
+) -> tuple[Dealer, User]:
     dealer = Dealer(
         name=data.name,
         brands=data.brands,
