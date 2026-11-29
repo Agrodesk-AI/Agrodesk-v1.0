@@ -585,3 +585,22 @@ export interface JobCard {
   job: ServiceJob;
   printed_at: string;
 }
+
+export interface PartItem {
+  id: string;
+  part_no: string;
+  description: string;
+  unit_price: string;
+  cost_price: string | null;
+  qty_on_hand: string;
+  min_qty: string;
+  low_stock: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PartListResponse {
+  items: PartItem[];
+  total: number;
+  low_stock_count: number;
+}

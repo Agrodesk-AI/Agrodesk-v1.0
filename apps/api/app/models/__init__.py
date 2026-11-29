@@ -27,6 +27,7 @@ from app.models.rental import (
 )
 from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.outbox import OutboxItem
+from app.models.parts_inventory import PartsInventory
 from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLine
 from app.models.stock import LeadStockLink, StockPhoto, UsedStock
 from app.models.task import Task
@@ -40,5 +41,5 @@ __all__ = [
     "RentalNeed", "RentalRating", "BuyingInterest", "FarmerConsent", "LeadRoute", "DealerServiceArea", "District", "Farmer", "State", "Tehsil",
     "TehsilNeighbour", "Village", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
     "JobRun", "KbChunk", "KbDocument", "Lead", "LeadEvent", "Message",
-    "OtpCode", "OutboxItem", "Task", "TractorCatalogue", "User",
+    "OtpCode", "OutboxItem", "PartsInventory", "Task", "TractorCatalogue", "User",
 ]
