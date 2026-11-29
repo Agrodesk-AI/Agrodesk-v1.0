@@ -220,3 +220,47 @@ async def test_public_listing_link(client):
     })
     d = (await client.get(f"/v1/public/listings/{token}")).json()
     assert d["status"] == "gone" and d["asking_price"] is None
+
+
+@pytest.mark.asyncio
+async def test_auto_match_creates_stock_match_tasks(client):
+    """When stock is added matching an open lead, a stock_match task is created."""
+    w = await _world(client, n=8)
+
+    # Create a lead with HP interest
+    lead = (await client.post("/v1/leads", headers=w["hs"], json={
+        "name": "AutoMatch Farmer", "phone": "9800000081", "source": "walk_in",
+        "model_interest": "Mahindra 575", "hp_wanted": 45, "budget_max": "500000",
+        "next_action_at": future(1),
+    })).json()
+
+    # Add matching stock → should auto-create a stock_match task
+    item = await _stock(client, w["h"], hp=47, brand="Mahindra", model="575 DI",
+                        asking_price="425000")
+
+    from app.models import Task
+    tasks = await _fetch(Task, lead_id=lead["id"], type="stock_match")
+    assert len(tasks) == 1
+    assert tasks[0].status == "pending"
+    assert str(tasks[0].user_id) == w["sales"]
+
+
+@pytest.mark.asyncio
+async def test_auto_match_on_lead_create(client):
+    """When a lead is created matching existing stock, a stock_match task is created."""
+    w = await _world(client, n=9)
+
+    # Add stock first
+    await _stock(client, w["h"], hp=50, brand="Swaraj", model="744 FE",
+                 asking_price="380000")
+
+    # Create a lead matching that stock
+    lead = (await client.post("/v1/leads", headers=w["hs"], json={
+        "name": "Lead Match", "phone": "9800000091", "source": "walk_in",
+        "model_interest": "Swaraj 744", "hp_wanted": 48, "budget_max": "400000",
+        "next_action_at": future(1),
+    })).json()
+
+    from app.models import Task
+    tasks = await _fetch(Task, lead_id=lead["id"], type="stock_match")
+    assert len(tasks) == 1
