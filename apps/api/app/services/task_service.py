@@ -65,7 +65,9 @@ async def list_today(session: AsyncSession, *, user_id: UUID) -> list[Task]:
     return list(rows)
 
 
-def suggest_next_action(outcome: str, *, lead: Lead, now: datetime | None = None) -> datetime | None:
+def suggest_next_action(
+    outcome: str, *, lead: Lead, now: datetime | None = None
+) -> datetime | None:
     """Rules in code (no AI). Returns None for terminal-leaning outcomes."""
     now = now or datetime.now(UTC)
     if outcome in {"bought_elsewhere", "not_interested"}:
@@ -118,11 +120,17 @@ async def mark_outcome(
         lead = await session.scalar(select(Lead).where(Lead.id == task.lead_id))
         if lead is not None:
             # Write task_completed event
-            session.add(LeadEvent(
-                dealer_id=lead.dealer_id, lead_id=lead.id, type="task_completed",
-                payload={"task_id": str(task.id), "outcome": outcome},
-                actor_type="user", actor_id=acting_user_id, occurred_at=now,
-            ))
+            session.add(
+                LeadEvent(
+                    dealer_id=lead.dealer_id,
+                    lead_id=lead.id,
+                    type="task_completed",
+                    payload={"task_id": str(task.id), "outcome": outcome},
+                    actor_type="user",
+                    actor_id=acting_user_id,
+                    occurred_at=now,
+                )
+            )
 
             # Reschedule the lead using supplied next_action_at or suggested one
             if lead.stage not in {"won", "lost"}:
@@ -130,21 +138,32 @@ async def mark_outcome(
                 if new_next is not None and new_next != lead.next_action_at:
                     before = lead.next_action_at
                     lead.next_action_at = new_next
-                    session.add(LeadEvent(
-                        dealer_id=lead.dealer_id, lead_id=lead.id, type="next_action_scheduled",
-                        payload={
-                            "at": new_next.isoformat(),
-                            "from": before.isoformat() if before else None,
-                            "by_outcome": outcome,
-                        },
-                        actor_type="user", actor_id=acting_user_id, occurred_at=now,
-                    ))
+                    session.add(
+                        LeadEvent(
+                            dealer_id=lead.dealer_id,
+                            lead_id=lead.id,
+                            type="next_action_scheduled",
+                            payload={
+                                "at": new_next.isoformat(),
+                                "from": before.isoformat() if before else None,
+                                "by_outcome": outcome,
+                            },
+                            actor_type="user",
+                            actor_id=acting_user_id,
+                            occurred_at=now,
+                        )
+                    )
                     # Create the next follow-up task
                     if lead.owner_user_id is not None:
-                        session.add(Task(
-                            dealer_id=lead.dealer_id, lead_id=lead.id,
-                            user_id=lead.owner_user_id, due_at=new_next, type="follow_up",
-                        ))
+                        session.add(
+                            Task(
+                                dealer_id=lead.dealer_id,
+                                lead_id=lead.id,
+                                user_id=lead.owner_user_id,
+                                due_at=new_next,
+                                type="follow_up",
+                            )
+                        )
     await session.flush()
     return task
 

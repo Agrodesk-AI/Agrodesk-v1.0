@@ -7,7 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
 from app.schemas.inbox import (
-    InboxSummaryOut, OwnershipOut, ReplyIn, ReplyOut, ThreadOut, ThreadSummaryOut,
+    InboxSummaryOut,
+    OwnershipOut,
+    ReplyIn,
+    ReplyOut,
+    ThreadOut,
+    ThreadSummaryOut,
 )
 from app.services import inbox_service
 
@@ -40,7 +45,8 @@ async def list_threads(
 
 @router.get("/{customer_id}", response_model=ThreadOut)
 async def get_thread(
-    customer_id: UUID, _: dict = Depends(staff),
+    customer_id: UUID,
+    _: dict = Depends(staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> dict:
     try:
@@ -51,13 +57,18 @@ async def get_thread(
 
 @router.post("/{customer_id}/reply", response_model=ReplyOut, status_code=201)
 async def reply(
-    customer_id: UUID, body: ReplyIn, principal: dict = Depends(staff),
+    customer_id: UUID,
+    body: ReplyIn,
+    principal: dict = Depends(staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> ReplyOut:
     try:
         row = await inbox_service.reply(
-            session, customer_id, user_id=UUID(principal["user_id"]),
-            body=body.body.strip(), client_key=body.client_key,
+            session,
+            customer_id,
+            user_id=UUID(principal["user_id"]),
+            body=body.body.strip(),
+            client_key=body.client_key,
         )
     except inbox_service.InboxError as e:
         _raise(e)
@@ -66,7 +77,8 @@ async def reply(
 
 @router.post("/{customer_id}/take-over", response_model=OwnershipOut)
 async def take_over(
-    customer_id: UUID, principal: dict = Depends(staff),
+    customer_id: UUID,
+    principal: dict = Depends(staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> OwnershipOut:
     try:
@@ -80,7 +92,8 @@ async def take_over(
 
 @router.post("/{customer_id}/resume-agent", response_model=OwnershipOut)
 async def resume_agent(
-    customer_id: UUID, principal: dict = Depends(staff),
+    customer_id: UUID,
+    principal: dict = Depends(staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> OwnershipOut:
     try:

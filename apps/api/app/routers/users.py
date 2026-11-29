@@ -51,8 +51,13 @@ async def invite(
     except ValueError:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_phone") from None
     await audit_service.record(
-        session, principal=principal, action="user.invite", entity_type="user", entity_id=u.id,
-        entity_label=u.name, changes={"role": [None, u.role], "phone": [None, u.phone]},
+        session,
+        principal=principal,
+        action="user.invite",
+        entity_type="user",
+        entity_id=u.id,
+        entity_label=u.name,
+        changes={"role": [None, u.role], "phone": [None, u.phone]},
     )
     return _out(u)
 
@@ -90,8 +95,13 @@ async def _update(session, principal, user_id: UUID, body: UserUpdateIn) -> User
         if body.reassign_to and "active" in changes:
             changes["reassigned_to"] = [None, str(body.reassign_to)]
         await audit_service.record(
-            session, principal=principal, action="user.update", entity_type="user",
-            entity_id=u.id, entity_label=u.name, changes=changes,
+            session,
+            principal=principal,
+            action="user.update",
+            entity_type="user",
+            entity_id=u.id,
+            entity_label=u.name,
+            changes=changes,
         )
     return _out(u)
 
@@ -128,7 +138,11 @@ async def sign_out_everywhere(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
     await user_service.revoke_sessions(session, u)
     await audit_service.record(
-        session, principal=principal, action="user.sessions_revoked", entity_type="user",
-        entity_id=u.id, entity_label=u.name,
+        session,
+        principal=principal,
+        action="user.sessions_revoked",
+        entity_type="user",
+        entity_id=u.id,
+        entity_label=u.name,
     )
     return _out(u)

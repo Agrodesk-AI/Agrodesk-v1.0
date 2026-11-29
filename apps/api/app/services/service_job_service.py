@@ -25,7 +25,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.business_hours import IST
 from app.core.config import settings
 from app.core.db import SessionLocal
-from app.models import Conversation, Customer, CustomerDue, Dealer, OutboxItem, ServiceJob, Task, User
+from app.models import (
+    Conversation,
+    Customer,
+    CustomerDue,
+    Dealer,
+    OutboxItem,
+    ServiceJob,
+    Task,
+    User,
+)
 from app.schemas.customer import CustomerCreateIn
 from app.schemas.service import CustomerRef, JobCreateIn, JobTransitionIn, JobUpdateIn
 from app.security.tenant import set_tenant_context
@@ -388,8 +397,10 @@ _WORK_LABEL = {"en": "Work: ", "hi": "काम: ", "mr": "काम: "}
 
 
 def _fmt_inr(v) -> str:
-    from app.services.stock_match_service import fmt_inr as _fi
     from decimal import Decimal
+
+    from app.services.stock_match_service import fmt_inr as _fi
+
     return _fi(Decimal(v)) if v is not None else "—"
 
 
@@ -400,12 +411,26 @@ def _job_body(job: ServiceJob, customer: Customer, dealer: Dealer, lang: str) ->
     bal = (bill - paid) if bill is not None and paid is not None else None
     work = (_WORK_LABEL[lang] + (job.work_done or "—"))[:200]
     balance = _BAL[lang].format(bal=_fmt_inr(bal)) if bal and bal > 0 else ""
-    nxt = _NEXT[lang].format(date=job.next_service_due_on.strftime("%d %b")) if job.next_service_due_on else ""
-    return _JOB_BODY[lang].format(
-        dealer=dealer.name, job_no=job.job_no, tractor=job.tractor_model,
-        complaint=job.complaint[:100], work=work, bill=_fmt_inr(bill),
-        paid=_fmt_inr(paid), balance=balance, next=nxt,
-    ).strip()
+    nxt = (
+        _NEXT[lang].format(date=job.next_service_due_on.strftime("%d %b"))
+        if job.next_service_due_on
+        else ""
+    )
+    return (
+        _JOB_BODY[lang]
+        .format(
+            dealer=dealer.name,
+            job_no=job.job_no,
+            tractor=job.tractor_model,
+            complaint=job.complaint[:100],
+            work=work,
+            bill=_fmt_inr(bill),
+            paid=_fmt_inr(paid),
+            balance=balance,
+            next=nxt,
+        )
+        .strip()
+    )
 
 
 async def share_job_card(
@@ -437,7 +462,8 @@ async def share_job_card(
     now = datetime.now(UTC)
     closes = (
         conv.last_customer_message_at + timedelta(hours=settings.whatsapp_session_window_hours)
-        if conv and conv.last_customer_message_at else None
+        if conv and conv.last_customer_message_at
+        else None
     )
     in_window = closes is not None and closes > now
 
@@ -453,7 +479,9 @@ async def share_job_card(
     else:
         kind = "wa_template"
         payload = {
-            **base, "template_name": JOB_CARD_TEMPLATE, "language": lang,
+            **base,
+            "template_name": JOB_CARD_TEMPLATE,
+            "language": lang,
             "template_vars": {
                 "1": customer.name,
                 "2": f"#{job.job_no} {job.tractor_model}"[:60],
@@ -462,6 +490,10 @@ async def share_job_card(
             },
         }
     return await outbox_service.enqueue(
-        session, dealer_id=job.dealer_id, customer_id=customer.id,
-        kind=kind, payload=payload, idempotency_key=key,
+        session,
+        dealer_id=job.dealer_id,
+        customer_id=customer.id,
+        kind=kind,
+        payload=payload,
+        idempotency_key=key,
     )

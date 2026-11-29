@@ -1,11 +1,13 @@
 """Outbox pattern. Writers call enqueue() inside their own transaction;
 process_pending() runs on a Celery beat tick, dispatches to the WhatsApp
 provider, handles retries, dead-letters after N attempts."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +15,6 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem, User
 from app.security.tenant import set_tenant_context
-from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 
 RETRY_DELAYS_SEC = [60, 300, 900, 3600, 14400, 86400]
 
@@ -121,7 +122,7 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
         return
     provider = get_provider()
 
-    customer =await session.scalar(select(Customer).where(Customer.id == row.customer_id))
+    customer = await session.scalar(select(Customer).where(Customer.id == row.customer_id))
     if customer is None:
         row.status = "rejected"
         row.last_error = "customer_missing"
@@ -192,7 +193,9 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
 
     if conv is None:
         conv = Conversation(
-            dealer_id=row.dealer_id, customer_id=row.customer_id, channel="whatsapp",
+            dealer_id=row.dealer_id,
+            customer_id=row.customer_id,
+            channel="whatsapp",
             last_message_at=now,
         )
         session.add(conv)
@@ -225,12 +228,14 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
     sent = failed = rejected = retried = 0
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
-        rows = (await s.scalars(
-            select(OutboxItem)
-            .where(OutboxItem.status == "pending", OutboxItem.next_attempt_at <= now)
-            .order_by(OutboxItem.next_attempt_at.asc())
-            .limit(limit)
-        )).all()
+        rows = (
+            await s.scalars(
+                select(OutboxItem)
+                .where(OutboxItem.status == "pending", OutboxItem.next_attempt_at <= now)
+                .order_by(OutboxItem.next_attempt_at.asc())
+                .limit(limit)
+            )
+        ).all()
         for row in rows:
             try:
                 await _dispatch_one(s, row)
@@ -240,12 +245,20 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
                 if row.attempts >= settings.outbox_max_attempts:
                     row.status = "failed"
                     if row.lead_id is not None:
-                        s.add(LeadEvent(
-                            dealer_id=row.dealer_id, lead_id=row.lead_id, type="note",
-                            payload={"kind": "message_dead_letter", "outbox_id": str(row.id),
-                                     "last_error": row.last_error},
-                            actor_type="system", occurred_at=now,
-                        ))
+                        s.add(
+                            LeadEvent(
+                                dealer_id=row.dealer_id,
+                                lead_id=row.lead_id,
+                                type="note",
+                                payload={
+                                    "kind": "message_dead_letter",
+                                    "outbox_id": str(row.id),
+                                    "last_error": row.last_error,
+                                },
+                                actor_type="system",
+                                occurred_at=now,
+                            )
+                        )
                     failed += 1
                 else:
                     delay_sec = RETRY_DELAYS_SEC[min(row.attempts, len(RETRY_DELAYS_SEC)) - 1]

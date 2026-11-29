@@ -1,4 +1,5 @@
 """Nightly housekeeping (reservation expiry, orphan media sweep) + attention counts."""
+
 import os
 import time
 import uuid
@@ -26,13 +27,23 @@ async def test_expired_reservations_release_and_note_lead(client):
     w = await _world(client)
     old = await _stock(client, w["h"])
     fresh = await _stock(client, w["h"], model="Arjun 605", registration_no=None)
-    r = await client.post("/v1/leads", headers=w["hs"], json={
-        "name": "Ramesh", "phone": "9813000001", "source": "walk_in", "next_action_at": future(),
-    })
+    r = await client.post(
+        "/v1/leads",
+        headers=w["hs"],
+        json={
+            "name": "Ramesh",
+            "phone": "9813000001",
+            "source": "walk_in",
+            "next_action_at": future(),
+        },
+    )
     customer = r.json()["customer_id"]
     for item in (old, fresh):
-        r = await client.post(f"/v1/stock/{item['id']}/reserve", headers=w["hs"],
-                              json={"customer": {"customer_id": customer}})
+        r = await client.post(
+            f"/v1/stock/{item['id']}/reserve",
+            headers=w["hs"],
+            json={"customer": {"customer_id": customer}},
+        )
         assert r.status_code == 200, r.text
     await _sql("UPDATE used_stock SET reserved_until = CURRENT_DATE - 2 WHERE id = :i", i=old["id"])
 
@@ -41,8 +52,11 @@ async def test_expired_reservations_release_and_note_lead(client):
     rows = {str(x.id): x for x in await _fetch(UsedStock)}
     assert rows[old["id"]].status == "available" and rows[old["id"]].reserved_customer_id is None
     assert rows[fresh["id"]].status == "reserved"
-    notes = [e.payload for e in await _fetch(LeadEvent, type="note")
-             if e.payload.get("kind") == "stock_reservation_lapsed"]
+    notes = [
+        e.payload
+        for e in await _fetch(LeadEvent, type="note")
+        if e.payload.get("kind") == "stock_reservation_lapsed"
+    ]
     assert len(notes) == 1 and notes[0]["stock_id"] == old["id"]
 
 
@@ -50,8 +64,11 @@ async def test_expired_reservations_release_and_note_lead(client):
 async def test_orphan_media_sweep(client, media_tmp):  # noqa: F811
     w = await _world(client)
     item = await _stock(client, w["h"])
-    r = await client.post(f"/v1/stock/{item['id']}/photos", headers=w["h"],
-                          files={"file": ("a.jpg", _jpeg(exif_gps=False), "image/jpeg")})
+    r = await client.post(
+        f"/v1/stock/{item['id']}/photos",
+        headers=w["h"],
+        files={"file": ("a.jpg", _jpeg(exif_gps=False), "image/jpeg")},
+    )
     assert r.status_code == 201, r.text
     root = Path(media_tmp)
     dealer_dir = root / w["dealer"]
@@ -81,9 +98,16 @@ async def test_attention_on_dashboard_and_brief(client):
     w = await _world(client)
     await _stock(client, w["h"], acquired_on="2026-01-01")  # aged
     await _stock(client, w["h"], model="Arjun 605", registration_no=None)
-    r = await client.post("/v1/leads", headers=w["hs"], json={
-        "name": "Sunil", "phone": "9813000002", "source": "walk_in", "next_action_at": future(),
-    })
+    r = await client.post(
+        "/v1/leads",
+        headers=w["hs"],
+        json={
+            "name": "Sunil",
+            "phone": "9813000002",
+            "source": "walk_in",
+            "next_action_at": future(),
+        },
+    )
     await _sql("UPDATE leads SET needs_human = true WHERE id = :i", i=r.json()["id"])
 
     r = await client.get("/v1/dealer/dashboard", headers=w["h"])
@@ -101,7 +125,11 @@ async def test_attention_on_dashboard_and_brief(client):
 
 def test_attention_text_trims_and_all_clear():
     att = maintenance_service.Attention(
-        handoffs=12, aged_stock=7, stock_opens_24h=4, jobs_ready=3, dues_overdue=25,
+        handoffs=12,
+        aged_stock=7,
+        stock_opens_24h=4,
+        jobs_ready=3,
+        dues_overdue=25,
         dues_overdue_amount=0,
     )
     s = brief_service.attention_text(att, "en")

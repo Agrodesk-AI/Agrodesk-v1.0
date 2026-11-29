@@ -38,8 +38,12 @@ async def test_same_phone_different_dealers_is_allowed(client):
     hdr_a = {"Authorization": f"Bearer {token_for(owner_a, 'owner', dealer_a)}"}
     hdr_b = {"Authorization": f"Bearer {token_for(owner_b, 'owner', dealer_b)}"}
 
-    r_a = await client.post("/v1/customers", headers=hdr_a, json={"name": "P", "phone": "9876543212"})
-    r_b = await client.post("/v1/customers", headers=hdr_b, json={"name": "P", "phone": "9876543212"})
+    r_a = await client.post(
+        "/v1/customers", headers=hdr_a, json={"name": "P", "phone": "9876543212"}
+    )
+    r_b = await client.post(
+        "/v1/customers", headers=hdr_b, json={"name": "P", "phone": "9876543212"}
+    )
     assert r_a.json()["id"] != r_b.json()["id"]
 
 
@@ -48,7 +52,8 @@ async def test_opt_out_clears_consents(client):
     dealer, owner_id, _, _ = await make_dealer_and_owner("A", "9000000005")
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     r = await client.post(
-        "/v1/customers", headers=hdr,
+        "/v1/customers",
+        headers=hdr,
         json={"name": "X", "phone": "9876543213", "consent_whatsapp": True, "consent_call": True},
     )
     cid = r.json()["id"]

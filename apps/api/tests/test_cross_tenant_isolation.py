@@ -1,6 +1,7 @@
 """The gate test for E1: dealer A must not be able to read, modify, or delete
 dealer B's users by ID. RLS + service-layer filtering together should make these
 look like 404s, not 403s (avoid id-oracles)."""
+
 import pytest
 
 from tests._helpers import make_dealer_and_owner, token_for

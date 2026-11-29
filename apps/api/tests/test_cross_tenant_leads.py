@@ -5,7 +5,8 @@ from tests._helpers import future, make_dealer_and_owner, token_for
 
 async def _mklead(client, hdr, phone):
     r = await client.post(
-        "/v1/leads", headers=hdr,
+        "/v1/leads",
+        headers=hdr,
         json={"name": "R", "phone": phone, "source": "facebook", "next_action_at": future()},
     )
     assert r.status_code == 201, r.text
@@ -24,8 +25,11 @@ async def test_dealer_a_cannot_touch_dealer_b_lead(client):
     for method, url, body in [
         ("GET", f"/v1/leads/{lead_b}", None),
         ("PATCH", f"/v1/leads/{lead_b}", {"score": "hot"}),
-        ("POST", f"/v1/leads/{lead_b}/transition",
-         {"to_stage": "contacted", "next_action_at": future()}),
+        (
+            "POST",
+            f"/v1/leads/{lead_b}/transition",
+            {"to_stage": "contacted", "next_action_at": future()},
+        ),
         ("POST", f"/v1/leads/{lead_b}/events", {"type": "note", "payload": {"x": 1}}),
         ("GET", f"/v1/leads/{lead_b}/events", None),
     ]:

@@ -61,8 +61,9 @@ def upgrade() -> None:
             "status IN (" + ",".join(f"'{s}'" for s in STATUSES) + ")",
             name="lead_stock_links_status_check",
         ),
-        sa.CheckConstraint("share_count >= 0 AND view_count >= 0",
-                           name="lead_stock_links_counts_check"),
+        sa.CheckConstraint(
+            "share_count >= 0 AND view_count >= 0", name="lead_stock_links_counts_check"
+        ),
         sa.UniqueConstraint("lead_id", "stock_id", name="lead_stock_links_pair_key"),
     )
     op.create_index("lead_stock_links_stock_idx", "lead_stock_links", ["dealer_id", "stock_id"])

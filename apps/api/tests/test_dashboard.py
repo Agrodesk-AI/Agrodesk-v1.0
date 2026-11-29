@@ -4,14 +4,14 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from packages.channels.whatsapp.factory import reset_provider
+from packages.channels.whatsapp.fake import FakeWhatsAppProvider
 from sqlalchemy import select
 
 from app.core.db import SessionLocal
 from app.models import Dealer, JobRun, Lead, OutboxItem
 from app.security.tenant import set_tenant_context
 from app.services import brief_service, outbox_service
-from packages.channels.whatsapp.factory import reset_provider
-from packages.channels.whatsapp.fake import FakeWhatsAppProvider
 from tests._helpers import future, make_dealer_and_owner, token_for
 from tests.test_routing import _interest, _leads, _world
 
@@ -23,8 +23,13 @@ def _hdr(user_id: str, role: str, dealer_id: str) -> dict:
 
 
 async def _lead(client, hdr, phone: str, **extra) -> dict:
-    body = {"name": f"Farmer {phone[-2:]}", "phone": phone, "source": "facebook",
-            "next_action_at": future(), **extra}
+    body = {
+        "name": f"Farmer {phone[-2:]}",
+        "phone": phone,
+        "source": "facebook",
+        "next_action_at": future(),
+        **extra,
+    }
     r = await client.post("/v1/leads", headers=hdr, json=body)
     assert r.status_code == 201, r.text
     return r.json()
@@ -83,8 +88,13 @@ async def test_dashboard_counts(client):
     assert t["won_mtd"] == 0
 
     stages = {p["stage"]: p["count"] for p in dash["pipeline"]}
-    assert stages == {"new": 2, "contacted": 1, "qualified": 0, "visit_planned": 0,
-                      "negotiation": 0}
+    assert stages == {
+        "new": 2,
+        "contacted": 1,
+        "qualified": 0,
+        "visit_planned": 0,
+        "negotiation": 0,
+    }
     assert {s["source"]: s["count"] for s in dash["sources_mtd"]} == {"facebook": 3, "walk_in": 1}
 
     # oldest overdue first
@@ -148,18 +158,23 @@ async def test_brief_settings(client):
     assert r.json() == {"enabled": True, "time": "08:30", "language": "mr"}
 
     for bad in ("04:00", "08:40", "8:30", "12:00"):
-        r = await client.put("/v1/dealer/brief-settings", headers=hdr,
-                             json={"enabled": True, "time": bad})
+        r = await client.put(
+            "/v1/dealer/brief-settings", headers=hdr, json={"enabled": True, "time": bad}
+        )
         assert r.status_code == 422, bad
 
-    r = await client.put("/v1/dealer/brief-settings", headers=hdr,
-                         json={"enabled": False, "time": "07:15"})
+    r = await client.put(
+        "/v1/dealer/brief-settings", headers=hdr, json={"enabled": False, "time": "07:15"}
+    )
     assert r.status_code == 200
     assert r.json()["enabled"] is False and r.json()["time"] == "07:15"
 
     sales = await _invite(client, hdr, "9103000002")
-    r = await client.put("/v1/dealer/brief-settings", headers=_hdr(sales, "sales", dealer),
-                         json={"enabled": True, "time": "07:15"})
+    r = await client.put(
+        "/v1/dealer/brief-settings",
+        headers=_hdr(sales, "sales", dealer),
+        json={"enabled": True, "time": "07:15"},
+    )
     assert r.status_code == 403
 
 
@@ -222,10 +237,16 @@ async def test_brief_job_sends_once_per_owner_per_day(client):
 async def test_brief_job_respects_settings_and_window(client):
     d1, o1, _, _ = await make_dealer_and_owner("Off", "9106000001")
     d2, o2, _, _ = await make_dealer_and_owner("Early", "9106000002")
-    await client.put("/v1/dealer/brief-settings", headers=_hdr(o1, "owner", d1),
-                     json={"enabled": False, "time": "08:30"})
-    await client.put("/v1/dealer/brief-settings", headers=_hdr(o2, "owner", d2),
-                     json={"enabled": True, "time": "06:00"})
+    await client.put(
+        "/v1/dealer/brief-settings",
+        headers=_hdr(o1, "owner", d1),
+        json={"enabled": False, "time": "08:30"},
+    )
+    await client.put(
+        "/v1/dealer/brief-settings",
+        headers=_hdr(o2, "owner", d2),
+        json={"enabled": True, "time": "06:00"},
+    )
 
     # 08:30 is inside the 06:00 dealer's window, the disabled one never sends
     out = await brief_service.send_daily_briefs(now=_ist(8, 30))

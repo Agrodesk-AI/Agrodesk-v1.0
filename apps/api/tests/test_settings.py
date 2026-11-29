@@ -14,8 +14,9 @@ def _hdr(user_id: str, role: str, dealer_id: str) -> dict:
 
 
 async def _invite(client, h, phone: str, role: str, name: str = "Staff"):
-    return await client.post("/v1/users", headers=h,
-                             json={"name": name, "phone": phone, "role": role})
+    return await client.post(
+        "/v1/users", headers=h, json={"name": name, "phone": phone, "role": role}
+    )
 
 
 async def _world(client, n: int = 1) -> dict:
@@ -33,10 +34,17 @@ async def test_list_staff_with_workload_and_tenancy(client):
     w = await _world(client, 1)
     other = await _world(client, 2)
     hs = _hdr(w["sales"], "sales", w["dealer"])
-    r = await client.post("/v1/leads", headers=w["h"], json={
-        "name": "R", "phone": "9876600001", "source": "walk_in",
-        "next_action_at": future(), "owner_user_id": w["sales"],
-    })
+    r = await client.post(
+        "/v1/leads",
+        headers=w["h"],
+        json={
+            "name": "R",
+            "phone": "9876600001",
+            "source": "walk_in",
+            "next_action_at": future(),
+            "owner_user_id": w["sales"],
+        },
+    )
     assert r.status_code == 201, r.text
 
     staff = (await client.get("/v1/users", headers=w["h"])).json()
@@ -87,22 +95,48 @@ async def test_deactivate_reassigns_open_work(client):
     h = w["h"]
     mech = (await _invite(client, h, "9301000003", "service", "Mahesh")).json()["id"]
     rec = (await _invite(client, h, "9301000004", "recovery", "Rahul")).json()["id"]
-    await client.post("/v1/leads", headers=h, json={
-        "name": "A", "phone": "9876600011", "source": "walk_in",
-        "next_action_at": future(), "owner_user_id": w["sales"],
-    })
-    job = (await client.post("/v1/service/jobs", headers=h, json={
-        "customer": {"name": "B", "phone": "9876600012"}, "job_type": "repair",
-        "tractor_model": "Arjun 605", "complaint": "noise", "assigned_user_id": mech,
-    })).json()
-    due = (await client.post("/v1/dues", headers=h, json={
-        "customer": {"name": "C", "phone": "9876600013"}, "kind": "parts",
-        "amount": "1000", "due_on": "2026-01-01", "assigned_user_id": rec,
-    })).json()
+    await client.post(
+        "/v1/leads",
+        headers=h,
+        json={
+            "name": "A",
+            "phone": "9876600011",
+            "source": "walk_in",
+            "next_action_at": future(),
+            "owner_user_id": w["sales"],
+        },
+    )
+    job = (
+        await client.post(
+            "/v1/service/jobs",
+            headers=h,
+            json={
+                "customer": {"name": "B", "phone": "9876600012"},
+                "job_type": "repair",
+                "tractor_model": "Arjun 605",
+                "complaint": "noise",
+                "assigned_user_id": mech,
+            },
+        )
+    ).json()
+    due = (
+        await client.post(
+            "/v1/dues",
+            headers=h,
+            json={
+                "customer": {"name": "C", "phone": "9876600013"},
+                "kind": "parts",
+                "amount": "1000",
+                "due_on": "2026-01-01",
+                "assigned_user_id": rec,
+            },
+        )
+    ).json()
 
     # reassign target must be an active user of this dealer, not the person leaving
-    r = await client.patch(f"/v1/users/{w['sales']}", headers=h,
-                           json={"active": False, "reassign_to": w["sales"]})
+    r = await client.patch(
+        f"/v1/users/{w['sales']}", headers=h, json={"active": False, "reassign_to": w["sales"]}
+    )
     assert r.json()["detail"] == "bad_reassign_target"
 
     for uid, to in ((w["sales"], None), (mech, None), (rec, w["owner"])):
@@ -115,8 +149,11 @@ async def test_deactivate_reassigns_open_work(client):
         owner = w["owner"]
         leads = (await s.scalars(select(Lead).where(Lead.dealer_id == w["dealer"]))).all()
         assert {str(x.owner_user_id) for x in leads} == {owner}
-        tasks = (await s.scalars(select(Task).where(Task.status == "pending",
-                                                    Task.dealer_id == w["dealer"]))).all()
+        tasks = (
+            await s.scalars(
+                select(Task).where(Task.status == "pending", Task.dealer_id == w["dealer"])
+            )
+        ).all()
         assert tasks and {str(x.user_id) for x in tasks} == {owner}
         assert str((await s.get(ServiceJob, job["id"])).assigned_user_id) == owner
         assert str((await s.get(CustomerDue, due["id"])).assigned_user_id) == owner

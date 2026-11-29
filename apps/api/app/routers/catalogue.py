@@ -35,8 +35,10 @@ async def set_overlay(
         session,
         dealer_id=UUID(principal["dealer_id"]),
         catalogue_id=catalogue_id,
-        price_min=body.price_min, price_max=body.price_max,
-        offers=body.offers, valid_till=body.valid_till,
+        price_min=body.price_min,
+        price_max=body.price_max,
+        offers=body.offers,
+        valid_till=body.valid_till,
     )
     rows = await catalogue_service.list_for_dealer(session, UUID(principal["dealer_id"]))
     match = next((r for r in rows if r["catalogue_id"] == str(catalogue_id)), None)

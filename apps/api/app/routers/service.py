@@ -13,23 +13,23 @@ from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
 from app.models import Customer, CustomerDue, Dealer, DuePayment, ServiceJob, User
 from app.schemas.service import (
-    JobCardOut,
-    JobLineIn,
-    JobLineOut,
-    JobLineUpdateIn,
-    JobShareIn,
-    JobShareOut,
-    JobTotalsOut,
-    PartSuggestOut,
     DueCreateIn,
     DueDetailOut,
     DueOut,
     DuesSummaryOut,
     DueUpdateIn,
+    JobCardOut,
     JobCreateIn,
+    JobLineIn,
+    JobLineOut,
+    JobLineUpdateIn,
     JobOut,
+    JobShareIn,
+    JobShareOut,
+    JobTotalsOut,
     JobTransitionIn,
     JobUpdateIn,
+    PartSuggestOut,
     PaymentIn,
     PaymentOut,
     WriteOffIn,
@@ -106,8 +106,15 @@ async def _load_job(session: AsyncSession, job_id: UUID) -> JobOut:
     lines = await job_card_service.lines_for(session, job_id)
     t = job_card_service.totals(lines, row[0].discount_amount)
     out.lines = [
-        JobLineOut(id=ln.id, kind=ln.kind, description=ln.description, part_no=ln.part_no,
-                   qty=ln.qty, unit_price=ln.unit_price, amount=job_card_service.line_amount(ln))
+        JobLineOut(
+            id=ln.id,
+            kind=ln.kind,
+            description=ln.description,
+            part_no=ln.part_no,
+            qty=ln.qty,
+            unit_price=ln.unit_price,
+            amount=job_card_service.line_amount(ln),
+        )
         for ln in lines
     ]
     out.totals = JobTotalsOut(**t.__dict__) if lines else None
@@ -193,8 +200,13 @@ async def update_job(
     ch = audit_service.diff({"discount": before}, {"discount": job.discount_amount})
     if ch:
         await audit_service.record(
-            session, principal=principal, action="job.discount", entity_type="service_job",
-            entity_id=job.id, entity_label=f"#{job.job_no} {job.tractor_model}", changes=ch,
+            session,
+            principal=principal,
+            action="job.discount",
+            entity_type="service_job",
+            entity_id=job.id,
+            entity_label=f"#{job.job_no} {job.tractor_model}",
+            changes=ch,
         )
     return await _load_job(session, job.id)
 
@@ -208,7 +220,9 @@ async def add_line(
 ) -> JobOut:
     job = await _get_job(session, job_id)
     try:
-        await job_card_service.add_line(session, job, data=body, actor_id=UUID(principal["user_id"]))
+        await job_card_service.add_line(
+            session, job, data=body, actor_id=UUID(principal["user_id"])
+        )
     except ServiceError as e:
         _raise(e)
     return await _load_job(session, job.id)
@@ -254,8 +268,11 @@ async def job_card(
     out = await _load_job(session, job_id)
     dealer = await session.get(Dealer, UUID(principal["dealer_id"]))
     return JobCardOut(
-        dealer_name=dealer.name, dealer_city=dealer.city, dealer_phone=dealer.whatsapp_number,
-        job=out, printed_at=datetime.now(UTC),
+        dealer_name=dealer.name,
+        dealer_city=dealer.city,
+        dealer_phone=dealer.whatsapp_number,
+        job=out,
+        printed_at=datetime.now(UTC),
     )
 
 
@@ -266,6 +283,7 @@ async def job_card_pdf(
     session: AsyncSession = Depends(get_session_tenant),
 ):
     from fastapi.responses import Response
+
     from app.services import job_card_pdf as pdf_svc
 
     out = await _load_job(session, job_id)
@@ -330,7 +348,9 @@ async def share_job(
     job = await _get_job(session, job_id)
     try:
         row = await service_job_service.share_job_card(
-            session, job=job, user_id=UUID(principal["user_id"]),
+            session,
+            job=job,
+            user_id=UUID(principal["user_id"]),
             client_key=body.client_key,
         )
     except ServiceError as e:
@@ -500,10 +520,17 @@ async def record_payment(
         bal_before = due.balance
         await dues_service.record_payment(session, due=due, actor_id=user_id, data=body)
         await audit_service.record(
-            session, principal=principal, action="due.payment", entity_type="due",
-            entity_id=due.id, entity_label=due.description or due.kind,
-            changes={"amount": [None, body.amount], "mode": [None, body.mode],
-                     "balance": [bal_before, due.balance]},
+            session,
+            principal=principal,
+            action="due.payment",
+            entity_type="due",
+            entity_id=due.id,
+            entity_label=due.description or due.kind,
+            changes={
+                "amount": [None, body.amount],
+                "mode": [None, body.mode],
+                "balance": [bal_before, due.balance],
+            },
         )
         await dues_service.ensure_followup_after_payment(session, due, datetime.now(UTC))
     except ServiceError as e:
@@ -523,8 +550,12 @@ async def write_off(
         bal_before = due.balance
         await dues_service.write_off(session, due=due, reason=body.reason)
         await audit_service.record(
-            session, principal=principal, action="due.write_off", entity_type="due",
-            entity_id=due.id, entity_label=due.description or due.kind,
+            session,
+            principal=principal,
+            action="due.write_off",
+            entity_type="due",
+            entity_id=due.id,
+            entity_label=due.description or due.kind,
             changes={"balance": [bal_before, due.balance], "reason": [None, body.reason]},
         )
     except ServiceError as e:

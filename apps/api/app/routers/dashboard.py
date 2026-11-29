@@ -67,11 +67,18 @@ async def put_brief_settings(
     dealer.brief_enabled = body.enabled
     dealer.brief_time = time.fromisoformat(body.time)
     await session.flush()
-    changes = audit_service.diff(before, {"enabled": dealer.brief_enabled, "time": dealer.brief_time})
+    changes = audit_service.diff(
+        before, {"enabled": dealer.brief_enabled, "time": dealer.brief_time}
+    )
     if changes:
         await audit_service.record(
-            session, principal=principal, action="dealer.brief_settings", entity_type="dealer",
-            entity_id=dealer.id, entity_label=dealer.name, changes=changes,
+            session,
+            principal=principal,
+            action="dealer.brief_settings",
+            entity_type="dealer",
+            entity_id=dealer.id,
+            entity_label=dealer.name,
+            changes=changes,
         )
     return _settings_out(dealer)
 
@@ -137,7 +144,12 @@ async def put_profile(
     changes = audit_service.diff(before, {f: getattr(dealer, f) for f in fields})
     if changes:
         await audit_service.record(
-            session, principal=principal, action="dealer.profile", entity_type="dealer",
-            entity_id=dealer.id, entity_label=dealer.name, changes=changes,
+            session,
+            principal=principal,
+            action="dealer.profile",
+            entity_type="dealer",
+            entity_id=dealer.id,
+            entity_label=dealer.name,
+            changes=changes,
         )
     return _profile_out(dealer)

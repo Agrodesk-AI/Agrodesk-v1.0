@@ -53,7 +53,9 @@ async def list_parts(
     session: AsyncSession = Depends(get_session_tenant),
 ) -> PartListOut:
     is_owner = principal["role"] == "owner"
-    rows, total = await svc.list_parts(session, q=q, low_stock=low_stock, limit=limit, offset=offset)
+    rows, total = await svc.list_parts(
+        session, q=q, low_stock=low_stock, limit=limit, offset=offset
+    )
     lsc = await svc.low_stock_count(session)
     return PartListOut(
         items=[_out(r, is_owner) for r in rows],

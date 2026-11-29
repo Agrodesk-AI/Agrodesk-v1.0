@@ -1,12 +1,14 @@
-import json
+import logging
 
 from fastapi import APIRouter, HTTPException, Request, status
+from packages.channels.whatsapp import get_provider
 
+from app.core.config import settings
 from app.core.db import SessionLocal
 from app.security.tenant import set_tenant_context
 from app.services import message_service
-from packages.channels.whatsapp import get_provider
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/webhooks", tags=["webhooks"])
 
 
@@ -23,6 +25,7 @@ async def whatsapp_webhook(request: Request) -> dict:
     duplicates = 0
     status_updates = 0
     unknown_dealer = 0
+    new_message_ids: list[str] = []
     async with SessionLocal() as session, session.begin():
         # Start as platform admin so we can look up the dealer.
         await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
@@ -42,8 +45,20 @@ async def whatsapp_webhook(request: Request) -> dict:
                 duplicates += 1
             else:
                 processed += 1
+                new_message_ids.append(str(msg.id))
             # Reset context for the next event's platform-admin lookup
             await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
+
+    # Dispatch only after commit so the worker can see the rows. If the broker is down the
+    # webhook still succeeds; the beat sweep picks the messages up within a minute.
+    if settings.agent_enqueue:
+        from app.jobs.agent import run_agent
+
+        for mid in new_message_ids:
+            try:
+                run_agent.delay(mid)
+            except Exception:
+                logger.warning("agent dispatch failed for message %s", mid, exc_info=True)
 
     return {
         "ok": True,

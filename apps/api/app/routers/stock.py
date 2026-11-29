@@ -202,12 +202,21 @@ async def update_stock(
     except ServiceError as e:
         _raise(e)
     label = f"{s.brand} {s.model}"
-    for field, action in (("asking_price", "stock.price"), ("purchase_price", "stock.purchase_price")):
+    for field, action in (
+        ("asking_price", "stock.price"),
+        ("purchase_price", "stock.purchase_price"),
+    ):
         ch = audit_service.diff({field: before[field]}, {field: getattr(s, field)})
         if ch:
-            await audit_service.record(session, principal=principal, action=action,
-                                       entity_type="stock", entity_id=s.id, entity_label=label,
-                                       changes=ch)
+            await audit_service.record(
+                session,
+                principal=principal,
+                action=action,
+                entity_type="stock",
+                entity_id=s.id,
+                entity_label=label,
+                changes=ch,
+            )
     return await _one(session, s.id, principal)
 
 
@@ -251,8 +260,12 @@ async def withdraw(
     try:
         await stock_service.withdraw(session, stock=s, reason=body.reason)
         await audit_service.record(
-            session, principal=principal, action="stock.withdraw", entity_type="stock",
-            entity_id=s.id, entity_label=f"{s.brand} {s.model}",
+            session,
+            principal=principal,
+            action="stock.withdraw",
+            entity_type="stock",
+            entity_id=s.id,
+            entity_label=f"{s.brand} {s.model}",
             changes={"reason": [None, body.reason]},
         )
     except ServiceError as e:
@@ -272,10 +285,17 @@ async def sell(
     try:
         await stock_service.sell(session, stock=s, actor_id=user_id, data=body)
         await audit_service.record(
-            session, principal=principal, action="stock.sell", entity_type="stock",
-            entity_id=s.id, entity_label=f"{s.brand} {s.model}",
-            changes={"sold_price": [None, body.sold_price], "asking_price": [s.asking_price, None],
-                     "received": [None, body.amount_received]},
+            session,
+            principal=principal,
+            action="stock.sell",
+            entity_type="stock",
+            entity_id=s.id,
+            entity_label=f"{s.brand} {s.model}",
+            changes={
+                "sold_price": [None, body.sold_price],
+                "asking_price": [s.asking_price, None],
+                "received": [None, body.amount_received],
+            },
         )
     except ServiceError as e:
         _raise(e)
@@ -369,7 +389,10 @@ async def share_stock(
     lead = await _lead(session, body.lead_id)
     try:
         link, row = await stock_match_service.share(
-            session, lead=lead, stock=stock, user_id=_ids(principal)[1],
+            session,
+            lead=lead,
+            stock=stock,
+            user_id=_ids(principal)[1],
             client_key=body.client_key,
         )
     except ServiceError as e:
