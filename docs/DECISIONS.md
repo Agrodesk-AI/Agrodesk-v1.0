@@ -138,6 +138,12 @@
 - **Photo as OG image**: first stock photo URL served directly from API. In production, `API_URL` must be publicly reachable for WhatsApp crawlers.
 - **Graceful fallback**: if API fetch fails, returns plain "Agrodesk" title — page still renders client-side.
 
+## 2026-11-29: D15 Job card PDF download
+- **fpdf2 over weasyprint/reportlab**: lightweight, no system font dependencies, ~200 KB wheel. Built-in Helvetica covers Latin text (dealer names, models, numbers).
+- **₹ → "Rs."**: Helvetica lacks the ₹ glyph; substituting "Rs." avoids bundling a Unicode font for a single character.
+- **Endpoint returns bytes**: `GET /v1/service/jobs/{id}/card.pdf` streams PDF as `application/pdf` with `Content-Disposition: attachment`. No temp files on disk.
+- **PWA download**: button fetches via `apiRaw` (authenticated), creates a Blob URL and triggers a click-download. No server-side PDF caching.
+
 ## 2026-11-29: D13 Auto-match stock→tasks
 - **One task per lead, not per match**: avoids task flood when a lead matches 5 items. Task links to the lead; lead detail already shows all matching stock.
 - **Hooked into create, not update**: runs only on lead create and stock create. Editing HP/budget on an existing lead does not retrigger (keeps it simple; staff can manually check matches on the lead page).
