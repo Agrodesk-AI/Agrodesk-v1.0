@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   List,
   MessagesSquare,
+  Package,
   Plus,
   Settings,
   Tractor,
@@ -31,6 +32,7 @@ type NavKey =
   | "service"
   | "dues"
   | "stock"
+  | "parts"
   | "settings"
   | "profile";
 type NavItem = {
@@ -55,6 +57,7 @@ const allNavItems: NavItem[] = [
   { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
   { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
   { href: "/stock", key: "stock", Icon: Tractor, roles: ["owner", "sales"], secondary: true },
+  { href: "/parts", key: "parts", Icon: Package, roles: ["owner", "service"], secondary: true },
   { href: "/settings", key: "settings", Icon: Settings, roles: ["owner"], secondary: true },
   { href: "/profile", key: "profile", Icon: User },
 ];

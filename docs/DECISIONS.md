@@ -126,6 +126,12 @@
 - **Endpoint returns bytes**: `GET /v1/service/jobs/{id}/card.pdf` streams PDF as `application/pdf` with `Content-Disposition: attachment`. No temp files on disk.
 - **PWA download**: button fetches via `apiRaw` (authenticated), creates a Blob URL and triggers a click-download. No server-side PDF caching.
 
+## 2026-11-29: D16 Parts inventory
+- **Separate table, not part of service_job_lines**: `parts_inventory` has its own lifecycle (stock levels, reorder points, cost price) independent of job cards. Job card lines reference parts by `part_no` match, not FK.
+- **Soft deduction**: auto-deduct on `add_line` when part_no matches and qty is available; insufficient stock does NOT block the line (service shouldn't be held up). Restore on `delete_line`.
+- **Cost price owner-only**: service staff see selling price but not purchase cost (same pattern as stock purchase_price).
+- **qty_on_hand CHECK >= 0**: prevents negative inventory at the DB level; deduction is skipped rather than rejected when insufficient.
+
 ## 2026-11-29: D13 Auto-match stock→tasks
 - **One task per lead, not per match**: avoids task flood when a lead matches 5 items. Task links to the lead; lead detail already shows all matching stock.
 - **Hooked into create, not update**: runs only on lead create and stock create. Editing HP/budget on an existing lead does not retrigger (keeps it simple; staff can manually check matches on the lead page).
