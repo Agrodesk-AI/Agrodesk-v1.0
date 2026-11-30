@@ -549,6 +549,30 @@ export interface PublicListing {
   dealer_phone: string | null;
 }
 
+// ---- public browse ----
+
+export interface BrowseItem {
+  id: string;
+  kind: StockKind;
+  brand: string;
+  model: string;
+  year: number | null;
+  hours: number | null;
+  hp: number | null;
+  condition: StockCondition;
+  description: string | null;
+  asking_price: string;
+  cover_url: string | null;
+  dealer_name: string;
+  dealer_city: string | null;
+  dealer_phone: string | null;
+}
+
+export interface BrowseResponse {
+  items: BrowseItem[];
+  total: number;
+}
+
 // ---- job card ----
 export type JobLineKind = "part" | "labour" | "other";
 

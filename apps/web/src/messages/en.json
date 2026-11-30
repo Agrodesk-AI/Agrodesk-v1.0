@@ -1070,6 +1070,24 @@
     "swipe": "Swipe for {n} photos",
     "footer": "Shared via Agrodesk. Prices and details are set by the dealer."
   },
+  "browse": {
+    "title": "Browse used equipment",
+    "allKinds": "All types",
+    "tractor": "Tractor",
+    "implement": "Implement",
+    "brand": "Brand",
+    "hpMin": "HP min",
+    "hpMax": "HP max",
+    "maxPrice": "Max price",
+    "search": "Search",
+    "empty": "No equipment found. Try different filters.",
+    "showing": "Showing {from}–{to} of {total}",
+    "call": "Call",
+    "wa": "WhatsApp",
+    "waText": "Hi, I saw the {item} on Agrodesk. Is it available?",
+    "prev": "Previous",
+    "next": "Next"
+  },
   "jobCard": {
     "title": "Parts & labour",
     "addLine": "Add item",

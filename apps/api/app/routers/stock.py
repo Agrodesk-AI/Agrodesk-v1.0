@@ -14,6 +14,7 @@ from app.deps.auth import require_role
 from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Customer, Lead, StockPhoto, UsedStock
 from app.schemas.stock import (
+    BrowseOut,
     InterestIn,
     LeadStockMatchOut,
     LinkOut,
@@ -436,6 +437,32 @@ async def revoke_link(
     except ServiceError as e:
         _raise(e)
     return LinkOut(**stock_match_service._link_out(link))
+
+
+# ---------------- public browse (no login, all dealers) ----------------
+
+
+@public_router.get("/stock/browse", response_model=BrowseOut)
+async def browse_stock(
+    kind: Literal["tractor", "implement"] | None = None,
+    brand: str | None = Query(default=None, max_length=100),
+    hp_min: int | None = Query(default=None, ge=1, le=300),
+    hp_max: int | None = Query(default=None, ge=1, le=300),
+    price_max: int | None = Query(default=None, ge=0),
+    limit: int = Query(default=20, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+    session: AsyncSession = Depends(get_session_platform),
+) -> BrowseOut:
+    return await stock_match_service.browse(
+        session,
+        kind=kind,
+        brand=brand,
+        hp_min=hp_min,
+        hp_max=hp_max,
+        price_max=price_max,
+        limit=limit,
+        offset=offset,
+    )
 
 
 # ---------------- public listing (customer-facing, signed token, no login) ----------------

@@ -167,6 +167,28 @@ class InterestIn(BaseModel):
     status: Literal["interested", "not_interested"]
 
 
+class BrowseItemOut(BaseModel):
+    id: UUID
+    kind: str
+    brand: str
+    model: str
+    year: int | None
+    hours: int | None
+    hp: int | None
+    condition: str
+    description: str | None
+    asking_price: MoneyOut
+    cover_url: str | None
+    dealer_name: str
+    dealer_city: str | None
+    dealer_phone: str | None
+
+
+class BrowseOut(BaseModel):
+    items: list[BrowseItemOut]
+    total: int
+
+
 class PublicListingOut(BaseModel):
     kind: str
     brand: str
