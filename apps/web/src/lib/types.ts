@@ -496,6 +496,7 @@ export interface StockLink {
   share_count: number;
   view_count: number;
   last_viewed_at: string | null;
+  revoked_at: string | null;
 }
 
 export interface StockLeadMatch {

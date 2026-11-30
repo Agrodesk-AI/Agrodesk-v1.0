@@ -85,3 +85,4 @@ class LeadStockLink(UUIDPKMixin, TimestampMixin, Base):
     first_viewed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     last_viewed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     view_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    revoked_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))

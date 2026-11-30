@@ -111,6 +111,7 @@ class LinkOut(BaseModel):
     share_count: int
     view_count: int
     last_viewed_at: datetime | None
+    revoked_at: datetime | None = None
 
 
 class StockLeadMatchOut(BaseModel):
@@ -155,6 +156,10 @@ class ShareOut(BaseModel):
     channel: Literal["wa_session", "wa_template"]
     outbox_id: UUID
     link: LinkOut
+
+
+class RevokeIn(BaseModel):
+    lead_id: UUID
 
 
 class InterestIn(BaseModel):

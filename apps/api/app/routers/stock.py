@@ -16,9 +16,11 @@ from app.models import Customer, Lead, StockPhoto, UsedStock
 from app.schemas.stock import (
     InterestIn,
     LeadStockMatchOut,
+    LinkOut,
     PhotoOut,
     PublicListingOut,
     ReserveIn,
+    RevokeIn,
     SellIn,
     ShareIn,
     ShareOut,
@@ -416,6 +418,24 @@ async def stock_interest(
     except ServiceError as e:
         _raise(e)
     return Response(status_code=204)
+
+
+@router.post("/{stock_id}/revoke", response_model=LinkOut, status_code=200)
+async def revoke_link(
+    stock_id: UUID,
+    body: RevokeIn,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> LinkOut:
+    stock = await _get(session, stock_id)
+    lead = await _lead(session, body.lead_id)
+    try:
+        link = await stock_match_service.revoke(
+            session, lead=lead, stock=stock, user_id=_ids(principal)[1]
+        )
+    except ServiceError as e:
+        _raise(e)
+    return LinkOut(**stock_match_service._link_out(link))
 
 
 # ---------------- public listing (customer-facing, signed token, no login) ----------------

@@ -1026,7 +1026,8 @@
     "notOpened": "अभी नहीं खोला",
     "status": {
       "interested": "रुचि है",
-      "not_interested": "रुचि नहीं"
+      "not_interested": "रुचि नहीं",
+      "revoked": "लिंक रद्द"
     },
     "reason": {
       "hp": "HP सही",
@@ -1042,11 +1043,15 @@
     "requirementHint": "पुराने ट्रैक्टर मिलाने के लिए। पता न हो तो खाली छोड़ें।",
     "save": "सेव करें",
     "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
+    "revokeLink": "लिंक रद्द करें",
+    "revoked": "पब्लिक लिंक रद्द। ग्राहक अब नहीं देख सकता।",
     "err": {
       "stock_not_available": "यह आइटम अब उपलब्ध नहीं है।",
       "opted_out": "ग्राहक ने WhatsApp संदेश बंद किए हैं।",
       "no_whatsapp_consent": "चैट विंडो बंद है और ग्राहक की WhatsApp सहमति नहीं है। कॉल करें।",
-      "lead_closed": "यह लीड बंद है।"
+      "lead_closed": "यह लीड बंद है।",
+      "not_shared": "कोई लिंक नहीं रद्द करने के लिए।",
+      "already_revoked": "लिंक पहले से रद्द है।"
     }
   },
   "publicListing": {

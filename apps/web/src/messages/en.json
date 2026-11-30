@@ -1026,7 +1026,8 @@
     "notOpened": "Not opened yet",
     "status": {
       "interested": "Interested",
-      "not_interested": "Not interested"
+      "not_interested": "Not interested",
+      "revoked": "Link revoked"
     },
     "reason": {
       "hp": "HP fits",
@@ -1042,11 +1043,15 @@
     "requirementHint": "Used to match used tractors. Leave blank if not known.",
     "save": "Save",
     "saveFailed": "Could not save. Try again.",
+    "revokeLink": "Revoke link",
+    "revoked": "Public link revoked. Customer can no longer view.",
     "err": {
       "stock_not_available": "This item is no longer available.",
       "opted_out": "Customer opted out of WhatsApp.",
       "no_whatsapp_consent": "Chat window is closed and the customer has no WhatsApp consent. Call instead.",
-      "lead_closed": "This lead is closed."
+      "lead_closed": "This lead is closed.",
+      "not_shared": "No link to revoke.",
+      "already_revoked": "Link already revoked."
     }
   },
   "publicListing": {

@@ -138,6 +138,7 @@ def _link_out(link: LeadStockLink | None) -> dict | None:
         "share_count": link.share_count,
         "view_count": link.view_count,
         "last_viewed_at": link.last_viewed_at,
+        "revoked_at": link.revoked_at,
     }
 
 
@@ -437,6 +438,39 @@ async def share(
     return link, row
 
 
+async def revoke(
+    s: AsyncSession, *, lead: Lead, stock: UsedStock, user_id: UUID
+) -> LeadStockLink:
+    link = await s.scalar(
+        select(LeadStockLink).where(
+            LeadStockLink.lead_id == lead.id, LeadStockLink.stock_id == stock.id
+        )
+    )
+    if link is None or link.share_count == 0:
+        raise ServiceError("not_shared", 404)
+    if link.revoked_at is not None:
+        raise ServiceError("already_revoked", 409)
+    now = datetime.now(UTC)
+    link.revoked_at = now
+    s.add(
+        LeadEvent(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            type="note",
+            payload={
+                "kind": "stock_link_revoked",
+                "stock_id": str(stock.id),
+                "stock": stock_label(stock),
+            },
+            actor_type="user",
+            actor_id=user_id,
+            occurred_at=now,
+        )
+    )
+    await s.flush()
+    return link
+
+
 # ---------------- public listing ----------------
 
 
@@ -445,7 +479,7 @@ async def public_listing(s: AsyncSession, link_id: UUID) -> dict | None:
     from app.security.tenant import set_tenant_context
 
     link = await s.scalar(select(LeadStockLink).where(LeadStockLink.id == link_id))
-    if link is None:
+    if link is None or link.revoked_at is not None:
         return None
     await set_tenant_context(s, dealer_id=str(link.dealer_id), is_platform_admin=False)
     stock = await s.scalar(select(UsedStock).where(UsedStock.id == link.stock_id))

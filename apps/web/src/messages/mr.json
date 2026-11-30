@@ -1026,7 +1026,8 @@
     "notOpened": "अजून उघडले नाही",
     "status": {
       "interested": "रस आहे",
-      "not_interested": "रस नाही"
+      "not_interested": "रस नाही",
+      "revoked": "लिंक रद्द"
     },
     "reason": {
       "hp": "HP जुळतो",
@@ -1042,11 +1043,15 @@
     "requirementHint": "जुने ट्रॅक्टर जुळवण्यासाठी. माहीत नसल्यास रिकामे ठेवा.",
     "save": "सेव्ह करा",
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
+    "revokeLink": "लिंक रद्द करा",
+    "revoked": "पब्लिक लिंक रद्द. ग्राहक आता पाहू शकत नाही.",
     "err": {
       "stock_not_available": "ही वस्तू आता उपलब्ध नाही.",
       "opted_out": "ग्राहकाने WhatsApp संदेश बंद केले आहेत.",
       "no_whatsapp_consent": "चॅट विंडो बंद आहे आणि ग्राहकाची WhatsApp संमती नाही. कॉल करा.",
-      "lead_closed": "ही लीड बंद आहे."
+      "lead_closed": "ही लीड बंद आहे.",
+      "not_shared": "रद्द करण्यासाठी कोणतीही लिंक नाही.",
+      "already_revoked": "लिंक आधीच रद्द आहे."
     }
   },
   "publicListing": {
