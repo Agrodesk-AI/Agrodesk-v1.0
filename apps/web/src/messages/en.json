@@ -777,6 +777,7 @@
       },
       "empty": "Nothing recorded yet.",
       "loadFailed": "Could not load activity.",
+      "export": "Export CSV",
       "more": "Load older",
       "system": "System",
       "action": {

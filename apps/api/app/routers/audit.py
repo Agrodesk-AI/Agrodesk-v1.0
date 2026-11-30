@@ -1,10 +1,13 @@
 """Owner-only activity log (append-only audit_log)."""
 
+import csv
+import io
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -44,3 +47,51 @@ async def list_audit(
     if before is not None:
         q = q.where(AuditLog.at < before)
     return list((await session.scalars(q.order_by(AuditLog.at.desc()).limit(limit))).all())
+
+
+CSV_COLS = ["at", "actor_name", "actor_role", "action", "entity_type", "entity_label", "changes"]
+EXPORT_LIMIT = 10_000
+
+
+def _changes_text(changes: dict) -> str:
+    parts = []
+    for field, pair in changes.items():
+        if isinstance(pair, list) and len(pair) == 2:
+            parts.append(f"{field}: {pair[0]} → {pair[1]}")
+        else:
+            parts.append(f"{field}: {pair}")
+    return "; ".join(parts)
+
+
+@router.get("/export")
+async def export_audit(
+    category: Literal["all", "team", "money", "stock", "settings"] = Query("all"),
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> StreamingResponse:
+    q = select(AuditLog).where(AuditLog.dealer_id == UUID(principal["dealer_id"]))
+    if category != "all":
+        q = q.where(AuditLog.action.in_(CATEGORIES[category]))
+    rows = (
+        await session.scalars(q.order_by(AuditLog.at.desc()).limit(EXPORT_LIMIT))
+    ).all()
+
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(CSV_COLS)
+    for r in rows:
+        w.writerow([
+            r.at.isoformat(),
+            r.actor_name or "",
+            r.actor_role or "",
+            r.action,
+            r.entity_type,
+            r.entity_label or "",
+            _changes_text(r.changes),
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="audit_{category}.csv"'},
+    )
