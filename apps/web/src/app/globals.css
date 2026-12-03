@@ -2,14 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --background: 72 33% 97%;
+    --foreground: 78 70% 9%;
+    --surface: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 78 70% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 78 70% 9%;
+    --primary: 78 69% 18%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 78 56% 42%;
+    --secondary-foreground: 78 70% 9%;
+    --accent: 73 68% 56%;
+    --accent-foreground: 78 70% 9%;
+    --muted: 220 9% 46%;
+    --muted-foreground: 220 9% 64%;
+    --destructive: 4 65% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 40 100% 47%;
+    --warning-foreground: 0 0% 10%;
+    --highlight: 78 76% 91%;
+    --chip: 73 65% 74%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 78 69% 18%;
+    --radius: 0.75rem;
+  }
+}
+
 html,
 body {
-  background: theme(colors.bg);
-  color: theme(colors.text);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   -webkit-font-smoothing: antialiased;
 }
 
-/* 48px tap targets by default on mobile */
 @media (max-width: 640px) {
-  button, a[role="button"] { min-height: 44px; }
+  button,
+  a[role="button"] {
+    min-height: 48px;
+  }
 }

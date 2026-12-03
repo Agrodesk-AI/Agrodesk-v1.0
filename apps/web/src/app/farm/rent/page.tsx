@@ -277,7 +277,7 @@ function NeedSheet({
     <Sheet open={open} onOpenChange={(o) => !o && onClose()} title={t("postNeed")}>
       <div className="space-y-3">
         <select
-          className="h-12 w-full rounded-xl border border-border bg-surface px-3 text-base"
+          className="h-12 w-full rounded-xl border border-border bg-card px-3 text-base"
           value={kind}
           onChange={(e) => setKind(e.target.value as Kind)}
         >

@@ -52,7 +52,7 @@ export default function LeadDetail() {
 
   return (
     <>
-      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
+      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> {t("back")}
       </Link>
       <Card className="space-y-2" data-testid="lead-card">
@@ -76,7 +76,7 @@ export default function LeadDetail() {
       <h2 className="mt-5 mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("timeline")}</h2>
       <Timeline events={events} />
 
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:static md:mt-6 md:border-0 md:bg-transparent md:p-0">
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-card/95 px-4 py-3 backdrop-blur md:static md:mt-6 md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto flex max-w-5xl items-center gap-2">
           <a href={phoneHref} className="flex-1">
             <Button variant="outline" className="w-full"><Phone className="h-4 w-4" /> {t("call")}</Button>

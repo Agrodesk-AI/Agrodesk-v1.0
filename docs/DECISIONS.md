@@ -167,6 +167,13 @@
 - **Farmer RLS:** new GUCs `app.current_farmer`, `app.current_account`; `farmers` and `accounts` rows visible only to self or platform admin.
 - **Onboarding runs in platform context** (same as OTP verify) with explicit ownership checks, since the farmer row id doesn't exist yet when RLS would need it.
 
+## 2026-12-03: UI redesign — palette and Tailwind version
+- **Palette: lime.** Replaces the E3 emerald `#1F4D2B` with a forest/lime palette: `forest-900 #1F2A05` (headings, dark card), `forest-700 #3D520B` (primary button, 8.7:1 on white), `lime-400 #B4D944` (bright CTA with forest-900 text, 9.3:1). Full token table in `docs/UI_GUIDE.md §1`. Rationale: lime evokes crops/growth, better energy for an agricultural product, excellent contrast ratios across the board.
+- **Tailwind: stay on v3.** v4 requires Chrome 111+, Safari 16.4+, Firefox 128+ — risky for farmers on older Android phones in rural India. Upgrade to v4 as a separate effort after the redesign lands.
+- **Component library: shadcn/ui** (New York style) with CSS variables enabled. React Bits for a few animated accents only (CountUp, Aurora on login). Full component map in `docs/UI_GUIDE.md §4`.
+- **Touch targets: 48px.** Up from 44px to meet Material Design 48dp standard.
+- **Design reference:** `docs/UI_GUIDE.md`.
+
 ## 2026-11-22: System Design v2 — two-sided app
 - See `docs/SYSTEM_DESIGN_v2.md`. Supersedes `docs/SYSTEM_DESIGN.md` on the new scope: dealer/farmer split, location hierarchy with tehsil neighbours, consented lead routing with SLA re-route, typed community feed, rental exchange state machine, subsidy rules engine, deterministic trust signals, two-layer moderation, expert Q&A queue, STT/TTS adapter pattern.
 - 12 numbered trade-offs in §5. 7 assumptions in §7 that must be validated during the pilot.

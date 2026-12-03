@@ -97,7 +97,7 @@ export default function NewPostPage() {
         maxLength={2000}
         rows={6}
         placeholder={t(`placeholder.${kind}`)}
-        className="w-full rounded-xl border border-border bg-surface p-3 text-base outline-none focus:border-primary"
+        className="w-full rounded-xl border border-border bg-card p-3 text-base outline-none focus:border-primary"
         data-testid="post-body"
       />
       <p className="text-xs text-muted">{t("noPhoneHint")}</p>

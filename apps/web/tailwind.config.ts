@@ -6,15 +6,51 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#FAFAF7",
-        surface: "#FFFFFF",
-        text: "#1A1A1A",
-        muted: "#6B7280",
-        border: "#E5E7EB",
-        primary: { DEFAULT: "#1F4D2B", fg: "#FFFFFF" },
-        secondary: { DEFAULT: "#97BC62", fg: "#1A1A1A" },
-        accent: { DEFAULT: "#F2A900", fg: "#1A1A1A" },
-        danger: { DEFAULT: "#C0392B", fg: "#FFFFFF" },
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        surface: "hsl(var(--surface))",
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        highlight: "hsl(var(--highlight))",
+        chip: "hsl(var(--chip))",
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
         sans: ["var(--font-noto)", "system-ui", "sans-serif"],

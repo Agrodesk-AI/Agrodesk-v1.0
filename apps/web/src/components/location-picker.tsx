@@ -23,7 +23,7 @@ function fetchInto(path: string, set: (v: Place[]) => void): () => void {
 }
 
 const selectCls =
-  "h-12 w-full rounded-xl border border-border bg-surface px-3 text-base outline-none focus:border-primary disabled:opacity-50";
+  "h-12 w-full rounded-xl border border-border bg-card px-3 text-base outline-none focus:border-primary disabled:opacity-50";
 
 /** State → district → tehsil (required) → village (optional, searchable).
  *  Names come back in `lang`, falling back to English. */

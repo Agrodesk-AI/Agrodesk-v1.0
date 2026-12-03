@@ -2,11 +2,11 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  default: "bg-black/5 text-text",
-  hot: "bg-accent/20 text-accent",
-  warm: "bg-secondary/20 text-text",
-  dead: "bg-black/10 text-muted",
-  danger: "bg-danger/10 text-danger",
+  default: "bg-muted/10 text-foreground",
+  hot: "bg-warning/20 text-warning-foreground",
+  warm: "bg-secondary/20 text-foreground",
+  dead: "bg-muted/10 text-muted",
+  danger: "bg-destructive/10 text-destructive",
   primary: "bg-primary/10 text-primary",
 } as const;
 

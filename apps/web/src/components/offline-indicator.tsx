@@ -43,7 +43,7 @@ export function OfflineIndicator() {
   if (online && count === 0) return null;
   const msg = !online ? t("offline") : t("willSync");
   return (
-    <div className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-fg shadow">
+    <div className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-warning px-3 py-1 text-xs font-medium text-warning-foreground shadow">
       {msg}
       {count > 0 && ` · ${count}`}
     </div>

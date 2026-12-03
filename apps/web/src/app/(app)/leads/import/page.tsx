@@ -146,7 +146,7 @@ export default function ImportPage() {
 
   return (
     <>
-      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
+      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
       <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
@@ -204,7 +204,7 @@ export default function ImportPage() {
                 />
               </div>
             ))}
-            {!ready && <p className="text-xs text-danger">{t("requiredColumns")}</p>}
+            {!ready && <p className="text-xs text-destructive">{t("requiredColumns")}</p>}
           </div>
 
           <div className="space-y-1">
@@ -252,7 +252,7 @@ export default function ImportPage() {
             {t("dryRun")}
           </label>
 
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setStep(1)} className="flex-1">

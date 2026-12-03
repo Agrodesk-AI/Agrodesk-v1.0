@@ -41,7 +41,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-20">
       <main className="px-4 pt-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-card px-2 py-2">
         {items.map(({ href, key, Icon }) => (
           <Link
             key={href}

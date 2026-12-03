@@ -11,7 +11,7 @@ import { KINDS, fmtDate, rupees, type Kind, type Listing, type Need, type RateUn
 import { cn } from "@/lib/utils";
 
 const UNITS: RateUnit[] = ["hour", "day", "acre"];
-const selectCls = "h-12 w-full rounded-xl border border-border bg-surface px-3 text-base";
+const selectCls = "h-12 w-full rounded-xl border border-border bg-card px-3 text-base";
 
 /** Owner view: my equipment, add a listing, and nearby farmers who need it. */
 export default function MyEquipmentPage() {
