@@ -317,6 +317,8 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
                 "author": author,
                 "staff_name": names.get(uid) if uid else None,
                 "text": _text(m),
+                "media_url": m.media_url,
+                "transcript": m.transcript,
                 "status": m.status,
                 "at": m.occurred_at,
                 "run": _run_full(runs[m.id]) if m.id in runs else None,

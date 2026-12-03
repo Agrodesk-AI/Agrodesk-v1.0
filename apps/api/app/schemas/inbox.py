@@ -52,6 +52,8 @@ class ThreadItemOut(BaseModel):
     author: Author
     staff_name: str | None = None
     text: str
+    media_url: str | None = None
+    transcript: str | None = None
     status: str
     error: str | None = None
     at: datetime

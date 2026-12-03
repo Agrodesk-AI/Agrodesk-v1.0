@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Phone, Send } from "lucide-react";
+import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mic, Phone, Send } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +52,47 @@ function RunNote({ run }: { run: AgentRunDetail }) {
   );
 }
 
+function isImageUrl(url: string): boolean {
+  return /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url) || /image/i.test(url);
+}
+
+function isAudioUrl(url: string): boolean {
+  return /\.(ogg|opus|mp3|m4a|amr|wav|aac)(\?|$)/i.test(url) || /audio|voice|ptt/i.test(url);
+}
+
+function MediaBlock({ item }: { item: InboxItem }) {
+  const t = useTranslations("inbox");
+  if (!item.media_url) return null;
+  if (isImageUrl(item.media_url)) {
+    return (
+      <div className="mb-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={item.media_url}
+          alt={t("media.photo")}
+          className="max-h-48 max-w-full rounded-lg object-cover"
+        />
+      </div>
+    );
+  }
+  if (isAudioUrl(item.media_url)) {
+    return (
+      <div className="mb-1 flex items-center gap-2">
+        <Mic className="h-4 w-4 shrink-0 text-muted" />
+        <audio controls preload="none" className="h-8 max-w-full">
+          <source src={item.media_url} />
+        </audio>
+      </div>
+    );
+  }
+  return (
+    <a href={item.media_url} target="_blank" rel="noreferrer"
+      className="mb-1 inline-flex items-center gap-1 text-sm text-primary underline">
+      <Image className="h-4 w-4" /> {t("media.attachment")}
+    </a>
+  );
+}
+
 function Bubble({ item }: { item: InboxItem }) {
   const t = useTranslations("inbox");
   const mine = item.author !== "customer";
@@ -70,7 +111,11 @@ function Bubble({ item }: { item: InboxItem }) {
             item.author === "system" && "rounded-br-sm bg-black/5 text-muted",
           )}
         >
-          {item.text}
+          <MediaBlock item={item} />
+          {item.text && item.text !== "[media]" && item.text}
+          {item.transcript && !item.text && (
+            <p className="italic text-muted">{item.transcript}</p>
+          )}
         </div>
         <p className="mt-0.5 text-[11px] text-muted">
           {mine && <span className="font-medium">{who} · </span>}

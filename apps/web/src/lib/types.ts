@@ -466,6 +466,8 @@ export interface InboxItem {
   author: InboxAuthor;
   staff_name: string | null;
   text: string;
+  media_url: string | null;
+  transcript: string | null;
   status: string;
   error: string | null;
   at: string;

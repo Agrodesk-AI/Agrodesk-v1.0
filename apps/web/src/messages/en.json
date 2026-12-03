@@ -967,6 +967,10 @@
     "queued": "sending…",
     "notSent": "not sent",
     "offline": "No connection. Your reply was not sent; try again.",
+    "media": {
+      "photo": "Photo",
+      "attachment": "Attachment"
+    },
     "saveFailed": "Could not save. Try again.",
     "why": "Why?",
     "intent": "Intent",
