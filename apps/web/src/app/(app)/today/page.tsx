@@ -47,7 +47,7 @@ export default function TodayPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading) return <p className="text-muted">{common("loading")}</p>;
+  if (loading) return <p className="text-muted-foreground">{common("loading")}</p>;
   if (items.length === 0)
     return (
       <Empty
@@ -70,7 +70,7 @@ export default function TodayPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-medium">{lead?.model_interest ?? t("openLead")}</p>
-                <p className="text-sm text-muted">{t("due", { time: fmtTime(task.due_at) })}</p>
+                <p className="text-sm text-muted-foreground">{t("due", { time: fmtTime(task.due_at) })}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">

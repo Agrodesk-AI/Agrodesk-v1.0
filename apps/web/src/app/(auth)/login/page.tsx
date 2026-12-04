@@ -55,7 +55,7 @@ export default function LoginPage() {
     <Card className="space-y-4" data-testid="login-card">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-muted">{t("subtitle")}</p>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
       {step === "phone" ? (
         <>
@@ -79,7 +79,7 @@ export default function LoginPage() {
         </>
       ) : (
         <>
-          <p className="text-sm text-muted">{t("codeHint", { phone })}</p>
+          <p className="text-sm text-muted-foreground">{t("codeHint", { phone })}</p>
           <Input
             inputMode="numeric"
             maxLength={6}
@@ -106,13 +106,13 @@ export default function LoginPage() {
               setCode("");
               setError(null);
             }}
-            className="w-full text-sm text-muted hover:underline"
+            className="w-full text-sm text-muted-foreground hover:underline"
           >
             {t("changeNumber")}
           </button>
         </>
       )}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </Card>
   );
 }

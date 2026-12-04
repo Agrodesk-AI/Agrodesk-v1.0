@@ -27,7 +27,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       className={cn(
         "rounded-full border px-3 py-1 text-sm",
-        on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+        on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
       )}
     >
       {children}
@@ -144,7 +144,7 @@ export default function BuyPage() {
       >
         {busy ? t("sending") : t("submit")}
       </Button>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

@@ -72,7 +72,7 @@ export default function OnboardingPage() {
     }
   }
 
-  if (!ready) return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
+  if (!ready) return <div className="flex h-dvh items-center justify-center text-muted-foreground">…</div>;
 
   const valid = name.trim().length > 0 && loc.tehsil_id !== null && /^\d{4}-\d{2}-\d{2}$/.test(dob);
 
@@ -81,7 +81,7 @@ export default function OnboardingPage() {
       <Card className="space-y-5" data-testid="onboarding-card">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted">{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
 
         <div className="space-y-2">
@@ -94,7 +94,7 @@ export default function OnboardingPage() {
                 onClick={() => pickLanguage(l.code)}
                 className={cn(
                   "rounded-full border px-3 py-1 text-sm",
-                  language === l.code ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                  language === l.code ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                 )}
               >
                 {l.label}
@@ -116,13 +116,13 @@ export default function OnboardingPage() {
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("dob")}</p>
           <Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} data-testid="onb-dob" />
-          <p className="text-xs text-muted">{t("dobHint")}</p>
+          <p className="text-xs text-muted-foreground">{t("dobHint")}</p>
         </div>
 
         <Button onClick={submit} disabled={!valid || busy} size="lg" className="w-full" data-testid="onb-submit">
           {busy ? t("saving") : t("submit")}
         </Button>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
       </Card>
     </main>
   );

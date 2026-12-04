@@ -39,7 +39,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   if (principal === undefined) {
-    return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
+    return <div className="flex h-dvh items-center justify-center text-muted-foreground">…</div>;
   }
 
   return (
@@ -52,7 +52,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-black/5",
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted/10",
                 pathname === href && "bg-primary/10 text-primary",
               )}
             >
@@ -83,7 +83,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href={href}
               className={cn(
                 "flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
-                active ? "text-primary" : "text-muted",
+                active ? "text-primary" : "text-muted-foreground",
               )}
             >
               <Icon className="h-5 w-5" />

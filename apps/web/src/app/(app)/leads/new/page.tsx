@@ -60,7 +60,7 @@ export default function QuickAdd() {
       <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
       <Card className="space-y-4">
         <div className="space-y-1">
-          <label className="text-xs text-muted">{t("phone")}</label>
+          <label className="text-xs text-muted-foreground">{t("phone")}</label>
           <Input
             inputMode="numeric"
             placeholder="98765 43210"
@@ -71,15 +71,15 @@ export default function QuickAdd() {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted">{t("name")}</label>
+          <label className="text-xs text-muted-foreground">{t("name")}</label>
           <Input value={name} onChange={(e) => setName(e.target.value)} data-testid="qa-name" />
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted">{t("model")}</label>
+          <label className="text-xs text-muted-foreground">{t("model")}</label>
           <Input value={model} onChange={(e) => setModel(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted">{t("source")}</label>
+          <label className="text-xs text-muted-foreground">{t("source")}</label>
           <div className="flex flex-wrap gap-2">
             {SOURCES.map((s) => (
               <button
@@ -88,7 +88,7 @@ export default function QuickAdd() {
                 type="button"
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs",
-                  source === s ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                  source === s ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                 )}
               >
                 {sourceT(s)}
@@ -97,7 +97,7 @@ export default function QuickAdd() {
           </div>
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted">{t("nextAction")}</label>
+          <label className="text-xs text-muted-foreground">{t("nextAction")}</label>
           <div className="flex flex-wrap gap-2">
             {presets.map((p, i) => {
               const iso = p.value();
@@ -109,7 +109,7 @@ export default function QuickAdd() {
                   type="button"
                   className={cn(
                     "rounded-full border px-3 py-1 text-xs",
-                    active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                    active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                   )}
                 >
                   {presetT(PRESET_KEYS[i])}
@@ -118,7 +118,7 @@ export default function QuickAdd() {
             })}
           </div>
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <Button onClick={submit} disabled={!ready || busy} className="w-full" size="lg" data-testid="qa-submit">
           {busy ? t("adding") : t("add")}
         </Button>

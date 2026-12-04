@@ -61,13 +61,13 @@ export default function RentPage() {
 
       {active.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs text-muted">{t("myBookings")}</p>
+          <p className="text-xs text-muted-foreground">{t("myBookings")}</p>
           {active.map((b) => (
             <Link key={b.id} href={`/farm/rent/bookings/${b.id}`} className="block">
               <Card className="flex items-center justify-between gap-2 py-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{b.listing_title}</p>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     {b.my_role === "owner" ? b.renter_name : b.owner_name} · {fmtDate(b.start_date)}–{fmtDate(b.end_date)}
                   </p>
                 </div>
@@ -89,20 +89,20 @@ export default function RentPage() {
         </div>
         <div className="flex items-center gap-2 text-sm">
           <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} className="h-10" />
-          <span className="text-muted">–</span>
+          <span className="text-muted-foreground">–</span>
           <Input type="date" min={start || isoDay(0)} value={end} onChange={(e) => setEnd(e.target.value)} className="h-10" />
         </div>
       </div>
 
       <Card className="flex items-center justify-between gap-2 py-3">
-        <p className="text-sm text-muted">{needPosted ? t("needPosted") : t("postNeedHint")}</p>
+        <p className="text-sm text-muted-foreground">{needPosted ? t("needPosted") : t("postNeedHint")}</p>
         <Button size="sm" variant="outline" onClick={() => setNeedOpen(true)} data-testid="post-need">
           {t("postNeed")}
         </Button>
       </Card>
 
       {listings === null ? null : listings.length === 0 ? (
-        <Card><p className="text-sm text-muted">{t("noListings")}</p></Card>
+        <Card><p className="text-sm text-muted-foreground">{t("noListings")}</p></Card>
       ) : (
         <div className="space-y-2" data-testid="listing-list">
           {listings.map((l) => (
@@ -110,16 +110,16 @@ export default function RentPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium">{l.title}</p>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     {t(`kind.${l.kind}`)}{l.hp ? ` · ${l.hp} HP` : ""} · {l.owner_name} · {l.tehsil_name}
                   </p>
                   <TrustBadges badges={l.owner_badges} />
                 </div>
                 <p className="shrink-0 font-semibold">
-                  {rupees(l.rate_paise)}<span className="text-xs font-normal text-muted">/{t(`unit.${l.rate_unit}`)}</span>
+                  {rupees(l.rate_paise)}<span className="text-xs font-normal text-muted-foreground">/{t(`unit.${l.rate_unit}`)}</span>
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-2 text-xs text-muted">
+              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="flex gap-2">
                   {l.operator_included && <span>{t("withOperator")}</span>}
                   {l.fuel_included && <span>{t("withFuel")}</span>}
@@ -166,7 +166,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       className={cn(
         "shrink-0 rounded-full border px-3 py-1 text-sm",
-        on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+        on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
       )}
     >
       {children}
@@ -220,15 +220,15 @@ function RequestSheet({
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
-          <span className="text-muted">–</span>
+          <span className="text-muted-foreground">–</span>
           <Input type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <Input placeholder={t("notePlaceholder")} value={note} onChange={(e) => setNote(e.target.value)} />
-        <p className="text-xs text-muted">{t("maskedHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("maskedHint")}</p>
         <Button className="w-full" size="lg" disabled={!start || !end || end < start || busy} onClick={submit} data-testid="request-submit">
           {busy ? t("sending") : t("sendRequest")}
         </Button>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
     </Sheet>
   );
@@ -277,7 +277,7 @@ function NeedSheet({
     <Sheet open={open} onOpenChange={(o) => !o && onClose()} title={t("postNeed")}>
       <div className="space-y-3">
         <select
-          className="h-12 w-full rounded-xl border border-border bg-card px-3 text-base"
+          className="h-12 w-full rounded-lg border border-border bg-card px-3 text-base"
           value={kind}
           onChange={(e) => setKind(e.target.value as Kind)}
         >
@@ -285,18 +285,18 @@ function NeedSheet({
         </select>
         <div className="flex items-center gap-2">
           <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
-          <span className="text-muted">–</span>
+          <span className="text-muted-foreground">–</span>
           <Input type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <div className="flex gap-2">
           <Input inputMode="decimal" placeholder={t("acres")} value={acres} onChange={(e) => setAcres(e.target.value.replace(/[^\d.]/g, ""))} />
           <Input inputMode="decimal" placeholder={t("budget")} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))} />
         </div>
-        <p className="text-xs text-muted">{t("needHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("needHint")}</p>
         <Button className="w-full" size="lg" disabled={busy || !start || end < start} onClick={submit} data-testid="need-submit">
           {busy ? t("sending") : t("postNeed")}
         </Button>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
     </Sheet>
   );

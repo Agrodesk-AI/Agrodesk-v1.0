@@ -37,7 +37,7 @@ export default function FarmProfilePage() {
     router.replace("/login");
   }
 
-  if (!me) return <p className="text-muted">{common("loading")}</p>;
+  if (!me) return <p className="text-muted-foreground">{common("loading")}</p>;
 
   return (
     <>
@@ -45,13 +45,13 @@ export default function FarmProfilePage() {
       <Card className="space-y-4">
         <div>
           <p className="text-lg font-medium">{me.display_name}</p>
-          <p className="text-sm text-muted">{fmtPhone(me.phone)}</p>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">{fmtPhone(me.phone)}</p>
+          <p className="text-sm text-muted-foreground">
             {[me.village?.name, me.tehsil.name, me.district.name, me.state.name].filter(Boolean).join(", ")}
           </p>
         </div>
         <div className="space-y-1">
-          <p className="text-xs text-muted">{t("language")}</p>
+          <p className="text-xs text-muted-foreground">{t("language")}</p>
           <div className="flex flex-wrap gap-2">
             {FARMER_LANGUAGES.map((l) => (
               <button
@@ -59,7 +59,7 @@ export default function FarmProfilePage() {
                 onClick={() => changeLanguage(l.code)}
                 className={cn(
                   "rounded-full border px-3 py-1 text-sm",
-                  me.language === l.code ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                  me.language === l.code ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                 )}
               >
                 {l.label}

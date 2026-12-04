@@ -42,7 +42,7 @@ export default function PostPage() {
     }
   }
 
-  if (missing) return <Card><p className="text-sm text-muted">{t("notFound")}</p></Card>;
+  if (missing) return <Card><p className="text-sm text-muted-foreground">{t("notFound")}</p></Card>;
   if (!post) return null;
 
   return (
@@ -51,9 +51,9 @@ export default function PostPage() {
       <div className="space-y-2">
         {post.replies.map((r) => (
           <Card key={r.id} className="space-y-1 py-3">
-            <p className="text-xs text-muted">{r.author_name} · {ago(r.created_at)}</p>
+            <p className="text-xs text-muted-foreground">{r.author_name} · {ago(r.created_at)}</p>
             <p className="whitespace-pre-wrap text-sm">{r.body}</p>
-            {r.status !== "published" && <p className="text-xs text-danger">{t(`status.${r.status}`)}</p>}
+            {r.status !== "published" && <p className="text-xs text-destructive">{t(`status.${r.status}`)}</p>}
           </Card>
         ))}
       </div>
@@ -63,7 +63,7 @@ export default function PostPage() {
           <Button disabled={busy || reply.trim().length < 1} onClick={send} data-testid="reply-send">{t("send")}</Button>
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

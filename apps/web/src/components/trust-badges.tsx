@@ -65,13 +65,13 @@ export function MyTrustCard() {
   const h = me.progress.helpful_neighbour;
   return (
     <div className="space-y-3" data-testid="my-trust">
-      <p className="text-xs text-muted">{t("title")}</p>
-      {me.badges.length ? <TrustBadges badges={me.badges} /> : <p className="text-sm text-muted">{t("none")}</p>}
+      <p className="text-xs text-muted-foreground">{t("title")}</p>
+      {me.badges.length ? <TrustBadges badges={me.badges} /> : <p className="text-sm text-muted-foreground">{t("none")}</p>}
       {!me.badges.includes("trusted_renter") && (
         <div className="space-y-1">
           <p className="text-sm">{t("badge.trusted_renter")}</p>
           <Bar value={r.completed_rentals[0]} goal={r.completed_rentals[1]} />
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {t("rentalsProgress", { n: r.completed_rentals[0], goal: r.completed_rentals[1] })}
             {r.open_disputes > 0 ? ` · ${t("openDisputes", { n: r.open_disputes })}` : ""}
           </p>
@@ -81,7 +81,7 @@ export function MyTrustCard() {
         <div className="space-y-1">
           <p className="text-sm">{t("badge.helpful_neighbour")}</p>
           <Bar value={h.helpful_marks[0]} goal={h.helpful_marks[1]} />
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {t("helpfulProgress", {
               n: h.helpful_marks[0], goal: h.helpful_marks[1],
               people: h.distinct_markers[0], peopleGoal: h.distinct_markers[1],
@@ -90,7 +90,7 @@ export function MyTrustCard() {
         </div>
       )}
       {me.rating_count > 0 && (
-        <p className="text-xs text-muted">{t("myRating", { avg: me.rating_avg ?? 0, n: me.rating_count })}</p>
+        <p className="text-xs text-muted-foreground">{t("myRating", { avg: me.rating_avg ?? 0, n: me.rating_count })}</p>
       )}
     </div>
   );

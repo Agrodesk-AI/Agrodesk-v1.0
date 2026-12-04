@@ -38,7 +38,7 @@ export function ProfileSwitcher() {
 
   return (
     <div className="space-y-2" data-testid="profile-switcher">
-      <p className="text-xs text-muted">{t("title")}</p>
+      <p className="text-xs text-muted-foreground">{t("title")}</p>
       {profiles.map((p) => {
         const Icon = p.kind === "farmer" ? Sprout : Store;
         const isActive = p.id === active;
@@ -48,14 +48,14 @@ export function ProfileSwitcher() {
             disabled={isActive || busy !== null}
             onClick={() => switchTo(p.id)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm",
-              isActive ? "border-primary bg-primary/10" : "border-border hover:bg-black/5",
+              "flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm",
+              isActive ? "border-primary bg-primary/10" : "border-border hover:bg-muted/10",
             )}
           >
             <Icon className="h-5 w-5 shrink-0" />
             <span className="flex-1">
               <span className="block font-medium">{p.display_name}</span>
-              <span className="block text-xs text-muted">
+              <span className="block text-xs text-muted-foreground">
                 {p.kind === "farmer" ? t("farmer") : t("dealer", { role: p.role })}
               </span>
             </span>
@@ -66,7 +66,7 @@ export function ProfileSwitcher() {
       {!hasFarmer && (
         <button
           onClick={() => router.push("/onboarding")}
-          className="w-full rounded-xl border border-dashed border-border px-3 py-2 text-sm text-muted hover:bg-black/5"
+          className="w-full rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground hover:bg-muted/10"
         >
           + {t("addFarmer")}
         </button>

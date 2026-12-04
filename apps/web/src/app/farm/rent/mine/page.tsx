@@ -11,7 +11,7 @@ import { KINDS, fmtDate, rupees, type Kind, type Listing, type Need, type RateUn
 import { cn } from "@/lib/utils";
 
 const UNITS: RateUnit[] = ["hour", "day", "acre"];
-const selectCls = "h-12 w-full rounded-xl border border-border bg-card px-3 text-base";
+const selectCls = "h-12 w-full rounded-lg border border-border bg-card px-3 text-base";
 
 /** Owner view: my equipment, add a listing, and nearby farmers who need it. */
 export default function MyEquipmentPage() {
@@ -45,7 +45,7 @@ export default function MyEquipmentPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-medium">{l.title}</p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {t(`kind.${l.kind}`)} · {rupees(l.rate_paise)}/{t(`unit.${l.rate_unit}`)}
               </p>
             </div>
@@ -53,26 +53,26 @@ export default function MyEquipmentPage() {
           </div>
           <div className="flex gap-3 text-xs">
             {l.status === "active" ? (
-              <button className="text-muted hover:underline" onClick={() => setStatus(l, "paused")}>{t("pause")}</button>
+              <button className="text-muted-foreground hover:underline" onClick={() => setStatus(l, "paused")}>{t("pause")}</button>
             ) : (
               <button className="text-primary hover:underline" onClick={() => setStatus(l, "active")}>{t("resume")}</button>
             )}
-            <button className="text-muted hover:underline" onClick={() => setStatus(l, "removed")}>{t("remove")}</button>
+            <button className="text-muted-foreground hover:underline" onClick={() => setStatus(l, "removed")}>{t("remove")}</button>
           </div>
         </Card>
       ))}
 
       <div className="space-y-2">
-        <p className="text-xs text-muted">{t("nearbyNeeds")}</p>
+        <p className="text-xs text-muted-foreground">{t("nearbyNeeds")}</p>
         {needs.length === 0 ? (
-          <Card><p className="text-sm text-muted">{t("noNeeds")}</p></Card>
+          <Card><p className="text-sm text-muted-foreground">{t("noNeeds")}</p></Card>
         ) : (
           needs.map((n) => (
             <Card key={n.id} className="space-y-0.5 py-3">
               <p className="font-medium">
                 {t(`kind.${n.kind}`)}{n.acreage ? ` · ${n.acreage} ${t("acres")}` : ""}
               </p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {n.renter_name} · {n.tehsil_name} · {fmtDate(n.start_date)}–{fmtDate(n.end_date)}
                 {n.budget_paise ? ` · ${rupees(n.budget_paise)}` : ""}
               </p>
@@ -133,7 +133,7 @@ function ListingForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
             type="button"
             onClick={() => setUnit(u)}
             className={cn("rounded-full border px-3 py-1 text-sm",
-              unit === u ? "border-primary bg-primary/10 text-primary" : "border-border text-muted")}
+              unit === u ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
           >
             /{t(`unit.${u}`)}
           </button>
@@ -151,7 +151,7 @@ function ListingForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
         <Button variant="outline" className="flex-1" onClick={onCancel}>{t("cancel")}</Button>
         <Button className="flex-1" disabled={!valid || busy} onClick={submit} data-testid="listing-save">{t("save")}</Button>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </Card>
   );
 }

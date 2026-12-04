@@ -60,7 +60,7 @@ export function TransitionSheet({
   if (options.length === 0) {
     return (
       <Sheet open onOpenChange={(o) => !o && onCancel()} title={t("title")}>
-        <p className="text-sm text-muted">{t("terminal", { stage: stageT(lead.stage) })}</p>
+        <p className="text-sm text-muted-foreground">{t("terminal", { stage: stageT(lead.stage) })}</p>
       </Sheet>
     );
   }
@@ -74,7 +74,7 @@ export function TransitionSheet({
             onClick={() => setTarget(s)}
             data-stage={s}
             className={cn(
-              "rounded-xl border px-3 py-3 text-sm",
+              "rounded-lg border px-3 py-3 text-sm",
               target === s ? "border-primary bg-primary/10 text-primary" : "border-border",
             )}
           >
@@ -84,7 +84,7 @@ export function TransitionSheet({
       </div>
       {needsReason && (
         <div className="mt-4 space-y-1">
-          <label className="text-xs text-muted">{t("reasonLabel")}</label>
+          <label className="text-xs text-muted-foreground">{t("reasonLabel")}</label>
           <Input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -94,7 +94,7 @@ export function TransitionSheet({
       )}
       {needsNext && (
         <div className="mt-4 space-y-1">
-          <label className="text-xs text-muted">{t("nextActionLabel")}</label>
+          <label className="text-xs text-muted-foreground">{t("nextActionLabel")}</label>
           <div className="flex flex-wrap gap-2">
             {presets.map((p, i) => {
               const iso = p.value();
@@ -105,7 +105,7 @@ export function TransitionSheet({
                   onClick={() => setNextAt(iso)}
                   className={cn(
                     "rounded-full border px-3 py-1 text-xs",
-                    active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                    active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                   )}
                 >
                   {presetT(PRESET_KEYS[i])}
@@ -115,7 +115,7 @@ export function TransitionSheet({
           </div>
         </div>
       )}
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       <Button onClick={submit} disabled={!target || busy} className="mt-4 w-full" size="lg" data-testid="transition-save">
         {busy ? common("saving") : common("save")}
       </Button>

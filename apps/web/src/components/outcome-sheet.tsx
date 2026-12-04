@@ -70,7 +70,7 @@ export function OutcomeSheet({
             key={o}
             onClick={() => { setPicked(o); setOverride(null); }}
             className={cn(
-              "rounded-xl border px-3 py-3 text-sm",
+              "rounded-lg border px-3 py-3 text-sm",
               picked === o ? "border-primary bg-primary/10 text-primary" : "border-border",
             )}
           >
@@ -79,12 +79,12 @@ export function OutcomeSheet({
         ))}
       </div>
       {picked && suggested && suggested.next_action_at && (
-        <div className="mt-4 rounded-xl bg-secondary/10 px-3 py-2 text-xs">
-          <span className="text-muted">Suggested next: </span>
+        <div className="mt-4 rounded-lg bg-secondary/10 px-3 py-2 text-xs">
+          <span className="text-muted-foreground">Suggested next: </span>
           <span className="font-medium">{fmtDateTime(suggested.next_action_at)}</span>
         </div>
       )}
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       <Button onClick={submit} disabled={!picked || busy} className="mt-4 w-full" size="lg">
         {busy ? common("saving") : common("save")}
       </Button>

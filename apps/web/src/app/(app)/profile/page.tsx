@@ -29,12 +29,12 @@ export default function ProfilePage() {
       {me ? (
         <Card className="space-y-3">
           <p className="text-lg font-medium">{me.name}</p>
-          <p className="text-sm text-muted">{fmtPhone(me.phone)}</p>
+          <p className="text-sm text-muted-foreground">{fmtPhone(me.phone)}</p>
           <p className="text-sm">
-            <span className="text-muted">{common("role")}: </span>{me.role}
+            <span className="text-muted-foreground">{common("role")}: </span>{me.role}
           </p>
           <div className="space-y-1">
-            <p className="text-xs text-muted">{t("language")}</p>
+            <p className="text-xs text-muted-foreground">{t("language")}</p>
             <div className="flex flex-wrap gap-2">
               {LOCALES.map((l) => (
                 <button
@@ -42,7 +42,7 @@ export default function ProfilePage() {
                   onClick={() => setLocale(l as Locale)}
                   className={cn(
                     "rounded-full border px-3 py-1 text-sm",
-                    locale === l ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+                    locale === l ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
                   )}
                 >
                   {LOCALE_LABELS[l as Locale]}
@@ -54,7 +54,7 @@ export default function ProfilePage() {
           <Button variant="outline" onClick={logout} className="mt-3 w-full">{common("signOut")}</Button>
         </Card>
       ) : (
-        <p className="text-muted">{common("loading")}</p>
+        <p className="text-muted-foreground">{common("loading")}</p>
       )}
     </>
   );

@@ -47,7 +47,7 @@ export function PostCard({ post, link = true, onChange }: {
 
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {post.author_name} <TrustBadges badges={post.author_badges} /> · {post.tehsil_name}
           {post.locality && post.locality !== "village" && post.locality !== "tehsil" ? ` · ${t(`locality.${post.locality}`)}` : ""}
@@ -58,12 +58,12 @@ export function PostCard({ post, link = true, onChange }: {
       {post.kind === "price_report" && post.tags.price_paise && (
         <p className="text-lg font-semibold">
           {post.tags.crop} · {rupees(post.tags.price_paise)}/{post.tags.unit}
-          {post.tags.market && <span className="text-sm font-normal text-muted"> · {post.tags.market}</span>}
+          {post.tags.market && <span className="text-sm font-normal text-muted-foreground"> · {post.tags.market}</span>}
         </p>
       )}
       <p className="whitespace-pre-wrap text-sm leading-relaxed" lang={post.language}>{post.body}</p>
       {post.status !== "published" && (
-        <p className="text-xs text-danger">{t(`status.${post.status}`)}</p>
+        <p className="text-xs text-destructive">{t(`status.${post.status}`)}</p>
       )}
     </>
   );
@@ -72,7 +72,7 @@ export function PostCard({ post, link = true, onChange }: {
     <Card className="space-y-2" data-testid="post-card">
       {link ? <Link href={`/farm/community/${post.id}`} className="block space-y-2">{body}</Link> : body}
       {post.status === "published" && (
-        <div className="flex items-center gap-4 text-xs text-muted">
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
           {!post.is_mine && (
             <button onClick={toggleHelpful} className={cn("flex items-center gap-1", helpful && "text-primary")} data-testid="helpful">
               <ThumbsUp className={cn("h-4 w-4", helpful && "fill-current")} />
@@ -92,7 +92,7 @@ export function PostCard({ post, link = true, onChange }: {
       <Sheet open={reporting} onOpenChange={setReporting} title={t("reportTitle")}>
         <div className="space-y-2">
           {REPORT_REASONS.map((r) => (
-            <button key={r} onClick={() => report(r)} className="w-full rounded-xl border border-border px-3 py-2 text-left text-sm hover:bg-black/5">
+            <button key={r} onClick={() => report(r)} className="w-full rounded-lg border border-border px-3 py-2 text-left text-sm hover:bg-muted/10">
               {t(`reason.${r}`)}
             </button>
           ))}

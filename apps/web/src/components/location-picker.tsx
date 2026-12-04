@@ -23,7 +23,7 @@ function fetchInto(path: string, set: (v: Place[]) => void): () => void {
 }
 
 const selectCls =
-  "h-12 w-full rounded-xl border border-border bg-card px-3 text-base outline-none focus:border-primary disabled:opacity-50";
+  "h-12 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus:border-primary disabled:opacity-50";
 
 /** State → district → tehsil (required) → village (optional, searchable).
  *  Names come back in `lang`, falling back to English. */
@@ -137,9 +137,9 @@ export function LocationPicker({
       {tehsilId && (
         <div className="space-y-2">
           {village ? (
-            <div className="flex items-center justify-between rounded-xl border border-primary bg-primary/10 px-3 py-2 text-sm">
+            <div className="flex items-center justify-between rounded-lg border border-primary bg-primary/10 px-3 py-2 text-sm">
               <span>{village.name}</span>
-              <button type="button" className="text-muted hover:underline" onClick={() => setVillage(null)}>
+              <button type="button" className="text-muted-foreground hover:underline" onClick={() => setVillage(null)}>
                 {t("change")}
               </button>
             </div>
@@ -152,22 +152,22 @@ export function LocationPicker({
                 data-testid="loc-village-q"
               />
               {villages.length > 0 && (
-                <ul className="max-h-48 overflow-auto rounded-xl border border-border">
+                <ul className="max-h-48 overflow-auto rounded-lg border border-border">
                   {villages.map((v) => (
                     <li key={v.id}>
                       <button
                         type="button"
                         onClick={() => setVillage(v)}
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-black/5"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted/10"
                       >
                         {v.name}
-                        {v.name !== v.name_en && <span className="ml-2 text-xs text-muted">{v.name_en}</span>}
+                        {v.name !== v.name_en && <span className="ml-2 text-xs text-muted-foreground">{v.name_en}</span>}
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-muted">{t("villageOptional")}</p>
+              <p className="text-xs text-muted-foreground">{t("villageOptional")}</p>
             </>
           )}
         </div>

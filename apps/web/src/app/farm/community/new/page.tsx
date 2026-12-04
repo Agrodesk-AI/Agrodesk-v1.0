@@ -52,7 +52,7 @@ export default function NewPostPage() {
     return (
       <Card className="space-y-3">
         <p className="font-medium">{t("inReviewTitle")}</p>
-        <p className="text-sm text-muted">{t("inReviewBody")}</p>
+        <p className="text-sm text-muted-foreground">{t("inReviewBody")}</p>
         <Button className="w-full" onClick={() => router.replace("/farm/community")}>{t("backToFeed")}</Button>
       </Card>
     );
@@ -67,7 +67,7 @@ export default function NewPostPage() {
             key={k}
             onClick={() => setKind(k)}
             className={cn("rounded-full border px-3 py-1 text-sm",
-              kind === k ? "border-primary bg-primary/10 text-primary" : "border-border text-muted")}
+              kind === k ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
           >
             {t(`kind.${k}`)}
           </button>
@@ -83,7 +83,7 @@ export default function NewPostPage() {
             {UNITS.map((u) => (
               <button key={u} onClick={() => setUnit(u)}
                 className={cn("rounded-full border px-3 py-1 text-sm",
-                  unit === u ? "border-primary bg-primary/10 text-primary" : "border-border text-muted")}>
+                  unit === u ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}>
                 /{t(`unit.${u}`)}
               </button>
             ))}
@@ -97,14 +97,14 @@ export default function NewPostPage() {
         maxLength={2000}
         rows={6}
         placeholder={t(`placeholder.${kind}`)}
-        className="w-full rounded-xl border border-border bg-card p-3 text-base outline-none focus:border-primary"
+        className="w-full rounded-lg border border-border bg-card p-3 text-base outline-none focus:border-primary"
         data-testid="post-body"
       />
-      <p className="text-xs text-muted">{t("noPhoneHint")}</p>
+      <p className="text-xs text-muted-foreground">{t("noPhoneHint")}</p>
       <Button className="w-full" size="lg" disabled={!valid || busy} onClick={submit} data-testid="post-submit">
         {busy ? t("posting") : t("post")}
       </Button>
-      {error && <p className="text-sm text-danger" data-testid="post-error">{error}</p>}
+      {error && <p className="text-sm text-destructive" data-testid="post-error">{error}</p>}
     </div>
   );
 }

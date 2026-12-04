@@ -62,7 +62,7 @@ export default function BookingPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold">{b.listing_title}</h1>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           {b.my_role === "owner" ? t("renter") : t("owner")}: {other} · {fmtDate(b.start_date)}–{fmtDate(b.end_date)}
         </p>
         <TrustBadges badges={b.other_badges} />
@@ -72,7 +72,7 @@ export default function BookingPage() {
         <div className="flex items-center justify-between">
           <Badge tone="primary">{t(`state.${b.state}`)}</Badge>
           {b.state === "in_progress" && (
-            <span className="text-xs text-muted">
+            <span className="text-xs text-muted-foreground">
               {t("completedBy", {
                 owner: b.owner_completed ? "✓" : "–",
                 renter: b.renter_completed ? "✓" : "–",
@@ -81,7 +81,7 @@ export default function BookingPage() {
           )}
         </div>
         {b.note && <p className="text-sm">“{b.note}”</p>}
-        {b.dispute_reason && <p className="text-sm text-danger">{b.dispute_reason}</p>}
+        {b.dispute_reason && <p className="text-sm text-destructive">{b.dispute_reason}</p>}
 
         <div className="flex flex-wrap gap-2">
           {STATE_ACTIONS.filter((a) => b.allowed_actions.includes(a) && a !== "dispute").map((a) => (
@@ -127,13 +127,13 @@ export default function BookingPage() {
           </div>
         ) : b.allowed_actions.includes("share_contact") ? (
           <>
-            <p className="text-xs text-muted">{b.they_shared_contact ? t("theyShared") : t("maskedHint")}</p>
+            <p className="text-xs text-muted-foreground">{b.they_shared_contact ? t("theyShared") : t("maskedHint")}</p>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => apiJson.post(`/v1/rentals/bookings/${id}/share-contact`, {}))} data-testid="share-contact">
               {t("shareMyNumber")}
             </Button>
           </>
         ) : (
-          <p className="text-xs text-muted">{b.i_shared_contact ? t("waitingForThem") : t("contactLater")}</p>
+          <p className="text-xs text-muted-foreground">{b.i_shared_contact ? t("waitingForThem") : t("contactLater")}</p>
         )}
       </Card>
 
@@ -143,7 +143,7 @@ export default function BookingPage() {
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} onClick={() => setScore(n)} aria-label={`${n}`}>
-                <Star className={cn("h-7 w-7", n <= score ? "fill-current text-primary" : "text-muted")} />
+                <Star className={cn("h-7 w-7", n <= score ? "fill-current text-primary" : "text-muted-foreground")} />
               </button>
             ))}
           </div>
@@ -153,13 +153,13 @@ export default function BookingPage() {
         </Card>
       )}
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="space-y-1">
-        <p className="text-xs text-muted">{t("history")}</p>
+        <p className="text-xs text-muted-foreground">{t("history")}</p>
         {events.map((e, i) => (
           <p key={i} className="text-xs">
-            <span className="text-muted">{fmtDateTime(e.at)}</span> · {t(`by.${e.by}`)} · {t(`state.${e.to_state}`)}
+            <span className="text-muted-foreground">{fmtDateTime(e.at)}</span> · {t(`by.${e.by}`)} · {t(`state.${e.to_state}`)}
             {e.note ? ` — ${e.note}` : ""}
           </p>
         ))}

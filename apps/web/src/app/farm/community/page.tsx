@@ -54,7 +54,7 @@ export default function CommunityPage() {
             onClick={() => setTab(x)}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1 text-sm",
-              tab === x ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+              tab === x ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
             )}
           >
             {t(`tab.${x}`)}
@@ -62,7 +62,7 @@ export default function CommunityPage() {
         ))}
       </div>
       {items === null ? null : items.length === 0 ? (
-        <Card><p className="text-sm text-muted">{t("empty")}</p></Card>
+        <Card><p className="text-sm text-muted-foreground">{t("empty")}</p></Card>
       ) : (
         <div className="space-y-2" data-testid="feed">
           {items.map((p) => <PostCard key={p.id} post={p} />)}

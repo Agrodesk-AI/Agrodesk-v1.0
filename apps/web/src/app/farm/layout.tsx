@@ -36,7 +36,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
     setOk(true);
   }, [router]);
 
-  if (!ok) return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
+  if (!ok) return <div className="flex h-dvh items-center justify-center text-muted-foreground">…</div>;
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-20">
@@ -48,7 +48,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
             href={href}
             className={cn(
               "flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
-              pathname === href ? "text-primary" : "text-muted",
+              pathname === href ? "text-primary" : "text-muted-foreground",
             )}
           >
             <Icon className="h-5 w-5" />

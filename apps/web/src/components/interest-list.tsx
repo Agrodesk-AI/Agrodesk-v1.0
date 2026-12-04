@@ -33,14 +33,14 @@ export function InterestList() {
           <Tractor className="h-8 w-8 shrink-0 text-primary" />
           <div>
             <p className="font-medium">{t("buyCta")}</p>
-            <p className="text-sm text-muted">{t("buyCtaBody")}</p>
+            <p className="text-sm text-muted-foreground">{t("buyCtaBody")}</p>
           </div>
         </Card>
       </Link>
 
       {open.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs text-muted">{t("myRequests")}</p>
+          <p className="text-xs text-muted-foreground">{t("myRequests")}</p>
           {open.map((i) => {
             const digits = i.dealer_phone?.replace(/\D/g, "") ?? "";
             return (
@@ -49,7 +49,7 @@ export function InterestList() {
                   <p className="font-medium">
                     {i.brand_hint ?? t("anyBrand")}
                     {(i.hp_min || i.hp_max) && (
-                      <span className="text-muted"> · {i.hp_min}–{i.hp_max} HP</span>
+                      <span className="text-muted-foreground"> · {i.hp_min}–{i.hp_max} HP</span>
                     )}
                   </p>
                   <Badge tone={i.status === "assigned" ? "primary" : "default"}>
@@ -76,10 +76,10 @@ export function InterestList() {
                     )}
                   </div>
                 )}
-                {i.status === "waitlist" && <p className="text-sm text-muted">{t("status.waitlist")}</p>}
+                {i.status === "waitlist" && <p className="text-sm text-muted-foreground">{t("status.waitlist")}</p>}
                 <button
                   onClick={() => cancel(i.id)}
-                  className="text-xs text-muted hover:underline"
+                  className="text-xs text-muted-foreground hover:underline"
                   data-testid="interest-cancel"
                 >
                   {t("cancel")}

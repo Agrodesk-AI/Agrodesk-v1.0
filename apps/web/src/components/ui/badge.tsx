@@ -5,7 +5,7 @@ const tones = {
   default: "bg-muted/10 text-foreground",
   hot: "bg-warning/20 text-warning-foreground",
   warm: "bg-secondary/20 text-foreground",
-  dead: "bg-muted/10 text-muted",
+  dead: "bg-muted/10 text-muted-foreground",
   danger: "bg-destructive/10 text-destructive",
   primary: "bg-primary/10 text-primary",
 } as const;

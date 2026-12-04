@@ -29,7 +29,7 @@ export default function FarmHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!me) return <p className="text-muted">{common("loading")}</p>;
+  if (!me) return <p className="text-muted-foreground">{common("loading")}</p>;
 
   const around = nearby.filter((n) => n.rank > 0);
   const place = [me.village?.name, me.tehsil.name, me.district.name, me.state.name]
@@ -46,7 +46,7 @@ export default function FarmHome() {
         </p>
         {around.length > 0 && (
           <div className="space-y-1">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               {around[0].rank === 99 ? t("sameDistrict") : t("nearbyTehsils")}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -62,7 +62,7 @@ export default function FarmHome() {
       <InterestList />
       <Card>
         <p className="font-medium">{t("comingTitle")}</p>
-        <p className="text-sm text-muted">{t("comingBody")}</p>
+        <p className="text-sm text-muted-foreground">{t("comingBody")}</p>
       </Card>
     </div>
   );

@@ -146,12 +146,12 @@ export default function ImportPage() {
 
   return (
     <>
-      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+      <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
       <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
 
-      <div className="mb-4 flex gap-2 text-xs text-muted">
+      <div className="mb-4 flex gap-2 text-xs text-muted-foreground">
         <span className={cn(step >= 1 && "text-primary")}>{t("step1")}</span>
         <span>›</span>
         <span className={cn(step >= 2 && "text-primary")}>{t("step2")}</span>
@@ -164,9 +164,9 @@ export default function ImportPage() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border p-10 hover:border-primary"
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-10 hover:border-primary"
           >
-            <Upload className="h-6 w-6 text-muted" />
+            <Upload className="h-6 w-6 text-muted-foreground" />
             <p className="text-sm">{t("dropLabel")}</p>
           </button>
           <input
@@ -176,7 +176,7 @@ export default function ImportPage() {
             className="hidden"
             onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
           />
-          {file && <p className="mt-2 text-xs text-muted">{file.name}</p>}
+          {file && <p className="mt-2 text-xs text-muted-foreground">{file.name}</p>}
         </Card>
       )}
 
@@ -184,15 +184,15 @@ export default function ImportPage() {
         <Card className="space-y-4">
           {headers.length > 0 ? (
             <div className="space-y-1 text-xs">
-              <p className="text-muted">{t("detected")}:</p>
+              <p className="text-muted-foreground">{t("detected")}:</p>
               <p className="font-mono">{headers.join(" · ")}</p>
             </div>
           ) : (
-            <p className="text-xs text-muted">XLSX — columns detected server-side.</p>
+            <p className="text-xs text-muted-foreground">XLSX — columns detected server-side.</p>
           )}
 
           <div className="space-y-2">
-            <p className="text-xs text-muted">{t("mapLabel")}</p>
+            <p className="text-xs text-muted-foreground">{t("mapLabel")}</p>
             {CANONICAL_FIELDS.map((f) => (
               <div key={f} className="flex items-center gap-2">
                 <label className="w-36 text-sm">{f}</label>
@@ -208,7 +208,7 @@ export default function ImportPage() {
           </div>
 
           <div className="space-y-1">
-            <p className="text-xs text-muted">{t("defaultSource")}</p>
+            <p className="text-xs text-muted-foreground">{t("defaultSource")}</p>
             <div className="flex flex-wrap gap-2">
               {SOURCES.map((s) => (
                 <button
@@ -219,7 +219,7 @@ export default function ImportPage() {
                     "rounded-full border px-3 py-1 text-xs",
                     defaultSource === s
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-border text-muted",
+                      : "border-border text-muted-foreground",
                   )}
                 >
                   {sourceT(s)}
@@ -229,7 +229,7 @@ export default function ImportPage() {
           </div>
 
           <div className="space-y-1">
-            <p className="text-xs text-muted">{t("duplicatePolicy")}</p>
+            <p className="text-xs text-muted-foreground">{t("duplicatePolicy")}</p>
             <div className="flex flex-col gap-2">
               {POLICIES.map((p) => (
                 <button
@@ -237,7 +237,7 @@ export default function ImportPage() {
                   type="button"
                   onClick={() => setPolicy(p)}
                   className={cn(
-                    "rounded-xl border px-3 py-2 text-left text-sm",
+                    "rounded-lg border px-3 py-2 text-left text-sm",
                     policy === p ? "border-primary bg-primary/10 text-primary" : "border-border",
                   )}
                 >
@@ -281,7 +281,7 @@ export default function ImportPage() {
           </p>
           {result.errors.length > 0 && (
             <>
-              <ul className="max-h-48 space-y-1 overflow-auto rounded-xl border border-border p-3 text-xs">
+              <ul className="max-h-48 space-y-1 overflow-auto rounded-lg border border-border p-3 text-xs">
                 {result.errors.slice(0, 10).map((e, i) => (
                   <li key={i}>
                     row {e.row}
@@ -289,7 +289,7 @@ export default function ImportPage() {
                   </li>
                 ))}
                 {result.errors.length > 10 && (
-                  <li className="text-muted">+ {result.errors.length - 10} more</li>
+                  <li className="text-muted-foreground">+ {result.errors.length - 10} more</li>
                 )}
               </ul>
               <Button variant="outline" onClick={downloadErrors} className="w-full">

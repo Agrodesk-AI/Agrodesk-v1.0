@@ -47,7 +47,7 @@ export default function LeadsPage() {
           onClick={() => setStage(null)}
           className={cn(
             "rounded-full border px-3 py-1 text-xs",
-            stage === null ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+            stage === null ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
           )}
         >
           {t("filters.all")}
@@ -58,7 +58,7 @@ export default function LeadsPage() {
             onClick={() => setStage(s)}
             className={cn(
               "whitespace-nowrap rounded-full border px-3 py-1 text-xs",
-              stage === s ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+              stage === s ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
             )}
           >
             {stageT(s)}
@@ -66,7 +66,7 @@ export default function LeadsPage() {
         ))}
       </div>
       {loading ? (
-        <p className="text-muted">{common("loading")}</p>
+        <p className="text-muted-foreground">{common("loading")}</p>
       ) : leads.length === 0 ? (
         <Empty title={t("empty")} body={t("emptyBody")} />
       ) : (
@@ -76,7 +76,7 @@ export default function LeadsPage() {
               <Card className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{l.model_interest ?? t("noModel")}</p>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     {sourceT(l.source)} ·{" "}
                     {l.source === "agrodesk_guide" && l.stage === "new"
                       ? t("respondBy", { at: fmtDateTime(l.next_action_at) })

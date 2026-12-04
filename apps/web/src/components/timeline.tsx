@@ -10,7 +10,7 @@ export function Timeline({ events }: { events: LeadEvent[] }) {
   const t = useTranslations("eventType");
   const detail = useTranslations("leadDetail");
   const stageT = useTranslations("stage");
-  if (events.length === 0) return <p className="text-sm text-muted">{detail("none")}</p>;
+  if (events.length === 0) return <p className="text-sm text-muted-foreground">{detail("none")}</p>;
   return (
     <ol className="space-y-2" data-testid="timeline">
       {[...events].reverse().map((e) => (
@@ -22,12 +22,12 @@ export function Timeline({ events }: { events: LeadEvent[] }) {
                   {safeT(t, e.type)}
                 </Badge>
                 {e.type === "stage_changed" && (
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {safeStage(stageT, e.payload.from)} → {safeStage(stageT, e.payload.to)}
                   </span>
                 )}
               </div>
-              <span className="text-xs text-muted">{fmtDateTime(e.occurred_at)}</span>
+              <span className="text-xs text-muted-foreground">{fmtDateTime(e.occurred_at)}</span>
             </div>
             {typeof e.payload?.lost_reason === "string" && (
               <p className="mt-1 text-sm">{e.payload.lost_reason}</p>
