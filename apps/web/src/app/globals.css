@@ -13,3 +13,42 @@ body {
 @media (max-width: 640px) {
   button, a[role="button"] { min-height: 44px; }
 }
+
+@layer base {
+  :root {
+    --sidebar-background: 135 42% 21%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 83 36% 56%;
+    --sidebar-primary-foreground: 135 42% 10%;
+    --sidebar-accent: 135 42% 28%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 135 30% 30%;
+    --sidebar-ring: 83 50% 56%;
+    --chart-1: 135 42% 21%;
+    --chart-2: 83 36% 56%;
+    --chart-3: 42 92% 47%;
+    --chart-4: 0 63% 46%;
+    --chart-5: 220 13% 50%;
+  }
+  .dark {
+    --sidebar-background: 80 69% 3%;
+    --sidebar-foreground: 80 10% 90%;
+    --sidebar-primary: 83 50% 56%;
+    --sidebar-primary-foreground: 80 69% 5%;
+    --sidebar-accent: 80 30% 12%;
+    --sidebar-accent-foreground: 80 10% 90%;
+    --sidebar-border: 80 20% 15%;
+    --sidebar-ring: 83 50% 56%;
+    --chart-1: 83 50% 56%;
+    --chart-2: 135 42% 40%;
+    --chart-3: 42 92% 55%;
+    --chart-4: 0 63% 55%;
+    --chart-5: 220 13% 60%;
+  }
+}
+
+@layer utilities {
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
