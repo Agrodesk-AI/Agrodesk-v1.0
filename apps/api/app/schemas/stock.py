@@ -189,6 +189,13 @@ class BrowseOut(BaseModel):
     total: int
 
 
+class PriceChangeOut(BaseModel):
+    old_price: MoneyOut
+    new_price: MoneyOut
+    changed_by: str | None
+    at: datetime
+
+
 class PublicListingOut(BaseModel):
     kind: str
     brand: str

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, Camera, History, Star, Trash2 } from "lucide-react";
 import { apiJson, apiUpload, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -19,6 +19,13 @@ import { addDaysIso, fmtDay, fmtInr, todayIst } from "@/lib/money";
 import type { StockItem } from "@/lib/types";
 
 const MAX_PHOTOS = 8;
+
+interface PriceChange {
+  old_price: number;
+  new_price: number;
+  changed_by: string | null;
+  at: string;
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -43,6 +50,7 @@ export default function StockDetail() {
   const [uploading, setUploading] = useState(0);
   const [sheet, setSheet] = useState<SheetKind>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [priceHistory, setPriceHistory] = useState<PriceChange[]>([]);
   // sheet fields
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -58,7 +66,14 @@ export default function StockDetail() {
     } catch (e) {
       setError(errText(t, e, "loadFailed"));
     }
-  }, [id, t]);
+    if (isOwner) {
+      try {
+        setPriceHistory(await apiJson.get<PriceChange[]>(`/v1/stock/${id}/price-history`));
+      } catch {
+        /* non-critical */
+      }
+    }
+  }, [id, t, isOwner]);
   useEffect(() => {
     load();
   }, [load]);
@@ -254,6 +269,29 @@ export default function StockDetail() {
 
       {(s.status === "available" || s.status === "reserved") && (
         <StockMatches stockId={s.id} available={s.status === "available"} />
+      )}
+
+      {isOwner && priceHistory.length > 0 && (
+        <Card className="space-y-2 p-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <History className="h-4 w-4" /> {t("priceHistory")}
+          </h2>
+          <div className="divide-y divide-border text-sm">
+            {priceHistory.map((h, i) => (
+              <div key={i} className="flex items-center justify-between gap-2 py-1.5">
+                <div>
+                  <span className="text-muted line-through">{fmtInr(h.old_price)}</span>
+                  {" → "}
+                  <span className="font-medium">{fmtInr(h.new_price)}</span>
+                </div>
+                <div className="text-right text-xs text-muted">
+                  {h.changed_by && <span>{h.changed_by} · </span>}
+                  {fmtDateTime(h.at)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
 
       {(sheet === "reserve" || sheet === "sell") && (

@@ -13,12 +13,14 @@ from app.core.config import settings
 from app.deps.auth import require_role
 from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Customer, Lead, StockPhoto, UsedStock
+from app.models.audit import AuditLog
 from app.schemas.stock import (
     BrowseOut,
     InterestIn,
     LeadStockMatchOut,
     LinkOut,
     PhotoOut,
+    PriceChangeOut,
     PublicListingOut,
     ReserveIn,
     RevokeIn,
@@ -221,6 +223,36 @@ async def update_stock(
                 changes=ch,
             )
     return await _one(session, s.id, principal)
+
+
+@router.get("/{stock_id}/price-history", response_model=list[PriceChangeOut])
+async def price_history(
+    stock_id: UUID,
+    principal: dict = Depends(require_role("owner")),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> list[PriceChangeOut]:
+    await _get(session, stock_id)
+    rows = (
+        await session.scalars(
+            select(AuditLog)
+            .where(AuditLog.action == "stock.price", AuditLog.entity_id == stock_id)
+            .order_by(AuditLog.at.desc())
+        )
+    ).all()
+    out: list[PriceChangeOut] = []
+    for r in rows:
+        prices = (r.changes or {}).get("asking_price")
+        if not prices or len(prices) < 2:
+            continue
+        out.append(
+            PriceChangeOut(
+                old_price=prices[0],
+                new_price=prices[1],
+                changed_by=r.actor_name,
+                at=r.at,
+            )
+        )
+    return out
 
 
 @router.post("/{stock_id}/reserve", response_model=StockOut)
