@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mic, Phone, Send } from "lucide-react";
+import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mic, Phone, Send, UserCheck } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
+import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { fmtDateTime, fmtPhone, fmtTime } from "@/lib/dates";
 import { newClientKey, notifyInboxChanged, reasonText } from "@/lib/inbox";
 import { cn } from "@/lib/utils";
-import type { AgentRunDetail, InboxItem, InboxThread } from "@/lib/types";
+import type { AgentRunDetail, InboxItem, InboxThread, StaffMember } from "@/lib/types";
 
 function RunNote({ run }: { run: AgentRunDetail }) {
   const t = useTranslations("inbox");
@@ -142,6 +143,9 @@ export default function InboxThreadPage() {
   const [error, setError] = useState<string | null>(null);
   const keyRef = useRef<string | null>(null); // kept across retries of one send
   const endRef = useRef<HTMLDivElement>(null);
+  const isOwner = decodePrincipal(authStore.access)?.role === "owner";
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [showAssign, setShowAssign] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -156,6 +160,11 @@ export default function InboxThreadPage() {
     const id = window.setInterval(load, 15_000);
     return () => window.clearInterval(id);
   }, [load]);
+  // owner loads staff list for the assign dropdown
+  useEffect(() => {
+    if (!isOwner) return;
+    apiJson.get<StaffMember[]>("/v1/users").then(setStaff).catch(() => {});
+  }, [isOwner]);
   const count = th?.items.length ?? 0;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -166,6 +175,22 @@ export default function InboxThreadPage() {
     setError(null);
     try {
       await apiJson.post(`/v1/inbox/${customerId}/${action}`, {});
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      setError(errText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // assign a staff member to this chat (owner only)
+  async function assignTo(userId: string) {
+    setBusy(true);
+    setError(null);
+    setShowAssign(false);
+    try {
+      await apiJson.post(`/v1/inbox/${customerId}/assign`, { user_id: userId });
       notifyInboxChanged();
       await load();
     } catch (e) {
@@ -240,6 +265,36 @@ export default function InboxThreadPage() {
           )}
         </div>
         {th.needs_human && th.agent_enabled && <p className="text-xs text-muted">{t("resumeHint")}</p>}
+        {/* assigned-to display + owner assign dropdown */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-sm text-muted">
+            <UserCheck className="h-4 w-4" />
+            {th.owner_user_name ? t("assignedTo", { name: th.owner_user_name }) : t("unassigned")}
+          </p>
+          {isOwner && (
+            <div className="relative">
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setShowAssign((o) => !o)}
+                data-testid="assign-btn">
+                {t("assign")}
+              </Button>
+              {showAssign && (
+                <div className="absolute right-0 top-full z-40 mt-1 w-48 rounded-xl border border-border bg-surface p-1 shadow-lg"
+                  data-testid="assign-dropdown">
+                  {staff
+                    .filter((u) => u.active && (u.role === "owner" || u.role === "sales"))
+                    .map((u) => (
+                      <button key={u.id} type="button"
+                        className="w-full rounded-lg px-3 py-1.5 text-left text-sm hover:bg-black/5"
+                        onClick={() => assignTo(u.id)}>
+                        {u.name}
+                        <span className="ml-1 text-xs text-muted">({u.role})</span>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </Card>
 
       {th.items.length === 0 ? (

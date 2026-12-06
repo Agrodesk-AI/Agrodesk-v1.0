@@ -453,6 +453,7 @@ export interface InboxThreadSummary {
   lead_stage: string | null;
   needs_human: boolean;
   owner_user_id: string | null;
+  owner_user_name: string | null; // assigned staff name
   last_message: { author: InboxAuthor; text: string; at: string } | null;
   last_run: AgentRunBrief | null;
   handoff_reason: string | null;
@@ -484,6 +485,8 @@ export interface InboxThread {
   lead_stage: string | null;
   needs_human: boolean;
   agent_enabled: boolean;
+  owner_user_id: string | null; // assigned staff member
+  owner_user_name: string | null;
   window_open: boolean;
   window_closes_at: string | null;
   items: InboxItem[];

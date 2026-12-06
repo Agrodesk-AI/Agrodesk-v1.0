@@ -39,6 +39,7 @@ class ThreadSummaryOut(BaseModel):
     lead_stage: str | None
     needs_human: bool
     owner_user_id: UUID | None
+    owner_user_name: str | None = None  # name of the assigned staff member
     last_message: LastMessage | None
     last_run: RunBrief | None
     handoff_reason: str | None
@@ -70,6 +71,8 @@ class ThreadOut(BaseModel):
     lead_stage: str | None
     needs_human: bool
     agent_enabled: bool
+    owner_user_id: UUID | None = None  # assigned staff member
+    owner_user_name: str | None = None
     window_open: bool
     window_closes_at: datetime | None
     items: list[ThreadItemOut]
@@ -87,6 +90,12 @@ class ReplyIn(BaseModel):
 class ReplyOut(BaseModel):
     outbox_id: UUID
     status: str
+
+
+class AssignIn(BaseModel):
+    """Assign a staff member to this chat thread."""
+
+    user_id: UUID
 
 
 class OwnershipOut(BaseModel):

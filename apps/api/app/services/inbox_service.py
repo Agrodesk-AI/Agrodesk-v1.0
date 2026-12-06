@@ -216,6 +216,13 @@ async def list_threads(s: AsyncSession, *, view: str, limit: int = 50) -> list[d
         ).all()
     }
 
+    # resolve owner names for assigned-to display
+    owner_ids = {ld.owner_user_id for ld in leads.values() if ld.owner_user_id}
+    owner_names: dict[UUID, str] = {}
+    if owner_ids:
+        for u in (await s.scalars(select(User).where(User.id.in_(owner_ids)))).all():
+            owner_names[u.id] = u.name
+
     out = []
     for conv, cust in rows:
         lead = leads.get(cust.id)
@@ -231,6 +238,9 @@ async def list_threads(s: AsyncSession, *, view: str, limit: int = 50) -> list[d
                 "lead_stage": lead.stage if lead else None,
                 "needs_human": bool(lead and lead.needs_human),
                 "owner_user_id": lead.owner_user_id if lead else None,
+                "owner_user_name": owner_names.get(lead.owner_user_id)
+                if lead and lead.owner_user_id
+                else None,
                 "last_message": {
                     "author": author_of(m)[0],
                     "text": _text(m)[:200],
@@ -341,6 +351,13 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
         )
     items.sort(key=lambda i: i["at"])
 
+    # resolve assigned staff name
+    owner_name = None
+    if lead and lead.owner_user_id:
+        owner = await s.scalar(select(User).where(User.id == lead.owner_user_id))
+        if owner:
+            owner_name = owner.name
+
     is_open, closes = window(conv, now)
     return {
         "customer_id": cust.id,
@@ -352,6 +369,8 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
         "lead_stage": lead.stage if lead else None,
         "needs_human": bool(lead and lead.needs_human),
         "agent_enabled": bool(settings.agent_enabled and dealer and dealer.agent_enabled),
+        "owner_user_id": lead.owner_user_id if lead else None,
+        "owner_user_name": owner_name,
         "window_open": is_open,
         "window_closes_at": closes,
         "items": items,
@@ -391,6 +410,29 @@ async def resume_agent(s: AsyncSession, customer_id: UUID, *, user_id: UUID) -> 
         await _event(s, lead, "agent_resumed", user_id, now)
     # Handing back means the open handoff is no longer a to-do for a human.
     await _close_handoff_tasks(s, lead, status="skipped", outcome=None, now=now)
+    await s.flush()
+    return lead
+
+
+async def assign(s: AsyncSession, customer_id: UUID, *, assignee_id: UUID, actor_id: UUID) -> Lead:
+    """Assign a staff member to this customer's chat thread (owner only)."""
+    lead = await open_lead(s, customer_id)
+    if lead is None:
+        raise InboxError(409, "no_open_lead")
+    assignee = await s.scalar(select(User).where(User.id == assignee_id))
+    if assignee is None or not assignee.active:
+        raise InboxError(404, "user_not_found")
+    if assignee.role not in ("owner", "sales"):
+        raise InboxError(422, "user_not_inbox_role")
+    now = datetime.now(UTC)
+    lead.owner_user_id = assignee_id
+    await _event(s, lead, "chat_assigned", actor_id, now, assigned_to=str(assignee_id))
+    # reassign open handoff tasks to the new owner
+    await s.execute(
+        update(Task)
+        .where(Task.lead_id == lead.id, Task.type == "agent_handoff", Task.status == "pending")
+        .values(user_id=assignee_id)
+    )
     await s.flush()
     return lead
 

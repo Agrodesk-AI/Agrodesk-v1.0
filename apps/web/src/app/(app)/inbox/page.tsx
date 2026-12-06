@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Bot, Clock, Hand, MessagesSquare } from "lucide-react";
+import { Bot, Clock, Hand, MessagesSquare, UserCheck } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -39,6 +39,9 @@ function ThreadRow({ th }: { th: InboxThreadSummary }) {
           )}
           {th.needs_human && th.handoff_reason && (
             <Badge>{reasonText(t, th.handoff_reason)}</Badge>
+          )}
+          {th.owner_user_name && (
+            <Badge tone="primary"><UserCheck className="mr-1 inline h-3 w-3" />{th.owner_user_name}</Badge>
           )}
           {th.opted_out ? (
             <Badge tone="dead">{t("optedOut")}</Badge>

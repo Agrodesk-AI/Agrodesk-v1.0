@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
 from app.schemas.inbox import (
+    AssignIn,
     InboxSummaryOut,
     OwnershipOut,
     ReplyIn,
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/v1/inbox", tags=["inbox"])
 
 # Same people who work leads; service/recovery staff don't run sales chats.
 staff = require_role("owner", "sales")
+owner = require_role("owner")
 
 
 def _raise(e: inbox_service.InboxError):
@@ -73,6 +75,23 @@ async def reply(
     except inbox_service.InboxError as e:
         _raise(e)
     return ReplyOut(outbox_id=row.id, status=row.status)
+
+
+@router.post("/{customer_id}/assign", response_model=OwnershipOut)
+async def assign(
+    customer_id: UUID,
+    body: AssignIn,
+    principal: dict = Depends(owner),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> OwnershipOut:
+    """Owner assigns a staff member to handle this chat thread."""
+    try:
+        lead = await inbox_service.assign(
+            session, customer_id, assignee_id=body.user_id, actor_id=UUID(principal["user_id"])
+        )
+    except inbox_service.InboxError as e:
+        _raise(e)
+    return OwnershipOut(lead_id=lead.id, needs_human=lead.needs_human)
 
 
 @router.post("/{customer_id}/take-over", response_model=OwnershipOut)
