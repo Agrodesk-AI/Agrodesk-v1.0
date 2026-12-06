@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Camera, History, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, History, Star, Trash2 } from "lucide-react";
 import { apiJson, apiUpload, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -242,6 +242,17 @@ export default function StockDetail() {
         )}
         {s.withdrawn_reason && <Row label={t("withdrawReason")}>{s.withdrawn_reason}</Row>}
       </Card>
+      {/* Ageing alert for items sitting 90+ days */}
+      {s.days_in_stock >= 90 && (s.status === "available" || s.status === "reserved") && (
+        <Card className="flex items-start gap-3 border-danger/30 bg-danger/5 p-3">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+          <div className="text-sm">
+            <p className="font-medium text-danger">{t("ageAlert", { n: s.days_in_stock })}</p>
+            <p className="text-muted">{t("ageHint")}</p>
+          </div>
+        </Card>
+      )}
+
       {s.description && <p className="text-sm">{s.description}</p>}
 
       {error && <p className="text-sm text-danger">{error}</p>}

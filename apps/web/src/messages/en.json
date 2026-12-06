@@ -913,7 +913,15 @@
       "invalid_phone": "Check the phone number.",
       "purchase_price_owner_only": "Only the owner can set the bought-for price."
     },
-    "leadsFit": "{n, plural, one {# lead} other {# leads}}"
+    "leadsFit": "{n, plural, one {# lead} other {# leads}}",
+    "ageing": "Ageing",
+    "ageAll": "All",
+    "age_fresh": "0–30 d ({n})",
+    "age_mid": "31–60 d ({n})",
+    "age_old": "61–90 d ({n})",
+    "age_critical": "90+ d ({n})",
+    "ageAlert": "In stock {n} days — consider a price drop.",
+    "ageHint": "Items over 90 days tend to sell faster after a 5–10% price cut."
   },
   "noteKind": {
     "agent_handoff": "Mitra handed the chat to staff",

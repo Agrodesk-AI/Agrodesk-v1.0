@@ -16,11 +16,13 @@ import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import { fmtInr } from "@/lib/money";
-import type { StockCondition, StockItem, StockKind, StockSummary } from "@/lib/types";
+import type { AgeingBuckets, StockCondition, StockItem, StockKind, StockSummary } from "@/lib/types";
 
 type View = "open" | "sold" | "withdrawn";
+type AgedFilter = "all" | keyof AgeingBuckets;
 const CONDITIONS: StockCondition[] = ["excellent", "good", "fair", "needs_work"];
 const AGED = 90;
+const BUCKET_KEYS: (keyof AgeingBuckets)[] = ["fresh", "mid", "old", "critical"];
 
 function specLine(s: Pick<StockItem, "year" | "hours" | "hp">, t: (k: string, v?: Record<string, number>) => string) {
   return [
@@ -156,6 +158,7 @@ export default function StockPage() {
   const t = useTranslations("stock");
   const common = useTranslations("common");
   const [view, setView] = useState<View>("open");
+  const [aged, setAged] = useState<AgedFilter>("all");
   const [items, setItems] = useState<StockItem[] | null>(null);
   const [summary, setSummary] = useState<StockSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -164,16 +167,17 @@ export default function StockPage() {
   const load = useCallback(async () => {
     setError(null);
     try {
+      const qs = aged !== "all" ? `&aged=${aged}` : "";
       const [s, list] = await Promise.all([
         apiJson.get<StockSummary>("/v1/stock/summary"),
-        apiJson.get<StockItem[]>(`/v1/stock?view=${view}`),
+        apiJson.get<StockItem[]>(`/v1/stock?view=${view}${qs}`),
       ]);
       setSummary(s);
       setItems(list);
     } catch (e) {
       setError(e instanceof ApiError && e.status === 403 ? t("noAccess") : t("loadFailed"));
     }
-  }, [view, t]);
+  }, [view, aged, t]);
   useEffect(() => {
     setItems(null);
     load();
@@ -215,9 +219,21 @@ export default function StockPage() {
 
       <div className="flex gap-2">
         {(["open", "sold", "withdrawn"] as View[]).map((v) => (
-          <Chip key={v} active={view === v} onClick={() => setView(v)}>{t(`view.${v}`)}</Chip>
+          <Chip key={v} active={view === v} onClick={() => { setView(v); setAged("all"); }}>{t(`view.${v}`)}</Chip>
         ))}
       </div>
+
+      {/* Ageing bucket filter — only for open stock */}
+      {view === "open" && summary && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("ageing")}>
+          <Chip active={aged === "all"} onClick={() => setAged("all")}>{t("ageAll")}</Chip>
+          {BUCKET_KEYS.map((k) => (
+            <Chip key={k} active={aged === k} onClick={() => setAged(k)}>
+              {t(`age_${k}`, { n: summary.ageing[k] })}
+            </Chip>
+          ))}
+        </div>
+      )}
 
       {items === null && <p className="text-muted">{common("loading")}</p>}
       {items && items.length === 0 && <Empty title={t("empty")} body={t("emptyBody")} />}

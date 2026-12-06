@@ -93,11 +93,21 @@ class StockOut(BaseModel):
     match_count: int | None = None  # open leads that fit (available items only)
 
 
+class AgeingBuckets(BaseModel):
+    """Count of open stock items per ageing band."""
+
+    fresh: int  # 0-30 days
+    mid: int  # 31-60 days
+    old: int  # 61-90 days
+    critical: int  # 90+ days
+
+
 class StockSummaryOut(BaseModel):
     available: int
     reserved: int
     stock_value: MoneyOut
     aged_90: int
+    ageing: AgeingBuckets  # breakdown by ageing band
     sold_this_month: int
     sold_value_this_month: MoneyOut
 

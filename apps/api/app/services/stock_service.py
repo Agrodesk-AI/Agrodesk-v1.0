@@ -235,10 +235,14 @@ def days_in_stock(stock: UsedStock, today: date) -> int:
 
 
 async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None = None) -> dict:
+    """Stock totals including ageing buckets for open items."""
     today = today_ist(now)
     month_start = datetime.combine(today.replace(day=1), datetime.min.time(), tzinfo=IST)
     aged_cutoff = today - timedelta(days=AGED_DAYS)
     is_open = UsedStock.status.in_(OPEN)
+    cut_30 = today - timedelta(days=30)
+    cut_60 = today - timedelta(days=60)
+    cut_90 = today - timedelta(days=90)
     r = (
         await session.execute(
             select(
@@ -253,6 +257,15 @@ async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None =
                     ),
                     0,
                 ),
+                # ageing buckets (open items only)
+                func.count().filter(is_open, UsedStock.acquired_on > cut_30),
+                func.count().filter(
+                    is_open, UsedStock.acquired_on <= cut_30, UsedStock.acquired_on > cut_60
+                ),
+                func.count().filter(
+                    is_open, UsedStock.acquired_on <= cut_60, UsedStock.acquired_on > cut_90
+                ),
+                func.count().filter(is_open, UsedStock.acquired_on <= cut_90),
             ).where(UsedStock.dealer_id == dealer_id)
         )
     ).one()
@@ -261,6 +274,7 @@ async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None =
         "reserved": r[1],
         "stock_value": Decimal(r[2]),
         "aged_90": r[3],
+        "ageing": {"fresh": r[6], "mid": r[7], "old": r[8], "critical": r[9]},
         "sold_this_month": r[4],
         "sold_value_this_month": Decimal(r[5]),
     }

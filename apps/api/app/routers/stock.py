@@ -1,5 +1,6 @@
 """Used stock (owner + sales) and signed media delivery."""
 
+from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -146,13 +147,32 @@ async def stock_summary(
     return StockSummaryOut(**await stock_service.summary(session, dealer_id))
 
 
+def _apply_ageing_filter(q, bucket: str):
+    """Filter stock query by ageing bucket based on days since acquired."""
+    today = today_ist()
+    cut_30 = today - timedelta(days=30)
+    cut_60 = today - timedelta(days=60)
+    cut_90 = today - timedelta(days=90)
+    if bucket == "fresh":
+        q = q.where(UsedStock.acquired_on > cut_30)
+    elif bucket == "mid":
+        q = q.where(UsedStock.acquired_on <= cut_30, UsedStock.acquired_on > cut_60)
+    elif bucket == "old":
+        q = q.where(UsedStock.acquired_on <= cut_60, UsedStock.acquired_on > cut_90)
+    elif bucket == "critical":
+        q = q.where(UsedStock.acquired_on <= cut_90)
+    return q
+
+
 @router.get("", response_model=list[StockOut])
 async def list_stock(
     view: Literal["open", "sold", "withdrawn", "all"] = "open",
     kind: Literal["tractor", "implement"] | None = None,
+    aged: Literal["fresh", "mid", "old", "critical"] | None = None,
     principal: dict = Depends(stock_staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> list[StockOut]:
+    """List stock with optional ageing-bucket filter (open view only)."""
     q = _query()
     if view == "open":
         q = q.where(UsedStock.status.in_(stock_service.OPEN)).order_by(UsedStock.acquired_on)
@@ -162,6 +182,8 @@ async def list_stock(
         q = q.order_by(UsedStock.updated_at.desc())
     if kind:
         q = q.where(UsedStock.kind == kind)
+    if aged:
+        q = _apply_ageing_filter(q, aged)
     rows = (await session.execute(q.limit(300))).all()
     return await _outs(session, rows, principal)
 

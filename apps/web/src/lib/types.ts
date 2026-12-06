@@ -415,11 +415,20 @@ export interface StockItem {
   match_count?: number | null;
 }
 
+/** Count of open stock items per ageing band. */
+export interface AgeingBuckets {
+  fresh: number;  // 0-30 days
+  mid: number;    // 31-60 days
+  old: number;    // 61-90 days
+  critical: number; // 90+ days
+}
+
 export interface StockSummary {
   available: number;
   reserved: number;
   stock_value: string;
   aged_90: number;
+  ageing: AgeingBuckets;
   sold_this_month: number;
   sold_value_this_month: string;
 }
