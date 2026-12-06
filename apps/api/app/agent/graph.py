@@ -233,7 +233,11 @@ def build_graph(
         lead = await toolbox.ensure_lead()
         lead.needs_human = True
         await session.flush()
-        await toolbox.create_task(lead, reason=state.get("reason") or "unspecified")
+        reason = state.get("reason") or "unspecified"
+        await toolbox.create_task(lead, reason=reason)
+        await toolbox.notify_handoff(
+            lead, reason=reason, message_id=state["message_id"]
+        )
         return {"outcome": "handoff", "lead_id": str(lead.id), "trace": ["handoff"]}
 
     g = StateGraph(AgentState)

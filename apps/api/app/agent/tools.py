@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models import Customer, Dealer, Lead, LeadEvent, Task, UsedStock, User
 from app.services import kb_service, outbox_service
 from app.services.stock_match_service import fmt_inr
@@ -157,6 +158,33 @@ class Toolbox:
         )
         await self._s.flush()
         return task
+
+    async def notify_handoff(
+        self, lead: Lead, *, reason: str, message_id: str
+    ) -> None:
+        """Send a WhatsApp ping to the lead owner when Mitra hands off."""
+        if lead.owner_user_id is None:
+            return
+        owner = await self._s.scalar(
+            select(User).where(User.id == lead.owner_user_id)
+        )
+        if owner is None or not owner.active:
+            return
+        lang = self._dealer.default_language or "en"
+        await outbox_service.enqueue_to_user(
+            self._s,
+            dealer_id=self.dealer_id,
+            user_id=owner.id,
+            template_name="staff_handoff_ping_v1",
+            template_vars={
+                "name": owner.name,
+                "customer": self._customer.name or self._customer.phone,
+                "reason": reason,
+                "language": lang,
+            },
+            idempotency_key=f"handoff_ping:{message_id}",
+            from_phone=settings.platform_whatsapp_number,
+        )
 
     async def suggest_stock(self, lead: Lead) -> str | None:
         """Return a formatted stock suggestion block if matching items exist."""
