@@ -438,9 +438,7 @@ async def share(
     return link, row
 
 
-async def revoke(
-    s: AsyncSession, *, lead: Lead, stock: UsedStock, user_id: UUID
-) -> LeadStockLink:
+async def revoke(s: AsyncSession, *, lead: Lead, stock: UsedStock, user_id: UUID) -> LeadStockLink:
     link = await s.scalar(
         select(LeadStockLink).where(
             LeadStockLink.lead_id == lead.id, LeadStockLink.stock_id == stock.id
@@ -571,9 +569,7 @@ async def browse(
     total = await s.scalar(select(func.count()).select_from(q.subquery()))
 
     rows = (
-        await s.execute(
-            q.order_by(UsedStock.created_at.desc()).offset(offset).limit(limit)
-        )
+        await s.execute(q.order_by(UsedStock.created_at.desc()).offset(offset).limit(limit))
     ).all()
 
     stock_ids = [r[0].id for r in rows]

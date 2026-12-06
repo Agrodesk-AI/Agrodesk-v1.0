@@ -235,9 +235,7 @@ def build_graph(
         await session.flush()
         reason = state.get("reason") or "unspecified"
         await toolbox.create_task(lead, reason=reason)
-        await toolbox.notify_handoff(
-            lead, reason=reason, message_id=state["message_id"]
-        )
+        await toolbox.notify_handoff(lead, reason=reason, message_id=state["message_id"])
         return {"outcome": "handoff", "lead_id": str(lead.id), "trace": ["handoff"]}
 
     g = StateGraph(AgentState)

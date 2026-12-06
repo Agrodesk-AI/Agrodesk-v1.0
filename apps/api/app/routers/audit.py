@@ -72,23 +72,23 @@ async def export_audit(
     q = select(AuditLog).where(AuditLog.dealer_id == UUID(principal["dealer_id"]))
     if category != "all":
         q = q.where(AuditLog.action.in_(CATEGORIES[category]))
-    rows = (
-        await session.scalars(q.order_by(AuditLog.at.desc()).limit(EXPORT_LIMIT))
-    ).all()
+    rows = (await session.scalars(q.order_by(AuditLog.at.desc()).limit(EXPORT_LIMIT))).all()
 
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(CSV_COLS)
     for r in rows:
-        w.writerow([
-            r.at.isoformat(),
-            r.actor_name or "",
-            r.actor_role or "",
-            r.action,
-            r.entity_type,
-            r.entity_label or "",
-            _changes_text(r.changes),
-        ])
+        w.writerow(
+            [
+                r.at.isoformat(),
+                r.actor_name or "",
+                r.actor_role or "",
+                r.action,
+                r.entity_type,
+                r.entity_label or "",
+                _changes_text(r.changes),
+            ]
+        )
     buf.seek(0)
     return StreamingResponse(
         buf,

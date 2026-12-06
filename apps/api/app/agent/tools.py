@@ -159,15 +159,11 @@ class Toolbox:
         await self._s.flush()
         return task
 
-    async def notify_handoff(
-        self, lead: Lead, *, reason: str, message_id: str
-    ) -> None:
+    async def notify_handoff(self, lead: Lead, *, reason: str, message_id: str) -> None:
         """Send a WhatsApp ping to the lead owner when Mitra hands off."""
         if lead.owner_user_id is None:
             return
-        owner = await self._s.scalar(
-            select(User).where(User.id == lead.owner_user_id)
-        )
+        owner = await self._s.scalar(select(User).where(User.id == lead.owner_user_id))
         if owner is None or not owner.active:
             return
         lang = self._dealer.default_language or "en"
