@@ -98,6 +98,13 @@ class ConversionFunnelOut(BaseModel):
     avg_days_to_close: float | None  # avg days from creation to won_at
 
 
+class SourceBreakdownOut(BaseModel):
+    period_days: int | None  # None = all time
+    sources: list[SourceCount]
+    total: int
+    top_source: str | None  # source with highest count, None if no leads
+
+
 class BriefSettingsOut(BaseModel):
     enabled: bool
     time: str  # "HH:MM", IST

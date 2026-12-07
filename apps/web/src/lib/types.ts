@@ -247,6 +247,13 @@ export interface ConversionFunnel {
   avg_days_to_close: number | null;
 }
 
+export interface SourceBreakdown {
+  period_days: number | null;
+  sources: { source: string; count: number }[];
+  total: number;
+  top_source: string | null;
+}
+
 export interface BriefSettings {
   enabled: boolean;
   time: string;

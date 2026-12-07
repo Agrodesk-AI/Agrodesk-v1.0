@@ -23,6 +23,7 @@ from app.schemas.dashboard import (
     GuideLeadOut,
     GuideStats,
     OverdueLeadOut,
+    SourceBreakdownOut,
     SourceCount,
     StaffRow,
     StageCount,
@@ -284,9 +285,9 @@ async def conversion_funnel(
     win_rate = round(won / closed, 3) if closed else None
 
     # Avg days from creation to won_at for won leads in the period
-    avg_q = select(
-        func.avg(func.extract("epoch", Lead.won_at - Lead.created_at) / 86400)
-    ).where(Lead.dealer_id == dealer_id, Lead.stage == "won", Lead.won_at.is_not(None))
+    avg_q = select(func.avg(func.extract("epoch", Lead.won_at - Lead.created_at) / 86400)).where(
+        Lead.dealer_id == dealer_id, Lead.stage == "won", Lead.won_at.is_not(None)
+    )
     if period_days is not None:
         avg_q = avg_q.where(Lead.created_at >= now - timedelta(days=period_days))
     avg_raw = await session.scalar(avg_q)
@@ -301,3 +302,22 @@ async def conversion_funnel(
         win_rate=win_rate,
         avg_days_to_close=avg_days,
     )
+
+
+async def source_breakdown(
+    session: AsyncSession,
+    dealer_id: UUID,
+    period_days: int | None = None,
+    now: datetime | None = None,
+) -> SourceBreakdownOut:
+    """Lead count per source for a given period."""
+    now = now or datetime.now(UTC)
+    q = select(Lead.source, func.count()).where(Lead.dealer_id == dealer_id)
+    if period_days is not None:
+        cutoff = now - timedelta(days=period_days)
+        q = q.where(Lead.created_at >= cutoff)
+    rows = (await session.execute(q.group_by(Lead.source).order_by(func.count().desc()))).all()
+    sources = [SourceCount(source=src, count=n) for src, n in rows]
+    total = sum(s.count for s in sources)
+    top = sources[0].source if sources else None
+    return SourceBreakdownOut(period_days=period_days, sources=sources, total=total, top_source=top)

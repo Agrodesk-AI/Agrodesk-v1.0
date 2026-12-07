@@ -516,6 +516,8 @@
     "total": "Total",
     "winRate": "Win rate",
     "avgClose": "Avg close",
+    "sourceTitle": "Lead sources",
+    "topSource": "Top source",
     "briefTitle": "Morning WhatsApp brief",
     "briefBody": "Today's numbers on your WhatsApp every morning.",
     "on": "On",

@@ -19,6 +19,7 @@ from app.schemas.dashboard import (
     DashboardOut,
     DealerProfileIn,
     DealerProfileOut,
+    SourceBreakdownOut,
 )
 from app.security.phone import normalize_phone
 from app.services import audit_service, brief_service, dashboard_service
@@ -57,6 +58,19 @@ async def conversion_funnel(
     """Lead conversion funnel with counts per stage and win rate."""
     days = None if period == "all" else int(period)
     return await dashboard_service.conversion_funnel(
+        session, UUID(principal["dealer_id"]), period_days=days
+    )
+
+
+@router.get("/analytics/sources", response_model=SourceBreakdownOut)
+async def source_breakdown(
+    period: Literal["7", "30", "90", "all"] = "30",
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> SourceBreakdownOut:
+    """Lead counts per source with period filter."""
+    days = None if period == "all" else int(period)
+    return await dashboard_service.source_breakdown(
         session, UUID(principal["dealer_id"]), period_days=days
     )
 

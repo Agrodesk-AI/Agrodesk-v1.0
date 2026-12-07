@@ -12,7 +12,8 @@ import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { fmtInr } from "@/lib/money";
 import { Chip } from "@/components/ui/chip";
-import type { ConversionFunnel, Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, StockSummary } from "@/lib/types";
+import { PieChart } from "lucide-react";
+import type { ConversionFunnel, Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, SourceBreakdown, StockSummary } from "@/lib/types";
 
 function Tile({
   label,
@@ -129,6 +130,69 @@ function FunnelCard() {
               <span>
                 <span className="text-muted">{t("avgClose")}: </span>
                 <span className="font-medium">{funnel.avg_days_to_close}d</span>
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/** Lead source breakdown with period selector. */
+function SourceCard() {
+  const t = useTranslations("dashboard");
+  const source = useTranslations("source");
+  const [period, setPeriod] = useState<string>("30");
+  const [data, setData] = useState<SourceBreakdown | null>(null);
+
+  useEffect(() => {
+    apiJson
+      .get<SourceBreakdown>(`/v1/dealer/analytics/sources?period=${period}`)
+      .then(setData)
+      .catch(() => {});
+  }, [period]);
+
+  const max = data ? Math.max(1, ...data.sources.map((s) => s.count)) : 1;
+
+  return (
+    <Card className="space-y-3" data-testid="source-card">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-medium">
+          <PieChart className="h-4 w-4" /> {t("sourceTitle")}
+        </h2>
+        <div className="flex gap-1">
+          {PERIODS.map((p) => (
+            <Chip key={p} active={period === p} onClick={() => setPeriod(p)}>
+              {p === "all" ? t("allTime") : t("days", { n: p })}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      {data && (
+        <>
+          <ul className="space-y-1.5" aria-label="sources">
+            {data.sources.map((s) => (
+              <li key={s.source}
+                className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
+                <span className="truncate text-muted">{source(s.source)}</span>
+                <span className="h-3 rounded-r bg-black/5">
+                  <span className="block h-3 rounded-r bg-primary"
+                    style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
+                </span>
+                <span className="text-right tabular-nums">{s.count}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <span>
+              <span className="text-muted">{t("total")}: </span>
+              <span className="font-medium">{data.total}</span>
+            </span>
+            {data.top_source && (
+              <span>
+                <span className="text-muted">{t("topSource")}: </span>
+                <span className="font-medium">{source(data.top_source)}</span>
               </span>
             )}
           </div>
@@ -475,6 +539,8 @@ export default function DashboardPage() {
         </Card>
 
         <FunnelCard />
+
+        <SourceCard />
 
         <Card className="space-y-3" data-testid="staff-card">
           <h2 className="font-medium">{t("teamTitle")}</h2>
