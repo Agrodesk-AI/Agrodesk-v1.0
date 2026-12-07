@@ -824,6 +824,8 @@
     "title": "Used stock",
     "add": "Add stock",
     "addAndPhotos": "Add, then photos",
+    "import": "Import CSV",
+    "importDone": "Imported {n} items, {e} errors.",
     "noAccess": "Only the owner and sales can see used stock.",
     "loadFailed": "Couldn't load. Try again.",
     "saveFailed": "Couldn't save. Try again.",

@@ -206,6 +206,16 @@ class PriceChangeOut(BaseModel):
     at: datetime
 
 
+class BulkImportRowError(BaseModel):
+    row: int
+    error: str
+
+
+class BulkImportOut(BaseModel):
+    created: int
+    errors: list[BulkImportRowError]
+
+
 class PublicListingOut(BaseModel):
     kind: str
     brand: str

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ImageOff, Plus, Tractor, Users } from "lucide-react";
-import { apiJson, ApiError, mediaUrl } from "@/lib/api";
+import { AlertTriangle, ImageOff, Plus, Tractor, Upload, Users } from "lucide-react";
+import { apiJson, apiFormUpload, ApiError, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -154,15 +154,20 @@ function AddSheet({ onClose }: { onClose(): void }) {
   );
 }
 
+interface ImportResult { created: number; errors: { row: number; error: string }[] }
+
 export default function StockPage() {
   const t = useTranslations("stock");
   const common = useTranslations("common");
+  const isOwner = decodePrincipal(authStore.access)?.role === "owner";
   const [view, setView] = useState<View>("open");
   const [aged, setAged] = useState<AgedFilter>("all");
   const [items, setItems] = useState<StockItem[] | null>(null);
   const [summary, setSummary] = useState<StockSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const csvRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -183,6 +188,22 @@ export default function StockPage() {
     load();
   }, [load]);
 
+  async function importCsv(file: File) {
+    setImportMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await apiFormUpload<ImportResult>("/v1/stock/import", fd);
+      const msg = t("importDone", { n: r.created, e: r.errors.length });
+      setImportMsg(msg);
+      await load();
+    } catch (e) {
+      setImportMsg(e instanceof ApiError ? errText(t, e) : t("loadFailed"));
+    } finally {
+      if (csvRef.current) csvRef.current.value = "";
+    }
+  }
+
   if (error) return <p className="text-danger">{error}</p>;
 
   return (
@@ -191,9 +212,20 @@ export default function StockPage() {
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <Tractor className="h-5 w-5" /> {t("title")}
         </h1>
-        <Button size="sm" onClick={() => setAdding(true)} data-testid="add-stock">
-          <Plus className="h-4 w-4" /> {t("add")}
-        </Button>
+        <div className="flex items-center gap-2">
+          {isOwner && (
+            <>
+              <input ref={csvRef} type="file" accept=".csv" className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); }} />
+              <Button size="sm" variant="outline" onClick={() => csvRef.current?.click()} data-testid="import-stock">
+                <Upload className="h-4 w-4" /> {t("import")}
+              </Button>
+            </>
+          )}
+          <Button size="sm" onClick={() => setAdding(true)} data-testid="add-stock">
+            <Plus className="h-4 w-4" /> {t("add")}
+          </Button>
+        </div>
       </header>
 
       {summary && (
@@ -210,6 +242,9 @@ export default function StockPage() {
             </Card>
           ))}
         </div>
+      )}
+      {importMsg && (
+        <p className="rounded-xl bg-primary/10 p-2 text-sm text-primary">{importMsg}</p>
       )}
       {summary && summary.aged_90 > 0 && (
         <p className="flex items-center gap-2 rounded-xl bg-danger/10 p-2 text-sm text-danger">

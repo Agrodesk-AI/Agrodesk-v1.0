@@ -17,6 +17,7 @@ from app.models import Customer, Lead, StockPhoto, UsedStock
 from app.models.audit import AuditLog
 from app.schemas.stock import (
     BrowseOut,
+    BulkImportOut,
     InterestIn,
     LeadStockMatchOut,
     LinkOut,
@@ -42,6 +43,7 @@ router = APIRouter(prefix="/v1/stock", tags=["stock"])
 media_router = APIRouter(prefix="/v1/media", tags=["media"])
 public_router = APIRouter(prefix="/v1/public", tags=["public"])
 stock_staff = require_role("owner", "sales")
+stock_owner = require_role("owner")
 
 Reserved = aliased(Customer)
 Sold = aliased(Customer)
@@ -202,6 +204,26 @@ async def create_stock(
     except ServiceError as e:
         _raise(e)
     return await _one(session, s.id, principal)
+
+
+@router.post("/import", response_model=BulkImportOut)
+async def import_stock(
+    file: UploadFile = File(...),
+    principal: dict = Depends(stock_owner),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> BulkImportOut:
+    """Bulk-import stock items from a CSV file (owner only)."""
+    raw = await file.read()
+    if len(raw) > 2 * 1024 * 1024:
+        raise HTTPException(413, "file_too_large")
+    dealer_id, user_id = _ids(principal)
+    result = await stock_service.bulk_import(
+        session,
+        dealer_id=dealer_id,
+        actor_id=user_id,
+        raw_csv=raw,
+    )
+    return BulkImportOut(**result)
 
 
 @router.get("/{stock_id}", response_model=StockOut)
