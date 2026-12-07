@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from packages.channels.whatsapp import get_provider
 
 from app.core.config import settings
@@ -10,6 +10,18 @@ from app.services import message_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/webhooks", tags=["webhooks"])
+
+
+@router.get("/whatsapp")
+async def whatsapp_verify(
+    mode: str = Query("", alias="hub.mode"),
+    token: str = Query("", alias="hub.verify_token"),
+    challenge: str = Query("", alias="hub.challenge"),
+) -> Response:
+    """Cloud API webhook verification handshake."""
+    if mode == "subscribe" and token == settings.whatsapp_verify_token:
+        return Response(content=challenge, media_type="text/plain")
+    raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_verify_token")
 
 
 @router.post("/whatsapp")

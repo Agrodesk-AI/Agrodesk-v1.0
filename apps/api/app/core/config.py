@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     stale_lead_days: int = 14
     whatsapp_provider: str = "fake"
     whatsapp_webhook_secret: str = "dev-whatsapp-secret"
+    whatsapp_phone_number_id: str = ""  # Cloud API: phone number ID from Meta dashboard
+    whatsapp_access_token: str = ""  # Cloud API: system user permanent token
+    whatsapp_verify_token: str = ""  # Cloud API: webhook verification token
     whatsapp_session_window_hours: int = 24
     outbox_max_attempts: int = 6
     # Agrodesk's own WA number: staff messages (owner brief) come from us, not the dealer.
