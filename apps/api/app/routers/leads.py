@@ -13,8 +13,10 @@ from app.schemas.lead import (
     LeadTransitionOut,
     LeadUpdateIn,
     QuickAddLeadIn,
+    ScheduleFollowUpIn,
+    ScheduleFollowUpOut,
 )
-from app.services import lead_service
+from app.services import lead_service, task_service
 
 router = APIRouter(prefix="/v1/leads", tags=["leads"])
 
@@ -158,6 +160,32 @@ async def transition(
     except lead_service.NextActionRequired:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "next_action_required") from None
     return LeadTransitionOut(lead=_out(lead), event=_event_out(ev))
+
+
+@router.post(
+    "/{lead_id}/follow-up",
+    response_model=ScheduleFollowUpOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def schedule_follow_up(
+    lead_id: UUID,
+    body: ScheduleFollowUpIn,
+    principal: dict = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> ScheduleFollowUpOut:
+    """Schedule or reschedule a manual follow-up reminder for a lead."""
+    lead = await lead_service.get(session, lead_id)
+    if lead is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    if lead.stage in {"won", "lost"}:
+        raise HTTPException(status.HTTP_409_CONFLICT, "lead_closed")
+    task = await task_service.schedule_follow_up(
+        session,
+        lead=lead,
+        actor_id=UUID(principal["user_id"]),
+        due_at=body.date,
+    )
+    return ScheduleFollowUpOut(lead=_out(lead), task_id=task.id)
 
 
 @router.get("/{lead_id}/events", response_model=list[LeadEventOut])

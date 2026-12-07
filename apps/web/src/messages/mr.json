@@ -95,7 +95,11 @@
     "moveStage": "टप्पा बदला",
     "mitraHandedOff": "मित्रने हे चॅट तुमच्याकडे दिले",
     "whatsappChat": "WhatsApp चॅट",
-    "openChat": "चॅट उघडा"
+    "openChat": "चॅट उघडा",
+    "followUp": "फॉलो-अप रिमाइंडर",
+    "currentFollowUp": "सध्याचे: {date}",
+    "schedule": "शेड्यूल",
+    "followUpSet": "फॉलो-अप शेड्यूल झाले!"
   },
   "transition": {
     "title": "टप्पा बदला",

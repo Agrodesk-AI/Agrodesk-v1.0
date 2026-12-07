@@ -95,7 +95,11 @@
     "moveStage": "स्टेज बदलें",
     "mitraHandedOff": "मित्र ने यह चैट आपको सौंपी",
     "whatsappChat": "WhatsApp चैट",
-    "openChat": "चैट खोलें"
+    "openChat": "चैट खोलें",
+    "followUp": "फॉलो-अप रिमाइंडर",
+    "currentFollowUp": "वर्तमान: {date}",
+    "schedule": "शेड्यूल",
+    "followUpSet": "फॉलो-अप शेड्यूल हो गया!"
   },
   "transition": {
     "title": "स्टेज बदलें",

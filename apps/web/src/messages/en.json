@@ -95,7 +95,11 @@
     "moveStage": "Move stage",
     "mitraHandedOff": "Mitra handed this chat to you",
     "whatsappChat": "WhatsApp chat",
-    "openChat": "Open chat"
+    "openChat": "Open chat",
+    "followUp": "Follow-up reminder",
+    "currentFollowUp": "Current: {date}",
+    "schedule": "Schedule",
+    "followUpSet": "Follow-up scheduled!"
   },
   "transition": {
     "title": "Move stage",
