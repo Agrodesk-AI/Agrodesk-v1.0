@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, IndianRupee, Plus } from "lucide-react";
-import { apiJson, ApiError } from "@/lib/api";
+import { AlertTriangle, Download, IndianRupee, Plus } from "lucide-react";
+import { apiJson, apiRaw, ApiError } from "@/lib/api";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -135,9 +135,24 @@ export default function DuesPage() {
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <IndianRupee className="h-5 w-5" /> {t("title")}
         </h1>
-        <Button size="sm" onClick={() => setAdding(true)} data-testid="new-due">
-          <Plus className="h-4 w-4" /> {t("newDue")}
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="ghost" onClick={async () => {
+            const res = await apiRaw("/v1/dues/report.pdf");
+            if (!res.ok) return;
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `dues-report.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }} title={t("downloadReport")}>
+            <Download className="h-4 w-4" />
+          </Button>
+          <Button size="sm" onClick={() => setAdding(true)} data-testid="new-due">
+            <Plus className="h-4 w-4" /> {t("newDue")}
+          </Button>
+        </div>
       </header>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dues-summary">

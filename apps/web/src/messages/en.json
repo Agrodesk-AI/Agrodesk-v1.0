@@ -635,6 +635,7 @@
   },
   "dues": {
     "title": "Dues",
+    "downloadReport": "Download ageing report",
     "newDue": "Add due",
     "addDue": "Add due",
     "noAccess": "Only the owner and recovery staff can see dues.",
