@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, CheckCircle2, Clock, Eye, IndianRupee, MessageCircle, MessagesSquare, RefreshCw, Tractor, Wrench } from "lucide-react";
+import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, IndianRupee, MessageCircle, MessagesSquare, RefreshCw, Tractor, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { fmtInr } from "@/lib/money";
-import type { Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, StockSummary } from "@/lib/types";
+import { Chip } from "@/components/ui/chip";
+import type { ConversionFunnel, Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, StockSummary } from "@/lib/types";
 
 function Tile({
   label,
@@ -63,6 +64,77 @@ function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const PERIODS = ["7", "30", "90", "all"] as const;
+
+/** Lead conversion funnel with period selector. */
+function FunnelCard() {
+  const t = useTranslations("dashboard");
+  const stage = useTranslations("stage");
+  const [period, setPeriod] = useState<string>("30");
+  const [funnel, setFunnel] = useState<ConversionFunnel | null>(null);
+
+  useEffect(() => {
+    apiJson
+      .get<ConversionFunnel>(`/v1/dealer/analytics/funnel?period=${period}`)
+      .then(setFunnel)
+      .catch(() => {});
+  }, [period]);
+
+  const max = funnel ? Math.max(1, ...funnel.stages.map((s) => s.count)) : 1;
+
+  return (
+    <Card className="space-y-3" data-testid="funnel-card">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-medium">
+          <BarChart3 className="h-4 w-4" /> {t("funnelTitle")}
+        </h2>
+        <div className="flex gap-1">
+          {PERIODS.map((p) => (
+            <Chip key={p} active={period === p} onClick={() => setPeriod(p)}>
+              {p === "all" ? t("allTime") : t("days", { n: p })}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      {funnel && (
+        <>
+          <ul className="space-y-1.5" aria-label="funnel">
+            {funnel.stages.map((s) => (
+              <li key={s.stage}
+                className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
+                <span className="truncate text-muted">{stage(s.stage)}</span>
+                <span className="h-3 rounded-r bg-black/5">
+                  <span className="block h-3 rounded-r bg-primary"
+                    style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
+                </span>
+                <span className="text-right tabular-nums">{s.count}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <span>
+              <span className="text-muted">{t("total")}: </span>
+              <span className="font-medium">{funnel.total}</span>
+            </span>
+            {funnel.win_rate !== null && (
+              <span>
+                <span className="text-muted">{t("winRate")}: </span>
+                <span className="font-medium">{Math.round(funnel.win_rate * 100)}%</span>
+              </span>
+            )}
+            {funnel.avg_days_to_close !== null && (
+              <span>
+                <span className="text-muted">{t("avgClose")}: </span>
+                <span className="font-medium">{funnel.avg_days_to_close}d</span>
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -401,6 +473,8 @@ export default function DashboardPage() {
             </p>
           )}
         </Card>
+
+        <FunnelCard />
 
         <Card className="space-y-3" data-testid="staff-card">
           <h2 className="font-medium">{t("teamTitle")}</h2>

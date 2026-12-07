@@ -1,6 +1,7 @@
 """Owner dashboard + daily brief settings."""
 
 from datetime import time
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -14,6 +15,7 @@ from app.schemas.dashboard import (
     BriefPreviewOut,
     BriefSettingsIn,
     BriefSettingsOut,
+    ConversionFunnelOut,
     DashboardOut,
     DealerProfileIn,
     DealerProfileOut,
@@ -44,6 +46,19 @@ async def dashboard(
     session: AsyncSession = Depends(get_session_tenant),
 ) -> DashboardOut:
     return await dashboard_service.build(session, UUID(principal["dealer_id"]))
+
+
+@router.get("/analytics/funnel", response_model=ConversionFunnelOut)
+async def conversion_funnel(
+    period: Literal["7", "30", "90", "all"] = "30",
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> ConversionFunnelOut:
+    """Lead conversion funnel with counts per stage and win rate."""
+    days = None if period == "all" else int(period)
+    return await dashboard_service.conversion_funnel(
+        session, UUID(principal["dealer_id"]), period_days=days
+    )
 
 
 @router.get("/brief-settings", response_model=BriefSettingsOut)

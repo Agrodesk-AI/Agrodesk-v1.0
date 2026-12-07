@@ -237,6 +237,16 @@ export interface Dashboard {
   } | null;
 }
 
+export interface ConversionFunnel {
+  period_days: number | null;
+  total: number;
+  stages: { stage: string; count: number }[];
+  won: number;
+  lost: number;
+  win_rate: number | null;
+  avg_days_to_close: number | null;
+}
+
 export interface BriefSettings {
   enabled: boolean;
   time: string;

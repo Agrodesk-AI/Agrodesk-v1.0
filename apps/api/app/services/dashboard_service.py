@@ -17,7 +17,9 @@ from app.core.business_hours import IST
 from app.models import Customer, Dealer, Lead, LeadEvent, LeadRoute, Task, User
 from app.schemas.dashboard import (
     AttentionOut,
+    ConversionFunnelOut,
     DashboardOut,
+    FunnelStage,
     GuideLeadOut,
     GuideStats,
     OverdueLeadOut,
@@ -255,4 +257,47 @@ async def build(
         guide_leads=guide_leads,
         staff=staff,
         attention=AttentionOut(**att.__dict__),
+    )
+
+
+ALL_STAGES = (*OPEN_STAGES, *CLOSED_STAGES)
+
+
+async def conversion_funnel(
+    session: AsyncSession,
+    dealer_id: UUID,
+    period_days: int | None = None,
+    now: datetime | None = None,
+) -> ConversionFunnelOut:
+    """Lead conversion funnel: counts per stage and win rate for a period."""
+    now = now or datetime.now(UTC)
+    q = select(Lead.stage, func.count()).where(Lead.dealer_id == dealer_id)
+    if period_days is not None:
+        cutoff = now - timedelta(days=period_days)
+        q = q.where(Lead.created_at >= cutoff)
+    rows = dict((await session.execute(q.group_by(Lead.stage))).all())
+    stages = [FunnelStage(stage=s, count=rows.get(s, 0)) for s in ALL_STAGES]
+    total = sum(s.count for s in stages)
+    won = rows.get("won", 0)
+    lost = rows.get("lost", 0)
+    closed = won + lost
+    win_rate = round(won / closed, 3) if closed else None
+
+    # Avg days from creation to won_at for won leads in the period
+    avg_q = select(
+        func.avg(func.extract("epoch", Lead.won_at - Lead.created_at) / 86400)
+    ).where(Lead.dealer_id == dealer_id, Lead.stage == "won", Lead.won_at.is_not(None))
+    if period_days is not None:
+        avg_q = avg_q.where(Lead.created_at >= now - timedelta(days=period_days))
+    avg_raw = await session.scalar(avg_q)
+    avg_days = round(float(avg_raw), 1) if avg_raw is not None else None
+
+    return ConversionFunnelOut(
+        period_days=period_days,
+        total=total,
+        stages=stages,
+        won=won,
+        lost=lost,
+        win_rate=win_rate,
+        avg_days_to_close=avg_days,
     )
