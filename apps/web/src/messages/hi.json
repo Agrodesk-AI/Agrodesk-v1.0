@@ -83,6 +83,23 @@
     "add": "लीड जोड़ें",
     "adding": "जोड़ा जा रहा है…"
   },
+  "customerDetail": {
+    "notFound": "ग्राहक नहीं मिला",
+    "village": "गाँव",
+    "crop": "फसल",
+    "farmSize": "खेत का आकार",
+    "acres": "एकड़",
+    "whatsapp": "WhatsApp",
+    "call": "कॉल",
+    "optedOut": "बाहर निकले",
+    "callCustomer": "ग्राहक को कॉल करें",
+    "activityTitle": "गतिविधि",
+    "noActivity": "अभी कोई गतिविधि नहीं",
+    "lead": "लीड",
+    "job": "सर्विस जॉब",
+    "due": "बकाया",
+    "stock": "स्टॉक"
+  },
   "leadDetail": {
     "model": "मॉडल",
     "source": "स्रोत",

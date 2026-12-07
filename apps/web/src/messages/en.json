@@ -83,6 +83,23 @@
     "add": "Add lead",
     "adding": "Adding…"
   },
+  "customerDetail": {
+    "notFound": "Customer not found",
+    "village": "Village",
+    "crop": "Crop",
+    "farmSize": "Farm size",
+    "acres": "acres",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "optedOut": "Opted out",
+    "callCustomer": "Call customer",
+    "activityTitle": "Activity",
+    "noActivity": "No activity yet",
+    "lead": "Lead",
+    "job": "Service job",
+    "due": "Due",
+    "stock": "Stock"
+  },
   "leadDetail": {
     "model": "Model",
     "source": "Source",

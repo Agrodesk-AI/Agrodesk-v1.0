@@ -81,6 +81,16 @@ export interface Me {
   active: boolean;
 }
 
+export interface ActivityItem {
+  kind: "lead" | "job" | "due" | "stock";
+  title: string;
+  subtitle: string | null;
+  status: string | null;
+  amount: string | null;
+  entity_id: string;
+  at: string;
+}
+
 export interface Customer {
   id: string;
   dealer_id: string;
