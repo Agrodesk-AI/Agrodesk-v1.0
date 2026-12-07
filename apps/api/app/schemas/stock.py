@@ -22,6 +22,7 @@ class StockCreateIn(BaseModel):
     registration_no: str | None = Field(default=None, max_length=30)
     condition: Condition = "good"
     description: str | None = Field(default=None, max_length=2000)
+    remarks: str | None = Field(default=None, max_length=2000)
     asking_price: Decimal = Price
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     acquired_on: date | None = None
@@ -36,6 +37,7 @@ class StockUpdateIn(BaseModel):
     registration_no: str | None = Field(default=None, max_length=30)
     condition: Condition | None = None
     description: str | None = Field(default=None, max_length=2000)
+    remarks: str | None = Field(default=None, max_length=2000)
     asking_price: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
 
@@ -74,6 +76,7 @@ class StockOut(BaseModel):
     registration_no: str | None
     condition: str
     description: str | None
+    remarks: str | None
     asking_price: MoneyOut
     # owner only (None for other roles)
     purchase_price: MoneyOut | None

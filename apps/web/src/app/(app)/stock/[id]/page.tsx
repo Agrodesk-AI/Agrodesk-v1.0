@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, Camera, History, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, History, StickyNote, Star, Trash2 } from "lucide-react";
 import { apiJson, apiUpload, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -33,6 +33,48 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <span className="text-muted">{label}</span>
       <span className="text-right">{children}</span>
     </div>
+  );
+}
+
+/** Inline-editable internal remarks card. */
+function RemarksCard({
+  stockId, initial, editable, onSaved,
+}: { stockId: string; initial: string | null; editable: boolean; onSaved: (v: string | null) => void }) {
+  const t = useTranslations("stock");
+  const [text, setText] = useState(initial ?? "");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    const val = text.trim() || null;
+    if (val === initial) return;
+    setSaving(true);
+    try {
+      await apiJson.patch(`/v1/stock/${stockId}`, { remarks: val });
+      onSaved(val);
+    } catch { /* best-effort */ }
+    setSaving(false);
+  }
+
+  return (
+    <Card className="space-y-2 p-3">
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <StickyNote className="h-4 w-4" /> {t("remarks")}
+      </h2>
+      {editable ? (
+        <textarea
+          className="w-full resize-none rounded-lg border border-border bg-surface p-2 text-sm focus:border-primary focus:outline-none"
+          rows={3}
+          placeholder={t("remarksPlaceholder")}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={save}
+          disabled={saving}
+          maxLength={2000}
+        />
+      ) : (
+        <p className="text-sm text-muted">{initial || t("noRemarks")}</p>
+      )}
+    </Card>
   );
 }
 
@@ -254,6 +296,9 @@ export default function StockDetail() {
       )}
 
       {s.description && <p className="text-sm">{s.description}</p>}
+
+      {/* Internal dealer remarks — editable inline */}
+      <RemarksCard stockId={id} initial={s.remarks} editable={editable} onSaved={(r) => setS({ ...s, remarks: r })} />
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {editable && (

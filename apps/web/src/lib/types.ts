@@ -397,6 +397,7 @@ export interface StockItem {
   registration_no: string | null;
   condition: StockCondition;
   description: string | null;
+  remarks: string | null;
   asking_price: string;
   purchase_price: string | null;
   acquired_on: string;

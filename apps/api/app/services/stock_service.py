@@ -64,6 +64,7 @@ async def create(
         registration_no=_clean_reg(data.registration_no),
         condition=data.condition,
         description=data.description,
+        remarks=data.remarks,
         asking_price=data.asking_price,
         purchase_price=data.purchase_price,
         acquired_on=data.acquired_on or today_ist(),

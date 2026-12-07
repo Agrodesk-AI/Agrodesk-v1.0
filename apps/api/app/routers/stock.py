@@ -100,6 +100,7 @@ async def _outs(session: AsyncSession, rows, principal: dict) -> list[StockOut]:
                 registration_no=s.registration_no,
                 condition=s.condition,
                 description=s.description,
+                remarks=s.remarks,
                 asking_price=s.asking_price,
                 purchase_price=s.purchase_price if is_owner else None,
                 acquired_on=s.acquired_on,

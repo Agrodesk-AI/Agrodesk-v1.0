@@ -38,6 +38,7 @@ class UsedStock(UUIDPKMixin, TimestampMixin, Base):
     registration_no: Mapped[str | None] = mapped_column(String(30))
     condition: Mapped[str] = mapped_column(String(20), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
+    remarks: Mapped[str | None] = mapped_column(Text)
     asking_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     purchase_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     acquired_on: Mapped[date] = mapped_column(
