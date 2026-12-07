@@ -630,6 +630,7 @@
     "dueOn": "देय तारीख",
     "description": "नोंद (मॉडेल, बिल क्र.)",
     "noPaymentsNote": "Agrodesk पैसे घेत नाही. ग्राहकाने तुम्हाला दिलेले पेमेंट नोंदवा.",
+    "downloadReceipt": "पावती डाउनलोड करा",
     "daysOverdue": "{n} दिवस उशीर",
     "dueOnDay": "देय {day}",
     "promisedOn": "वचन {day}",

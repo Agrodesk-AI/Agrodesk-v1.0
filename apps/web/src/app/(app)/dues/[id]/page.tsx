@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Phone } from "lucide-react";
-import { apiJson } from "@/lib/api";
+import { ArrowLeft, Download, Phone } from "lucide-react";
+import { apiJson, apiRaw } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,20 @@ export default function DueDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Download a PDF receipt for a single payment
+  async function downloadReceipt(paymentId: string) {
+    const base = process.env.NEXT_PUBLIC_API_BASE || "/api/backend";
+    const res = await apiRaw(`${base}/v1/dues/${id}/payments/${paymentId}/receipt.pdf`);
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `receipt-${paymentId.slice(0, 8)}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function post(path: string, body: unknown, done: () => void) {
     setBusy(true);
@@ -146,7 +160,13 @@ export default function DueDetailPage() {
                   {p.reference && <span className="text-muted"> · {p.reference}</span>}
                   <span className="block text-xs text-muted">{p.recorded_by_name ?? ""}</span>
                 </span>
-                <span className="font-medium tabular-nums">{fmtInr(p.amount)}</span>
+                <span className="flex items-center gap-2">
+                  <span className="font-medium tabular-nums">{fmtInr(p.amount)}</span>
+                  <button onClick={() => downloadReceipt(p.id)}
+                    className="text-muted hover:text-primary" title={t("downloadReceipt")}>
+                    <Download className="h-3.5 w-3.5" />
+                  </button>
+                </span>
               </li>
             ))}
           </ul>

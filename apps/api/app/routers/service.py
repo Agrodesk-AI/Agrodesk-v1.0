@@ -561,3 +561,45 @@ async def write_off(
     except ServiceError as e:
         _raise(e)
     return await _load_due(session, due.id)
+
+
+@dues_router.get("/{due_id}/payments/{payment_id}/receipt.pdf")
+async def payment_receipt_pdf(
+    due_id: UUID,
+    payment_id: UUID,
+    principal: dict = Depends(recovery),
+    session: AsyncSession = Depends(get_session_tenant),
+):
+    """Download a PDF receipt for a single payment on a due."""
+    from fastapi.responses import Response
+
+    from app.services import due_receipt_pdf as pdf_svc
+
+    detail = await _load_due(session, due_id)
+    pay = next((p for p in detail.payments if p.id == payment_id), None)
+    if pay is None:
+        raise HTTPException(404, "payment_not_found")
+    dealer = await session.get(Dealer, UUID(principal["dealer_id"]))
+    data = pdf_svc.generate(
+        dealer_name=dealer.name,
+        dealer_city=dealer.city,
+        dealer_phone=dealer.whatsapp_number,
+        customer_name=detail.customer_name,
+        customer_phone=detail.customer_phone,
+        due_kind=detail.kind,
+        due_description=detail.description,
+        due_amount=detail.amount,
+        due_balance=detail.balance,
+        payment_amount=pay.amount,
+        payment_mode=pay.mode,
+        payment_reference=pay.reference,
+        received_on=pay.received_on,
+        recorded_by_name=pay.recorded_by_name,
+        created_at=pay.created_at,
+    )
+    fname = f"receipt-{str(payment_id)[:8]}.pdf"
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )

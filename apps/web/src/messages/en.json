@@ -630,6 +630,7 @@
     "dueOn": "Due on",
     "description": "Note (model, invoice no.)",
     "noPaymentsNote": "Agrodesk does not collect money. Record payments the customer made to you.",
+    "downloadReceipt": "Download receipt",
     "daysOverdue": "{n} days overdue",
     "dueOnDay": "Due {day}",
     "promisedOn": "Promised {day}",
