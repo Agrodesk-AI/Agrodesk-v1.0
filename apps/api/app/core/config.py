@@ -36,8 +36,11 @@ class Settings(BaseSettings):
     # Agrodesk's own WA number: staff messages (owner brief) come from us, not the dealer.
     platform_whatsapp_number: str = ""
     # Knowledge base
-    embedding_provider: str = "fake"  # fake | openai | voyage | cohere | …
+    embedding_provider: str = "fake"  # fake | openai | cohere
+    embedding_model: str = "text-embedding-3-small"  # model name for the provider
     embedding_dims: int = 384
+    openai_api_key: str = ""  # for embedding_provider=openai
+    cohere_api_key: str = ""  # for embedding_provider=cohere
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
