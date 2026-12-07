@@ -972,6 +972,7 @@
     "noMessages": "No messages yet.",
     "replyPlaceholder": "Type a reply…",
     "send": "Send",
+    "sendPhoto": "Send photo",
     "replyTakesOver": "Replying takes the chat over from Mitra",
     "windowUntil": "Free replies until {time}",
     "windowClosedNote": "The 24-hour WhatsApp window is closed. Call the customer, or wait for them to message again.",

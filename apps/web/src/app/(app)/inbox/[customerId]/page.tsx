@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mic, Phone, Send, UserCheck } from "lucide-react";
-import { apiJson, ApiError } from "@/lib/api";
+import { apiJson, apiFormUpload, ApiError } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -143,6 +143,7 @@ export default function InboxThreadPage() {
   const [error, setError] = useState<string | null>(null);
   const keyRef = useRef<string | null>(null); // kept across retries of one send
   const endRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const isOwner = decodePrincipal(authStore.access)?.role === "owner";
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [showAssign, setShowAssign] = useState(false);
@@ -218,6 +219,27 @@ export default function InboxThreadPage() {
       setError(e instanceof ApiError ? errText(t, e) : t("offline"));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function sendPhoto(file: File) {
+    const ck = newClientKey();
+    setBusy(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("caption", body.trim());
+      fd.append("client_key", ck);
+      await apiFormUpload(`/v1/inbox/${customerId}/reply-media`, fd);
+      setBody("");
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? errText(t, e) : t("offline"));
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
@@ -323,6 +345,15 @@ export default function InboxThreadPage() {
                   className="min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   data-testid="reply-box"
                 />
+                {/* Photo attach button */}
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp"
+                  className="hidden" data-testid="photo-input"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) sendPhoto(f); }} />
+                <Button variant="ghost" disabled={busy}
+                  onClick={() => fileRef.current?.click()}
+                  aria-label={t("sendPhoto")} data-testid="photo-btn">
+                  <Image className="h-4 w-4" />
+                </Button>
                 <Button disabled={busy || !body.trim()} onClick={send} aria-label={t("send")} data-testid="reply-send">
                   <Send className="h-4 w-4" />
                 </Button>

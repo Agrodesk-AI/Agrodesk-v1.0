@@ -1,9 +1,11 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import media
+from app.core.config import settings
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
 from app.schemas.inbox import (
@@ -72,6 +74,35 @@ async def reply(
             body=body.body.strip(),
             client_key=body.client_key,
         )
+    except inbox_service.InboxError as e:
+        _raise(e)
+    return ReplyOut(outbox_id=row.id, status=row.status)
+
+
+@router.post("/{customer_id}/reply-media", response_model=ReplyOut, status_code=201)
+async def reply_media(
+    customer_id: UUID,
+    file: UploadFile = File(...),
+    caption: str = Form(""),
+    client_key: str = Form(...),
+    principal: dict = Depends(staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> ReplyOut:
+    """Send a photo to a customer's WhatsApp thread."""
+    raw = await file.read()
+    if len(raw) > settings.media_max_upload_bytes:
+        raise HTTPException(413, "file_too_large")
+    try:
+        row = await inbox_service.reply_media(
+            session,
+            customer_id,
+            user_id=UUID(principal["user_id"]),
+            raw_image=raw,
+            caption=caption.strip(),
+            client_key=client_key,
+        )
+    except media.MediaError:
+        raise HTTPException(422, "unsupported_image") from None
     except inbox_service.InboxError as e:
         _raise(e)
     return ReplyOut(outbox_id=row.id, status=row.status)

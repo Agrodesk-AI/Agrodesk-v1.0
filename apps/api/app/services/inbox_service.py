@@ -11,12 +11,14 @@ message row: `agent:<message_id>` = Mitra, `staff:<user_id>:<client_key>` = a st
 
 from __future__ import annotations
 
+import uuid as _uuid
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import media
 from app.core.config import settings
 from app.models import (
     AgentRun,
@@ -472,6 +474,63 @@ async def reply(
         kind="wa_session",
         payload={
             "body": body,
+            "from_phone": (dealer.whatsapp_number if dealer else None) or "",
+            "to_phone": cust.phone,
+        },
+        idempotency_key=key,
+    )
+    await s.flush()
+    return row
+
+
+async def reply_media(
+    s: AsyncSession,
+    customer_id: UUID,
+    *,
+    user_id: UUID,
+    raw_image: bytes,
+    caption: str,
+    client_key: str,
+) -> OutboxItem:
+    """Send a photo reply to a customer's WhatsApp thread."""
+    key = f"img:{user_id}:{client_key}"
+    existing = await s.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
+    if existing is not None:
+        return existing
+
+    cust = await s.scalar(select(Customer).where(Customer.id == customer_id))
+    if cust is None:
+        raise InboxError(404, "not_found")
+    if cust.opted_out_at is not None:
+        raise InboxError(409, "opted_out")
+    conv = await _conversation(s, customer_id)
+    now = datetime.now(UTC)
+    if not window(conv, now)[0]:
+        raise InboxError(409, "outside_session_window")
+    dealer = await s.scalar(select(Dealer).where(Dealer.id == cust.dealer_id))
+
+    # clean + store image
+    img = media.clean_image(raw_image)
+    storage_key = f"{cust.dealer_id}/{_uuid.uuid4()}.jpg"
+    media.get_storage().put(storage_key, img.data)
+    image_url = media.signed_url(storage_key)
+
+    lead = await open_lead(s, customer_id)
+    if lead is not None:
+        if not lead.needs_human:
+            lead.needs_human = True
+            await _event(s, lead, "human_takeover", user_id, now, via="reply_media")
+        await _close_handoff_tasks(s, lead, status="done", outcome="other", now=now)
+
+    row = await outbox_service.enqueue(
+        s,
+        dealer_id=cust.dealer_id,
+        customer_id=cust.id,
+        lead_id=lead.id if lead else None,
+        kind="wa_image",
+        payload={
+            "image_url": image_url,
+            "caption": caption,
             "from_phone": (dealer.whatsapp_number if dealer else None) or "",
             "to_phone": cust.phone,
         },
