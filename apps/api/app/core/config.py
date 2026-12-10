@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     embedding_dims: int = 384
     openai_api_key: str = ""  # for embedding_provider=openai
     cohere_api_key: str = ""  # for embedding_provider=cohere
+    # LLM provider for Mitra agent
+    llm_provider: str = "fake"  # fake | anthropic | openai
+    anthropic_api_key: str = ""  # for llm_provider=anthropic
+    # Mitra agent behaviour
+    agent_enabled: bool = True  # global kill switch
+    agent_model_cheap: str = "claude-haiku-5-5"  # routine queries, high KB confidence
+    agent_model_strong: str = "claude-sonnet-5-5"  # weak KB hits, harder reasoning
+    agent_kb_low_confidence: float = 0.4  # below this → use strong model
+    agent_min_confidence: float = 0.5  # below this → hand off to human
+    agent_history_turns: int = 10  # conversation turns loaded for context
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
