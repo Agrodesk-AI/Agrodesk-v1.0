@@ -54,8 +54,16 @@ class Settings(BaseSettings):
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
-    # Media (used-stock photos)
-    media_dir: str = "./var/media"
+    # Media storage (used-stock photos + inbox images)
+    media_storage: str = "local"  # local | s3
+    media_dir: str = "./var/media"  # for media_storage=local
+    # S3-compatible storage (AWS S3, Cloudflare R2, MinIO)
+    s3_bucket: str = ""
+    s3_region: str = "auto"
+    s3_endpoint_url: str = ""  # R2: https://<account>.r2.cloudflarestorage.com
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    s3_prefix: str = "media/"  # key prefix inside the bucket
     media_max_upload_bytes: int = 8 * 1024 * 1024
     media_max_side: int = 1600
     media_url_ttl_seconds: int = 3600
