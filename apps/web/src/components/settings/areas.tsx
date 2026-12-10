@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Home, MapPin, X } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { errText } from "@/lib/errors";
+import { useLocaleCtx } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Place, ServiceArea } from "@/lib/types";
@@ -35,13 +36,14 @@ export function AreasSection() {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const states = usePlaces("/v1/locations/states?lang=en");
-  const districts = usePlaces(stateId ? `/v1/locations/states/${stateId}/districts?lang=en` : null);
-  const tehsils = usePlaces(districtId ? `/v1/locations/districts/${districtId}/tehsils?lang=en` : null);
+  const { locale } = useLocaleCtx();
+  const states = usePlaces(`/v1/locations/states?lang=${locale}`);
+  const districts = usePlaces(stateId ? `/v1/locations/states/${stateId}/districts?lang=${locale}` : null);
+  const tehsils = usePlaces(districtId ? `/v1/locations/districts/${districtId}/tehsils?lang=${locale}` : null);
 
   useEffect(() => {
-    apiJson.get<ServiceArea[]>("/v1/dealer/service-areas").then(setAreas).catch(() => setAreas([]));
-  }, []);
+    apiJson.get<ServiceArea[]>(`/v1/dealer/service-areas?lang=${locale}`).then(setAreas).catch(() => setAreas([]));
+  }, [locale]);
   if (!areas) return null;
 
   const change = (next: ServiceArea[]) => {
@@ -54,14 +56,14 @@ export function AreasSection() {
   const toggle = (p: Place) =>
     areas.some((a) => a.tehsil_id === p.id)
       ? change(areas.filter((a) => a.tehsil_id !== p.id))
-      : change([...areas, { tehsil_id: p.id, name_en: p.name_en, is_home: areas.length === 0 }]);
+      : change([...areas, { tehsil_id: p.id, name: p.name, name_en: p.name_en, is_home: areas.length === 0 }]);
 
   async function save() {
     if (!areas) return;
     setSaving(true);
     try {
       setAreas(
-        await apiJson.put<ServiceArea[]>("/v1/dealer/service-areas", {
+        await apiJson.put<ServiceArea[]>(`/v1/dealer/service-areas?lang=${locale}`, {
           areas: areas.map(({ tehsil_id, is_home }) => ({ tehsil_id, is_home })),
         }),
       );
@@ -90,7 +92,7 @@ export function AreasSection() {
               <li key={a.tehsil_id} className="flex items-center justify-between gap-2 py-2 text-sm">
                 <span className="flex items-center gap-2">
                   {a.is_home && <Home className="h-4 w-4 text-primary" aria-label={t("home")} />}
-                  {a.name_en}
+                  {a.name}
                 </span>
                 <span className="flex items-center gap-1">
                   {!a.is_home && (
@@ -113,13 +115,13 @@ export function AreasSection() {
           <select className={selectCls} value={stateId ?? ""} aria-label={t("state")}
             onChange={(e) => { setStateId(Number(e.target.value) || null); setDistrictId(null); }}>
             <option value="">{t("state")}</option>
-            {states.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+            {states.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
           <select className={selectCls} value={districtId ?? ""} disabled={!stateId} aria-label={t("district")}
             data-testid="district-select"
             onChange={(e) => setDistrictId(Number(e.target.value) || null)}>
             <option value="">{t("district")}</option>
-            {districts.map((d) => <option key={d.id} value={d.id}>{d.name_en}</option>)}
+            {districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
         </div>
         {tehsils.length > 0 && (
@@ -129,7 +131,7 @@ export function AreasSection() {
               return (
                 <button key={p.id} type="button" onClick={() => toggle(p)}
                   className={`rounded-full border px-3 py-1 text-xs ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted"}`}>
-                  {on ? "✓ " : "+ "}{p.name_en}
+                  {on ? "✓ " : "+ "}{p.name}
                 </button>
               );
             })}

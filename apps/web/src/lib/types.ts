@@ -397,6 +397,7 @@ export interface DealerProfile {
 
 export interface ServiceArea {
   tehsil_id: number;
+  name: string;
   name_en: string;
   is_home: boolean;
 }

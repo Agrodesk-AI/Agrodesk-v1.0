@@ -103,7 +103,11 @@ async def cancel_interest(
 # ---------------- dealer ----------------
 
 
-async def _areas_out(session: AsyncSession, dealer_id) -> list[ServiceAreaOut]:
+Lang = Query(default="en", max_length=10, alias="lang")
+
+
+async def _areas_out(session: AsyncSession, dealer_id, lang: str = "en") -> list[ServiceAreaOut]:
+    """Return service areas with localized tehsil names."""
     rows = (
         await session.execute(
             select(DealerServiceArea, Tehsil)
@@ -112,20 +116,30 @@ async def _areas_out(session: AsyncSession, dealer_id) -> list[ServiceAreaOut]:
             .order_by(DealerServiceArea.is_home.desc(), Tehsil.name_en)
         )
     ).all()
-    return [ServiceAreaOut(tehsil_id=t.id, name_en=t.name_en, is_home=a.is_home) for a, t in rows]
+    return [
+        ServiceAreaOut(
+            tehsil_id=t.id,
+            name=t.name_in(lang),
+            name_en=t.name_en,
+            is_home=a.is_home,
+        )
+        for a, t in rows
+    ]
 
 
 @dealer_router.get("/service-areas", response_model=list[ServiceAreaOut])
 async def get_service_areas(
+    lang: str = Lang,
     principal: dict = Depends(require_role("owner", "sales", "recovery", "service")),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> list[ServiceAreaOut]:
-    return await _areas_out(session, principal["dealer_id"])
+    return await _areas_out(session, principal["dealer_id"], lang)
 
 
 @dealer_router.put("/service-areas", response_model=list[ServiceAreaOut])
 async def put_service_areas(
     body: ServiceAreasIn,
+    lang: str = Lang,
     principal: dict = Depends(require_role("owner")),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> list[ServiceAreaOut]:
@@ -140,7 +154,7 @@ async def put_service_areas(
             DealerServiceArea(dealer_id=dealer_id, tehsil_id=a.tehsil_id, is_home=a.is_home)
         )
     await session.flush()
-    return await _areas_out(session, dealer_id)
+    return await _areas_out(session, dealer_id, lang)
 
 
 # ---------------- admin ----------------
