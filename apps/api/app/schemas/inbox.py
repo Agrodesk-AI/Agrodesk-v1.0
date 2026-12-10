@@ -67,6 +67,7 @@ class ThreadOut(BaseModel):
     phone: str
     language: str
     opted_out: bool
+    consent_whatsapp: bool = False
     lead_id: UUID | None
     lead_stage: str | None
     needs_human: bool
@@ -90,6 +91,13 @@ class ReplyIn(BaseModel):
 class ReplyOut(BaseModel):
     outbox_id: UUID
     status: str
+
+
+class TemplateReplyIn(BaseModel):
+    """Send a template message to re-open a closed 24h window."""
+
+    body: str = Field(min_length=1, max_length=200)
+    client_key: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 class AssignIn(BaseModel):

@@ -519,6 +519,7 @@ export interface InboxThread {
   phone: string;
   language: string;
   opted_out: boolean;
+  consent_whatsapp: boolean;
   lead_id: string | null;
   lead_stage: string | null;
   needs_human: boolean;

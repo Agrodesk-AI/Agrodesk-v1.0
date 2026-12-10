@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mic, Phone, Send, UserCheck } from "lucide-react";
+import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mail, Mic, Phone, Send, UserCheck } from "lucide-react";
 import { apiJson, apiFormUpload, ApiError } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -226,6 +226,27 @@ export default function InboxThreadPage() {
     }
   }
 
+  // Send a template message to re-open the 24h window
+  async function sendTemplate() {
+    const text = body.trim();
+    if (!text) return;
+    keyRef.current ??= newClientKey();
+    setBusy(true);
+    setError(null);
+    try {
+      await apiJson.post(`/v1/inbox/${customerId}/reply-template`, { body: text, client_key: keyRef.current });
+      keyRef.current = null;
+      setBody("");
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError) keyRef.current = null;
+      setError(e instanceof ApiError ? errText(t, e) : t("offline"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function sendPhoto(file: File) {
     const ck = newClientKey();
     setBusy(true);
@@ -251,6 +272,7 @@ export default function InboxThreadPage() {
   if (!th) return <p className="text-muted">{common("loading")}</p>;
 
   const canSend = th.window_open && !th.opted_out;
+  const canTemplate = !th.window_open && !th.opted_out && th.consent_whatsapp;
   return (
     <div className="pb-40 md:pb-6">
       <Link href="/inbox" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
@@ -334,11 +356,7 @@ export default function InboxThreadPage() {
 
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:static md:mt-6 md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto max-w-5xl space-y-1.5">
-          {!canSend ? (
-            <p className="flex items-center gap-1.5 text-sm text-muted" data-testid="composer-closed">
-              <Clock className="h-4 w-4" /> {th.opted_out ? t("optedOutNote") : t("windowClosedNote")}
-            </p>
-          ) : (
+          {canSend ? (
             <>
               <div className="flex items-end gap-2">
                 <textarea
@@ -367,6 +385,32 @@ export default function InboxThreadPage() {
                 {!th.needs_human && th.lead_id && ` · ${t("replyTakesOver")}`}
               </p>
             </>
+          ) : canTemplate ? (
+            <>
+              <p className="flex items-center gap-1.5 text-sm text-muted">
+                <Clock className="h-4 w-4" /> {t("windowClosedTemplate")}
+              </p>
+              <div className="flex items-end gap-2">
+                <textarea
+                  value={body}
+                  onChange={(e) => setBody(e.target.value.slice(0, 200))}
+                  rows={2}
+                  maxLength={200}
+                  placeholder={t("templatePlaceholder")}
+                  className="min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+                  data-testid="template-box"
+                />
+                <Button disabled={busy || !body.trim()} onClick={sendTemplate}
+                  aria-label={t("sendTemplate")} data-testid="template-send">
+                  <Mail className="h-4 w-4 mr-1" /> {t("sendTemplate")}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted">{t("templateHint")}</p>
+            </>
+          ) : (
+            <p className="flex items-center gap-1.5 text-sm text-muted" data-testid="composer-closed">
+              <Clock className="h-4 w-4" /> {th.opted_out ? t("optedOutNote") : t("windowClosedNote")}
+            </p>
           )}
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>

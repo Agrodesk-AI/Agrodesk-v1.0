@@ -303,7 +303,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
             select(OutboxItem)
             .where(
                 OutboxItem.customer_id == customer_id,
-                OutboxItem.kind == "wa_session",
+                OutboxItem.kind.in_(("wa_session", "wa_template", "wa_image")),
                 OutboxItem.message_id.is_(None),
                 OutboxItem.created_at > now - timedelta(days=7),
             )
@@ -367,6 +367,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
         "phone": cust.phone,
         "language": cust.language,
         "opted_out": cust.opted_out_at is not None,
+        "consent_whatsapp": cust.consent_whatsapp,
         "lead_id": lead.id if lead else None,
         "lead_stage": lead.stage if lead else None,
         "needs_human": bool(lead and lead.needs_human),
@@ -534,6 +535,78 @@ async def reply_media(
             "from_phone": (dealer.whatsapp_number if dealer else None) or "",
             "to_phone": cust.phone,
         },
+        idempotency_key=key,
+    )
+    await s.flush()
+    return row
+
+
+# Template name for staff follow-ups outside the 24h window.
+FOLLOWUP_TEMPLATE = "staff_followup_v1"
+
+# Template body per language (sent as wa_session when inside window, wa_template when outside).
+_FOLLOWUP_BODY = {
+    "en": "Hi {name}, {dealer} here. {message}",
+    "hi": "नमस्ते {name}, {dealer} यहाँ से। {message}",
+    "mr": "नमस्कार {name}, {dealer} इथून। {message}",
+}
+
+
+async def reply_template(
+    s: AsyncSession, customer_id: UUID, *, user_id: UUID, body: str, client_key: str
+) -> OutboxItem:
+    """Send a template message to reach a customer outside the 24h session window."""
+    key = f"tpl:{user_id}:{client_key}"
+    existing = await s.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
+    if existing is not None:
+        return existing
+
+    cust = await s.scalar(select(Customer).where(Customer.id == customer_id))
+    if cust is None:
+        raise InboxError(404, "not_found")
+    if cust.opted_out_at is not None:
+        raise InboxError(409, "opted_out")
+    if not cust.consent_whatsapp:
+        raise InboxError(409, "no_whatsapp_consent")
+
+    dealer = await s.scalar(select(Dealer).where(Dealer.id == cust.dealer_id))
+    lang = cust.language if cust.language in _FOLLOWUP_BODY else "en"
+
+    lead = await open_lead(s, customer_id)
+    now = datetime.now(UTC)
+    if lead is not None:
+        if not lead.needs_human:
+            lead.needs_human = True
+            await _event(s, lead, "human_takeover", user_id, now, via="template_reply")
+        await _close_handoff_tasks(s, lead, status="done", outcome="other", now=now)
+
+    v = {"name": cust.name, "dealer": dealer.name if dealer else "", "message": body}
+    from_phone = (dealer.whatsapp_number if dealer else None) or ""
+    base = {"from_phone": from_phone, "to_phone": cust.phone}
+
+    conv = await _conversation(s, customer_id)
+    in_window = window(conv, now)[0]
+
+    if in_window:
+        kind, payload = "wa_session", {**base, "body": _FOLLOWUP_BODY[lang].format(**v)}
+    else:
+        kind, payload = (
+            "wa_template",
+            {
+                **base,
+                "template_name": FOLLOWUP_TEMPLATE,
+                "language": lang,
+                "template_vars": {"name": cust.name, "dealer": dealer.name or "", "message": body},
+            },
+        )
+
+    row = await outbox_service.enqueue(
+        s,
+        dealer_id=cust.dealer_id,
+        customer_id=cust.id,
+        lead_id=lead.id if lead else None,
+        kind=kind,
+        payload=payload,
         idempotency_key=key,
     )
     await s.flush()

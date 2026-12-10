@@ -17,6 +17,7 @@ from app.schemas.inbox import (
     OwnershipOut,
     ReplyIn,
     ReplyOut,
+    TemplateReplyIn,
     ThreadOut,
     ThreadSummaryOut,
 )
@@ -109,6 +110,28 @@ async def reply_media(
         )
     except media.MediaError:
         raise HTTPException(422, "unsupported_image") from None
+    except inbox_service.InboxError as e:
+        _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
+    return ReplyOut(outbox_id=row.id, status=row.status)
+
+
+@router.post("/{customer_id}/reply-template", response_model=ReplyOut, status_code=201)
+async def reply_template(
+    customer_id: UUID,
+    body: TemplateReplyIn,
+    principal: dict = Depends(staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> ReplyOut:
+    """Send a template message to reach a customer outside the 24h window."""
+    try:
+        row = await inbox_service.reply_template(
+            session,
+            customer_id,
+            user_id=UUID(principal["user_id"]),
+            body=body.body.strip(),
+            client_key=body.client_key,
+        )
     except inbox_service.InboxError as e:
         _raise(e)
     await pubsub.notify_inbox(principal["dealer_id"])
