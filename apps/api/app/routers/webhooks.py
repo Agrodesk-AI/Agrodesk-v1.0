@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from packages.channels.whatsapp import get_provider
 
+from app.core import pubsub
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.security.tenant import set_tenant_context
@@ -38,6 +39,7 @@ async def whatsapp_webhook(request: Request) -> dict:
     status_updates = 0
     unknown_dealer = 0
     new_message_ids: list[str] = []
+    notified_dealers: set[str] = set()
     async with SessionLocal() as session, session.begin():
         # Start as platform admin so we can look up the dealer.
         await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
@@ -58,6 +60,7 @@ async def whatsapp_webhook(request: Request) -> dict:
             else:
                 processed += 1
                 new_message_ids.append(str(msg.id))
+                notified_dealers.add(str(dealer.id))
             # Reset context for the next event's platform-admin lookup
             await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
 
@@ -71,6 +74,10 @@ async def whatsapp_webhook(request: Request) -> dict:
                 run_agent.delay(mid)
             except Exception:
                 logger.warning("agent dispatch failed for message %s", mid, exc_info=True)
+
+    # Push real-time refresh to any open inbox WebSocket for affected dealers.
+    for did in notified_dealers:
+        await pubsub.notify_inbox(did)
 
     return {
         "ok": True,

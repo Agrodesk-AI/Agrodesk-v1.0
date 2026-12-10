@@ -1,10 +1,13 @@
+import asyncio
+import logging
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, WebSocket
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.websockets import WebSocketDisconnect, WebSocketState
 
-from app.core import media
+from app.core import media, pubsub
 from app.core.config import settings
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
@@ -17,8 +20,10 @@ from app.schemas.inbox import (
     ThreadOut,
     ThreadSummaryOut,
 )
+from app.security.jwt import KIND_STAFF, decode_token
 from app.services import inbox_service
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/inbox", tags=["inbox"])
 
 # Same people who work leads; service/recovery staff don't run sales chats.
@@ -76,6 +81,7 @@ async def reply(
         )
     except inbox_service.InboxError as e:
         _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
     return ReplyOut(outbox_id=row.id, status=row.status)
 
 
@@ -105,6 +111,7 @@ async def reply_media(
         raise HTTPException(422, "unsupported_image") from None
     except inbox_service.InboxError as e:
         _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
     return ReplyOut(outbox_id=row.id, status=row.status)
 
 
@@ -122,6 +129,7 @@ async def assign(
         )
     except inbox_service.InboxError as e:
         _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
     return OwnershipOut(lead_id=lead.id, needs_human=lead.needs_human)
 
 
@@ -137,6 +145,7 @@ async def take_over(
         )
     except inbox_service.InboxError as e:
         _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
     return OwnershipOut(lead_id=lead.id, needs_human=lead.needs_human)
 
 
@@ -152,4 +161,44 @@ async def resume_agent(
         )
     except inbox_service.InboxError as e:
         _raise(e)
+    await pubsub.notify_inbox(principal["dealer_id"])
     return OwnershipOut(lead_id=lead.id, needs_human=lead.needs_human)
+
+
+# ---------------------------------------------------------------------------
+# WebSocket — real-time inbox push (replaces 15-30s polling)
+# ---------------------------------------------------------------------------
+
+
+@router.websocket("/ws")
+async def inbox_ws(ws: WebSocket, token: str = Query(...)) -> None:
+    """Stream inbox refresh signals to connected staff browsers."""
+    try:
+        payload = decode_token(token)
+    except ValueError:
+        await ws.close(code=4001, reason="invalid_token")
+        return
+    if payload.get("type") != "access" or payload.get("kind", KIND_STAFF) != KIND_STAFF:
+        await ws.close(code=4003, reason="forbidden")
+        return
+    dealer_id = payload.get("dealer_id")
+    if not dealer_id:
+        await ws.close(code=4003, reason="no_dealer")
+        return
+
+    await ws.accept()
+    channel = pubsub.inbox_channel(dealer_id)
+    try:
+        async with pubsub.subscribe(channel) as queue:
+            while True:
+                try:
+                    msg = await asyncio.wait_for(queue.get(), timeout=30)
+                    await ws.send_text(msg)
+                except TimeoutError:
+                    # keepalive ping every 30s
+                    if ws.client_state == WebSocketState.CONNECTED:
+                        await ws.send_text("ping")
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        logger.debug("inbox ws closed", exc_info=True)

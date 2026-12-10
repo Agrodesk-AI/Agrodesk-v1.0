@@ -11,6 +11,7 @@ import { Chip } from "@/components/ui/chip";
 import { Empty } from "@/components/ui/empty";
 import { fmtDateTime } from "@/lib/dates";
 import { reasonText } from "@/lib/inbox";
+import { useInboxWs } from "@/lib/use-inbox-ws";
 import type { InboxThreadSummary } from "@/lib/types";
 
 type View = "needs_human" | "all";
@@ -73,9 +74,12 @@ export default function InboxPage() {
   useEffect(() => {
     setRows(null);
     load();
-    const id = window.setInterval(load, 30_000); // new handoffs arrive from WhatsApp
+    const id = window.setInterval(load, 60_000); // fallback if WS disconnects
     return () => window.clearInterval(id);
   }, [load]);
+
+  // Real-time push from WS replaces the aggressive 30s poll
+  useInboxWs(load);
 
   if (error) return <p className="text-danger">{error}</p>;
 

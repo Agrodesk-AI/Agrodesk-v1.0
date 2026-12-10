@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fmtDateTime, fmtPhone, fmtTime } from "@/lib/dates";
 import { newClientKey, notifyInboxChanged, reasonText } from "@/lib/inbox";
+import { useInboxWs } from "@/lib/use-inbox-ws";
 import { cn } from "@/lib/utils";
 import type { AgentRunDetail, InboxItem, InboxThread, StaffMember } from "@/lib/types";
 
@@ -158,9 +159,12 @@ export default function InboxThreadPage() {
 
   useEffect(() => {
     load();
-    const id = window.setInterval(load, 15_000);
+    const id = window.setInterval(load, 60_000); // fallback if WS disconnects
     return () => window.clearInterval(id);
   }, [load]);
+
+  // Real-time push from WS replaces the aggressive 15s poll
+  useInboxWs(load);
   // owner loads staff list for the assign dropdown
   useEffect(() => {
     if (!isOwner) return;
