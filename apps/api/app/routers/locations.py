@@ -1,6 +1,6 @@
 """Location lookups (public reference data, any signed-in token incl. onboarding)."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,7 +8,7 @@ from app.deps.auth import get_principal, require_role
 from app.deps.db import get_session_tenant
 from app.models import Tehsil
 from app.schemas.location import NearbyTehsilOut, NeighboursIn, PlaceOut
-from app.services import location_service
+from app.services import location_import, location_service
 
 router = APIRouter(prefix="/v1/locations", tags=["locations"])
 admin_router = APIRouter(prefix="/v1/admin/locations", tags=["admin"])
@@ -99,3 +99,49 @@ async def set_neighbours(
     )
     rows = await location_service.nearby_tehsils(session, tehsil_id)
     return [NearbyTehsilOut(id=t.id, name=t.name_en, name_en=t.name_en, rank=r) for t, r in rows]
+
+
+# ---- LGD CSV import (platform admin) ----
+
+
+@admin_router.post("/import/{level}")
+async def import_lgd(
+    level: str,
+    file: UploadFile = File(...),
+    local_lang: str | None = Form(default=None),
+    _: dict = Depends(require_role("platform_admin")),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> dict:
+    """Upload an LGD CSV for states/districts/tehsils/villages. Idempotent upsert."""
+    if level not in location_import.LEVELS:
+        raise HTTPException(422, f"level must be one of {list(location_import.LEVELS)}")
+    data = await file.read()
+    try:
+        csv_text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(422, "file must be UTF-8 encoded") from None
+    try:
+        count = await location_import.import_level(session, level, csv_text, local_lang)
+    except location_import.ImportError_ as e:
+        raise HTTPException(422, str(e)) from None
+    return {"level": level, "upserted": count}
+
+
+@admin_router.post("/import/neighbours")
+async def import_lgd_neighbours(
+    file: UploadFile = File(...),
+    source: str = Form(default="import"),
+    _: dict = Depends(require_role("platform_admin")),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> dict:
+    """Upload a tehsil neighbours CSV. Edges stored in both directions."""
+    data = await file.read()
+    try:
+        csv_text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(422, "file must be UTF-8 encoded") from None
+    try:
+        count = await location_import.import_neighbours(session, csv_text, source)
+    except location_import.ImportError_ as e:
+        raise HTTPException(422, str(e)) from None
+    return {"edges": count}
