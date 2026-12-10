@@ -8,10 +8,12 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PostCard } from "@/components/post-card";
 import { ApiError, apiJson } from "@/lib/api";
-import { ago, blockedReason, type PostDetail } from "@/lib/community";
+import { blockedReason, type PostDetail } from "@/lib/community";
+import { useRelativeShort } from "@/lib/dates";
 
 export default function PostPage() {
   const t = useTranslations("community");
+  const ago = useRelativeShort();
   const { id } = useParams<{ id: string }>();
   const [post, setPost] = useState<PostDetail | null>(null);
   const [missing, setMissing] = useState(false);

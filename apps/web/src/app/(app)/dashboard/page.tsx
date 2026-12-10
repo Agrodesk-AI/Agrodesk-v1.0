@@ -8,7 +8,7 @@ import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { fmtDateTime, fmtTime, relative } from "@/lib/dates";
+import { fmtDateTime, fmtTime, useRelativeTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { fmtInr } from "@/lib/money";
 import { Chip } from "@/components/ui/chip";
@@ -383,6 +383,7 @@ export default function DashboardPage() {
   const t = useTranslations("dashboard");
   const common = useTranslations("common");
   const source = useTranslations("source");
+  const relative = useRelativeTime();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,7 @@
-import { addDays, formatDistanceToNowStrict, startOfDay } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
+import { useTranslations } from "next-intl";
+import { useCallback } from "react";
 
 const TZ = "Asia/Kolkata";
 
@@ -13,9 +15,41 @@ export function fmtTime(iso: string | null | undefined): string {
   return formatInTimeZone(new Date(iso), TZ, "h:mm a");
 }
 
-export function relative(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return formatDistanceToNowStrict(new Date(iso), { addSuffix: true });
+/** Locale-aware relative time: "2 minutes ago" / "2 मिनट पहले" / "2 मिनिटांपूर्वी" */
+export function useRelativeTime() {
+  const t = useTranslations("time");
+  return useCallback(
+    (iso: string | null | undefined): string => {
+      if (!iso) return "—";
+      const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+      if (mins < 1) return t("justNow");
+      if (mins < 60) return t("minutesAgo", { n: mins });
+      const hours = Math.round(mins / 60);
+      if (hours < 48) return t("hoursAgo", { n: hours });
+      const days = Math.round(hours / 24);
+      if (days < 14) return t("daysAgo", { n: days });
+      const weeks = Math.round(days / 7);
+      if (weeks < 9) return t("weeksAgo", { n: weeks });
+      return t("monthsAgo", { n: Math.round(days / 30) });
+    },
+    [t],
+  );
+}
+
+/** Compact locale-aware relative time for tight UI: "2m" / "3h" / "5d" */
+export function useRelativeShort() {
+  const t = useTranslations("time");
+  return useCallback(
+    (iso: string | null | undefined): string => {
+      if (!iso) return "—";
+      const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+      if (mins < 60) return t("minutesShort", { n: mins });
+      const h = Math.round(mins / 60);
+      if (h < 48) return t("hoursShort", { n: h });
+      return t("daysShort", { n: Math.round(h / 24) });
+    },
+    [t],
+  );
 }
 
 export function nextActionPresets(): { label: string; value: () => string }[] {

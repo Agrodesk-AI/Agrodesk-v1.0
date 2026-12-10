@@ -1215,5 +1215,16 @@
     "restockTitle": "Restock part",
     "currentQty": "Current stock",
     "addQty": "Quantity to add"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{n, plural, one {# minute ago} other {# minutes ago}}",
+    "hoursAgo": "{n, plural, one {# hour ago} other {# hours ago}}",
+    "daysAgo": "{n, plural, one {# day ago} other {# days ago}}",
+    "weeksAgo": "{n, plural, one {# week ago} other {# weeks ago}}",
+    "monthsAgo": "{n, plural, one {# month ago} other {# months ago}}",
+    "minutesShort": "{n}m",
+    "hoursShort": "{n}h",
+    "daysShort": "{n}d"
   }
 }

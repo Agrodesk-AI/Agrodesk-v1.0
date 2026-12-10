@@ -1215,5 +1215,16 @@
     "restockTitle": "पार्ट रीस्टॉक",
     "currentQty": "सध्याचा स्टॉक",
     "addQty": "जोडायची संख्या"
+  },
+  "time": {
+    "justNow": "आत्ताच",
+    "minutesAgo": "{n, plural, one {# मिनिटापूर्वी} other {# मिनिटांपूर्वी}}",
+    "hoursAgo": "{n, plural, one {# तासापूर्वी} other {# तासांपूर्वी}}",
+    "daysAgo": "{n, plural, one {# दिवसापूर्वी} other {# दिवसांपूर्वी}}",
+    "weeksAgo": "{n, plural, one {# आठवड्यापूर्वी} other {# आठवड्यांपूर्वी}}",
+    "monthsAgo": "{n, plural, one {# महिन्यापूर्वी} other {# महिन्यांपूर्वी}}",
+    "minutesShort": "{n}मि",
+    "hoursShort": "{n}ता",
+    "daysShort": "{n}दि"
   }
 }

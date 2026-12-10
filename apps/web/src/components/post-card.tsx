@@ -9,7 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/sheet";
 import { TrustBadges } from "@/components/trust-badges";
 import { apiJson } from "@/lib/api";
-import { REPORT_REASONS, ago, type Post } from "@/lib/community";
+import { REPORT_REASONS, type Post } from "@/lib/community";
+import { useRelativeShort } from "@/lib/dates";
 import { rupees } from "@/lib/rentals";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ export function PostCard({ post, link = true, onChange }: {
   onChange?: () => void;
 }) {
   const t = useTranslations("community");
+  const ago = useRelativeShort();
   const [helpful, setHelpful] = useState(post.i_found_helpful);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
