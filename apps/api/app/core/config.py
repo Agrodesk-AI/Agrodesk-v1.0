@@ -54,6 +54,15 @@ class Settings(BaseSettings):
     lead_routing_max_reroutes: int = 3
     lead_routing_candidates: int = 4  # ranked list kept per interest
     farmer_interest_daily_limit: int = 3
+    # Mitra agent
+    agent_enabled: bool = True  # global kill switch (per-dealer: dealers.agent_enabled)
+    agent_enqueue: bool = True  # dispatch Celery task from the webhook (sweep is the safety net)
+    llm_provider: str = "fake"  # fake | anthropic | …
+    agent_model_cheap: str = "mitra-cheap"
+    agent_model_strong: str = "mitra-strong"
+    agent_min_confidence: float = 0.5
+    agent_kb_low_confidence: float = 0.3  # top KB score below this routes to the strong model
+    agent_history_turns: int = 8
 
 
 @lru_cache

@@ -62,11 +62,11 @@ async def _window(customer_id: str, *, open_: bool = True, consent: bool = False
         if open_:
             await s.execute(
                 text(
-                    "INSERT INTO conversations"
-                    " (dealer_id, customer_id, channel,"
-                    " last_customer_message_at)"
-                    " SELECT dealer_id, id, 'whatsapp',"
-                    " now() FROM customers WHERE id = :c"
+                    "INSERT INTO conversations "
+                    "(dealer_id, customer_id, channel, "
+                    "last_customer_message_at)"
+                    " SELECT dealer_id, id, 'whatsapp', "
+                    "now() FROM customers WHERE id = :c"
                 ),
                 {"c": customer_id},
             )

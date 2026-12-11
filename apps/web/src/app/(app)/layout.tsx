@@ -78,9 +78,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
-    if (p.kind !== "staff") {
+    if (p.kind !== "staff" || p.role === "platform_admin") {
       // dealer area is staff-only; farmers / new accounts have their own home
-      router.replace(homeFor(p.kind));
+      router.replace(homeFor(p.kind, p.role));
       return;
     }
     setPrincipal(p);

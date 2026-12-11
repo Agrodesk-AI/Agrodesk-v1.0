@@ -1,6 +1,7 @@
 """Rental exchange endpoints (farmer-only, plus admin dispute resolution)."""
 
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps.auth import get_current_farmer, require_role
 from app.deps.db import get_session_platform, get_session_tenant
-from app.models import EquipmentListing, RentalNeed
+from app.models import EquipmentListing, RentalBooking, RentalNeed
 from app.schemas.rental import (
     BookingEventOut,
     BookingIn,
@@ -284,6 +285,43 @@ async def rate(
 
 
 # ---------------- admin ----------------
+
+
+@admin_router.get("/bookings")
+async def admin_bookings(
+    state: Literal["disputed", "resolved"] = "disputed",
+    _: dict = Depends(require_role("platform_admin")),
+    s: AsyncSession = Depends(get_session_platform),
+) -> list[dict]:
+    """Dispute queue: both parties, dates, reason and the full history."""
+    rows = (
+        await s.scalars(
+            select(RentalBooking)
+            .where(RentalBooking.state == state)
+            .order_by(RentalBooking.updated_at.desc())
+            .limit(200)
+        )
+    ).all()
+    out = []
+    for b in rows:
+        listing = await s.get(EquipmentListing, b.listing_id)
+        out.append(
+            {
+                "id": str(b.id),
+                "state": b.state,
+                "listing_title": listing.title if listing else "",
+                "kind": listing.kind if listing else "",
+                "owner_name": b.owner_name,
+                "renter_name": b.renter_name,
+                "start_date": b.start_date.isoformat(),
+                "end_date": b.end_date.isoformat(),
+                "dispute_reason": b.dispute_reason,
+                "resolution": b.resolution,
+                "updated_at": b.updated_at.isoformat(),
+                "events": [e.model_dump(mode="json") for e in await svc.events_out(s, b)],
+            }
+        )
+    return out
 
 
 @admin_router.post("/bookings/{booking_id}/resolve")

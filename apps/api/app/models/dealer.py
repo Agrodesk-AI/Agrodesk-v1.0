@@ -28,3 +28,4 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     # Owner's daily WhatsApp brief (local IST time; design v1 §3.5).
     brief_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     brief_time: Mapped[time] = mapped_column(Time, nullable=False, default=time(8, 30))
+    agent_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
