@@ -68,15 +68,27 @@ TEMPLATES: dict[str, str] = {
 NOTHING_DUE = {"en": "nothing overdue", "hi": "कुछ बकाया नहीं", "mr": "काही थकलेले नाही"}
 ALL_CLEAR = {"en": "all clear", "hi": "सब ठीक", "mr": "सर्व ठीक"}
 ATTENTION = {
-    "en": {"handoffs": "{n} WhatsApp chats", "jobs_ready": "{n} jobs ready",
-           "dues_overdue": "{n} dues overdue", "aged_stock": "{n} tractors 90+ days",
-           "stock_opens_24h": "{n} stock links opened"},
-    "hi": {"handoffs": "{n} WhatsApp चैट", "jobs_ready": "{n} जॉब तैयार",
-           "dues_overdue": "{n} बकाया देय", "aged_stock": "{n} ट्रैक्टर 90+ दिन",
-           "stock_opens_24h": "{n} स्टॉक लिंक खुले"},
-    "mr": {"handoffs": "{n} WhatsApp चॅट", "jobs_ready": "{n} जॉब तयार",
-           "dues_overdue": "{n} थकबाकी", "aged_stock": "{n} ट्रॅक्टर 90+ दिवस",
-           "stock_opens_24h": "{n} स्टॉक लिंक उघडल्या"},
+    "en": {
+        "handoffs": "{n} WhatsApp chats",
+        "jobs_ready": "{n} jobs ready",
+        "dues_overdue": "{n} dues overdue",
+        "aged_stock": "{n} tractors 90+ days",
+        "stock_opens_24h": "{n} stock links opened",
+    },
+    "hi": {
+        "handoffs": "{n} WhatsApp चैट",
+        "jobs_ready": "{n} जॉब तैयार",
+        "dues_overdue": "{n} बकाया देय",
+        "aged_stock": "{n} ट्रैक्टर 90+ दिन",
+        "stock_opens_24h": "{n} स्टॉक लिंक खुले",
+    },
+    "mr": {
+        "handoffs": "{n} WhatsApp चॅट",
+        "jobs_ready": "{n} जॉब तयार",
+        "dues_overdue": "{n} थकबाकी",
+        "aged_stock": "{n} ट्रॅक्टर 90+ दिवस",
+        "stock_opens_24h": "{n} स्टॉक लिंक उघडल्या",
+    },
 }
 
 

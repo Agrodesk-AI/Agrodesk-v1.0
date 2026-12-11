@@ -21,7 +21,8 @@ async def test_create_lead_requires_next_action(client):
     dealer, owner_id, _, _ = await make_dealer_and_owner("A", "9001000001")
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     r = await client.post(
-        "/v1/leads", headers=hdr,
+        "/v1/leads",
+        headers=hdr,
         json={"name": "R", "phone": "9876500002", "source": "facebook"},
     )
     assert r.status_code == 422
@@ -32,7 +33,8 @@ async def test_create_lead_rejects_bad_source(client):
     dealer, owner_id, _, _ = await make_dealer_and_owner("A", "9001000002")
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     r = await client.post(
-        "/v1/leads", headers=hdr,
+        "/v1/leads",
+        headers=hdr,
         json={"name": "R", "phone": "9876500003", "source": "whatever", "next_action_at": future()},
     )
     assert r.status_code == 422
@@ -53,7 +55,8 @@ async def test_happy_path_new_to_won(client):
         ("won", {}),
     ]:
         r = await client.post(
-            f"/v1/leads/{lid}/transition", headers=hdr,
+            f"/v1/leads/{lid}/transition",
+            headers=hdr,
             json={"to_stage": to, **extra},
         )
         assert r.status_code == 200, (to, r.text)
@@ -62,7 +65,8 @@ async def test_happy_path_new_to_won(client):
 
     # won is terminal
     r = await client.post(
-        f"/v1/leads/{lid}/transition", headers=hdr,
+        f"/v1/leads/{lid}/transition",
+        headers=hdr,
         json={"to_stage": "lost", "lost_reason": "x"},
     )
     assert r.status_code == 422
@@ -74,7 +78,8 @@ async def test_invalid_jump_rejected(client):
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     lead = await _create_lead(client, hdr, phone="9876500011")
     r = await client.post(
-        f"/v1/leads/{lead['id']}/transition", headers=hdr,
+        f"/v1/leads/{lead['id']}/transition",
+        headers=hdr,
         json={"to_stage": "qualified", "next_action_at": future()},
     )
     assert r.status_code == 422
@@ -93,7 +98,8 @@ async def test_lost_requires_reason_and_can_reopen(client):
     assert r.status_code == 422
 
     r = await client.post(
-        f"/v1/leads/{lead['id']}/transition", headers=hdr,
+        f"/v1/leads/{lead['id']}/transition",
+        headers=hdr,
         json={"to_stage": "lost", "lost_reason": "bought_elsewhere"},
     )
     assert r.status_code == 200
@@ -102,7 +108,8 @@ async def test_lost_requires_reason_and_can_reopen(client):
 
     # reopen
     r = await client.post(
-        f"/v1/leads/{lead['id']}/transition", headers=hdr,
+        f"/v1/leads/{lead['id']}/transition",
+        headers=hdr,
         json={"to_stage": "new", "next_action_at": future()},
     )
     assert r.status_code == 200
@@ -123,11 +130,13 @@ async def test_events_count_matches_transitions(client):
     assert len(created_evs) == 1
 
     await client.post(
-        f"/v1/leads/{lid}/transition", headers=hdr,
+        f"/v1/leads/{lid}/transition",
+        headers=hdr,
         json={"to_stage": "contacted", "next_action_at": future()},
     )
     await client.post(
-        f"/v1/leads/{lid}/transition", headers=hdr,
+        f"/v1/leads/{lid}/transition",
+        headers=hdr,
         json={"to_stage": "lost", "lost_reason": "x"},
     )
 
@@ -148,12 +157,11 @@ async def test_won_sets_won_at_and_cancels_tasks(client):
     lid = lead["id"]
     for to in ("contacted", "qualified", "visit_planned"):
         await client.post(
-            f"/v1/leads/{lid}/transition", headers=hdr,
+            f"/v1/leads/{lid}/transition",
+            headers=hdr,
             json={"to_stage": to, "next_action_at": future()},
         )
-    r = await client.post(
-        f"/v1/leads/{lid}/transition", headers=hdr, json={"to_stage": "won"}
-    )
+    r = await client.post(f"/v1/leads/{lid}/transition", headers=hdr, json={"to_stage": "won"})
     assert r.json()["lead"]["won_at"] is not None
     # today's tasks should now be empty (lead's pending task was skipped on won)
     r = await client.get("/v1/tasks/today", headers=hdr)
@@ -166,7 +174,8 @@ async def test_update_lead_schedules_event(client):
     hdr = {"Authorization": f"Bearer {token_for(owner_id, 'owner', dealer)}"}
     lead = await _create_lead(client, hdr, phone="9876500015")
     r = await client.patch(
-        f"/v1/leads/{lead['id']}", headers=hdr,
+        f"/v1/leads/{lead['id']}",
+        headers=hdr,
         json={"next_action_at": future(7200), "score": "hot"},
     )
     assert r.status_code == 200

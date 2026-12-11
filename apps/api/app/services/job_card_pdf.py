@@ -1,4 +1,5 @@
 """Generate a downloadable PDF job card / workshop bill."""
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -83,7 +84,9 @@ def generate(
     pdf.cell(w / 2, 5, tractor_model, new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     pdf.cell(w / 2, 5, customer_phone)
-    tractor_info = " | ".join(filter(None, [registration_no, f"{hour_meter} h" if hour_meter else None]))
+    tractor_info = " | ".join(
+        filter(None, [registration_no, f"{hour_meter} h" if hour_meter else None])
+    )
     pdf.cell(w / 2, 5, tractor_info, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
@@ -177,7 +180,14 @@ def generate(
         hrs = f" / {next_service_due_hours} h" if next_service_due_hours else ""
         pdf.set_font("Helvetica", "", 9)
         pdf.set_fill_color(240)
-        pdf.cell(w, 6, f"Next service due: {next_service_due_on}{hrs}", fill=True, new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(
+            w,
+            6,
+            f"Next service due: {next_service_due_on}{hrs}",
+            fill=True,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
         pdf.ln(4)
 
     # ---- signature lines ----

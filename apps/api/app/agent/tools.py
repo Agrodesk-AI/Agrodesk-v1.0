@@ -3,6 +3,7 @@
 `dealer_id` is fixed when the Toolbox is built (from the inbound message row), so the LLM can
 never choose or change the tenant. Every query additionally runs under that dealer's RLS context.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -13,9 +14,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Customer, Dealer, Lead, LeadEvent, Task, UsedStock, User
 from app.services import kb_service, outbox_service
-from app.services.stock_match_service import fmt_inr, match as stock_match
+from app.services.stock_match_service import fmt_inr
+from app.services.stock_match_service import match as stock_match
 
-ALLOWED_TOOLS = ("retrieve_kb", "score_lead", "create_task", "update_lead", "send_message_intent", "suggest_stock")
+ALLOWED_TOOLS = (
+    "retrieve_kb",
+    "score_lead",
+    "create_task",
+    "update_lead",
+    "send_message_intent",
+    "suggest_stock",
+)
 
 MAX_STOCK_SUGGESTIONS = 3
 
@@ -80,11 +89,16 @@ class Toolbox:
         )
         self._s.add(lead)
         await self._s.flush()
-        self._s.add(LeadEvent(
-            dealer_id=self.dealer_id, lead_id=lead.id, type="created",
-            payload={"via": "mitra", "customer_id": str(self._customer.id)},
-            actor_type="agent", occurred_at=now,
-        ))
+        self._s.add(
+            LeadEvent(
+                dealer_id=self.dealer_id,
+                lead_id=lead.id,
+                type="created",
+                payload={"via": "mitra", "customer_id": str(self._customer.id)},
+                actor_type="agent",
+                occurred_at=now,
+            )
+        )
         await self._s.flush()
         return lead
 
@@ -99,11 +113,16 @@ class Toolbox:
             lead.score = score
             changed["score"] = score
         if changed:
-            self._s.add(LeadEvent(
-                dealer_id=self.dealer_id, lead_id=lead.id, type="note",
-                payload={"kind": "agent_update", "changed": changed},
-                actor_type="agent", occurred_at=datetime.now(UTC),
-            ))
+            self._s.add(
+                LeadEvent(
+                    dealer_id=self.dealer_id,
+                    lead_id=lead.id,
+                    type="note",
+                    payload={"kind": "agent_update", "changed": changed},
+                    actor_type="agent",
+                    occurred_at=datetime.now(UTC),
+                )
+            )
         await self._s.flush()
 
     async def create_task(self, lead: Lead, *, reason: str) -> Task | None:
@@ -118,26 +137,37 @@ class Toolbox:
         if existing is not None:
             return existing
         task = Task(
-            dealer_id=self.dealer_id, lead_id=lead.id, user_id=lead.owner_user_id,
-            due_at=datetime.now(UTC), type="agent_handoff", status="pending",
+            dealer_id=self.dealer_id,
+            lead_id=lead.id,
+            user_id=lead.owner_user_id,
+            due_at=datetime.now(UTC),
+            type="agent_handoff",
+            status="pending",
         )
         self._s.add(task)
-        self._s.add(LeadEvent(
-            dealer_id=self.dealer_id, lead_id=lead.id, type="note",
-            payload={"kind": "agent_handoff", "reason": reason},
-            actor_type="agent", occurred_at=datetime.now(UTC),
-        ))
+        self._s.add(
+            LeadEvent(
+                dealer_id=self.dealer_id,
+                lead_id=lead.id,
+                type="note",
+                payload={"kind": "agent_handoff", "reason": reason},
+                actor_type="agent",
+                occurred_at=datetime.now(UTC),
+            )
+        )
         await self._s.flush()
         return task
 
     async def suggest_stock(self, lead: Lead) -> str | None:
         """Return a formatted stock suggestion block if matching items exist."""
-        available = (await self._s.scalars(
-            select(UsedStock).where(
-                UsedStock.dealer_id == self.dealer_id,
-                UsedStock.status == "available",
+        available = (
+            await self._s.scalars(
+                select(UsedStock).where(
+                    UsedStock.dealer_id == self.dealer_id,
+                    UsedStock.status == "available",
+                )
             )
-        )).all()
+        ).all()
         scored = []
         for item in available:
             m = stock_match(lead, item)
@@ -150,12 +180,15 @@ class Toolbox:
         header = _STOCK_HEADER.get(lang, _STOCK_HEADER["en"])
         lines = [header]
         for _, item in scored[:MAX_STOCK_SUGGESTIONS]:
-            lines.append(_STOCK_LINE.format(
-                brand=item.brand, model=item.model,
-                year=item.year or "—",
-                hp=item.hp or "—",
-                price=fmt_inr(item.asking_price),
-            ))
+            lines.append(
+                _STOCK_LINE.format(
+                    brand=item.brand,
+                    model=item.model,
+                    year=item.year or "—",
+                    hp=item.hp or "—",
+                    price=fmt_inr(item.asking_price),
+                )
+            )
         return "\n".join(lines)
 
     async def send_message_intent(self, lead: Lead, *, body: str, idempotency_key: str) -> None:

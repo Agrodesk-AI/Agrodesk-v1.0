@@ -18,8 +18,9 @@ def _hdr(user_id: str, role: str, dealer_id: str) -> dict:
 
 
 async def _invite(client, hdr, phone: str, role: str, name: str = "Staff") -> str:
-    r = await client.post("/v1/users", headers=hdr,
-                          json={"name": name, "phone": phone, "role": role})
+    r = await client.post(
+        "/v1/users", headers=hdr, json={"name": name, "phone": phone, "role": role}
+    )
     assert r.status_code == 201, r.text
     return r.json()["id"]
 
@@ -31,7 +32,11 @@ async def _world(client, n: int = 1) -> dict:
     rec = await _invite(client, h, f"92{n:02d}000003", "recovery", "Recovery")
     sales = await _invite(client, h, f"92{n:02d}000004", "sales", "Sales")
     return {
-        "dealer": dealer, "owner": owner, "mech": mech, "rec": rec, "sales": sales,
+        "dealer": dealer,
+        "owner": owner,
+        "mech": mech,
+        "rec": rec,
+        "sales": sales,
         "h": h,
         "hm": _hdr(mech, "service", dealer),
         "hr": _hdr(rec, "recovery", dealer),
@@ -60,8 +65,9 @@ async def _job(client, h, **kw) -> dict:
 
 
 async def _move(client, h, job_id, to, **kw):
-    return await client.post(f"/v1/service/jobs/{job_id}/transition", headers=h,
-                             json={"to_status": to, **kw})
+    return await client.post(
+        f"/v1/service/jobs/{job_id}/transition", headers=h, json={"to_status": to, **kw}
+    )
 
 
 async def _tasks(**where) -> list[Task]:
@@ -129,11 +135,13 @@ async def test_job_roles_and_tenancy(client):
     r = await _move(client, other["h"], job["id"], "in_progress")
     assert r.status_code == 404
     # cannot assign to a sales user, or to another dealer's mechanic
-    r = await client.patch(f"/v1/service/jobs/{job['id']}", headers=w["h"],
-                           json={"assigned_user_id": w["sales"]})
+    r = await client.patch(
+        f"/v1/service/jobs/{job['id']}", headers=w["h"], json={"assigned_user_id": w["sales"]}
+    )
     assert r.status_code == 422
-    r = await client.patch(f"/v1/service/jobs/{job['id']}", headers=w["h"],
-                           json={"assigned_user_id": other["mech"]})
+    r = await client.patch(
+        f"/v1/service/jobs/{job['id']}", headers=w["h"], json={"assigned_user_id": other["mech"]}
+    )
     assert r.status_code == 404
 
 
@@ -145,14 +153,29 @@ async def test_delivery_with_balance_creates_due_and_reminder(client):
     await _move(client, w["hm"], job["id"], "ready")
     next_on = (today_ist() + timedelta(days=90)).isoformat()
 
-    r = await _move(client, w["hm"], job["id"], "delivered",
-                    final_amount="5000", amount_paid="6000")
+    r = await _move(
+        client, w["hm"], job["id"], "delivered", final_amount="5000", amount_paid="6000"
+    )
     assert r.json()["detail"] == "paid_exceeds_bill"
-    r = await _move(client, w["hm"], job["id"], "delivered", final_amount="5000",
-                    amount_paid="2000", next_service_due_on=today_ist().isoformat())
+    r = await _move(
+        client,
+        w["hm"],
+        job["id"],
+        "delivered",
+        final_amount="5000",
+        amount_paid="2000",
+        next_service_due_on=today_ist().isoformat(),
+    )
     assert r.json()["detail"] == "next_service_must_be_future"
-    r = await _move(client, w["hm"], job["id"], "delivered", final_amount="5000",
-                    amount_paid="2000", next_service_due_on=next_on)
+    r = await _move(
+        client,
+        w["hm"],
+        job["id"],
+        "delivered",
+        final_amount="5000",
+        amount_paid="2000",
+        next_service_due_on=next_on,
+    )
     assert r.status_code == 200, r.text
     due_id = r.json()["due_id"]
     assert due_id
@@ -197,12 +220,14 @@ async def test_payments_settle_and_guard_balance(client):
     r = await client.post(url, headers=w["hr"], json={"amount": "12000", "mode": "cash"})
     assert r.json()["detail"] == "payment_exceeds_balance"
     future = (today_ist() + timedelta(days=1)).isoformat()
-    r = await client.post(url, headers=w["hr"],
-                          json={"amount": "100", "mode": "cash", "received_on": future})
+    r = await client.post(
+        url, headers=w["hr"], json={"amount": "100", "mode": "cash", "received_on": future}
+    )
     assert r.json()["detail"] == "payment_in_future"
 
-    r = await client.post(url, headers=w["hr"],
-                          json={"amount": "4000", "mode": "upi", "reference": "UTR123"})
+    r = await client.post(
+        url, headers=w["hr"], json={"amount": "4000", "mode": "upi", "reference": "UTR123"}
+    )
     assert r.status_code == 201
     assert r.json()["balance"] == "6000.00" and r.json()["status"] == "open"
     assert r.json()["payments"][0]["recorded_by_name"] == "Recovery"
@@ -231,14 +256,16 @@ async def test_write_off_owner_only(client):
 async def test_dues_roles_tenancy_and_summary(client):
     w = await _world(client, 1)
     other = await _world(client, 2)
-    a = await _due(client, w["h"], amount="1000",
-                   due_on=(today_ist() + timedelta(days=5)).isoformat())
-    await _due(client, w["h"], amount="2000",
-               due_on=(today_ist() - timedelta(days=10)).isoformat())
-    await _due(client, w["h"], amount="3000",
-               due_on=(today_ist() - timedelta(days=100)).isoformat())
-    await client.post(f"/v1/dues/{a['id']}/payments", headers=w["h"],
-                      json={"amount": "250", "mode": "cash"})
+    a = await _due(
+        client, w["h"], amount="1000", due_on=(today_ist() + timedelta(days=5)).isoformat()
+    )
+    await _due(client, w["h"], amount="2000", due_on=(today_ist() - timedelta(days=10)).isoformat())
+    await _due(
+        client, w["h"], amount="3000", due_on=(today_ist() - timedelta(days=100)).isoformat()
+    )
+    await client.post(
+        f"/v1/dues/{a['id']}/payments", headers=w["h"], json={"amount": "250", "mode": "cash"}
+    )
 
     assert (await client.get("/v1/dues", headers=w["hs"])).status_code == 403
     assert (await client.get("/v1/dues", headers=w["hm"])).status_code == 403
@@ -274,8 +301,11 @@ async def test_recovery_followup_outcomes(client):
     r = await client.post(url, headers=w["hr"], json={"outcome": "promised_to_pay"})
     assert r.status_code == 422
     promise = (datetime.now(UTC) + timedelta(days=4)).replace(microsecond=0)
-    r = await client.post(url, headers=w["hr"],
-                          json={"outcome": "promised_to_pay", "next_action_at": promise.isoformat()})
+    r = await client.post(
+        url,
+        headers=w["hr"],
+        json={"outcome": "promised_to_pay", "next_action_at": promise.isoformat()},
+    )
     assert r.status_code == 200, r.text
     d = (await client.get(f"/v1/dues/{due['id']}", headers=w["hr"])).json()
     assert d["promised_on"] and d["last_contact_at"]
@@ -287,16 +317,18 @@ async def test_recovery_followup_outcomes(client):
     assert r.status_code == 409
 
     # dispute hands the next follow-up to the owner
-    r = await client.post(f"/v1/tasks/{tasks[1].id}/outcome", headers=w["hr"],
-                          json={"outcome": "dispute"})
+    r = await client.post(
+        f"/v1/tasks/{tasks[1].id}/outcome", headers=w["hr"], json={"outcome": "dispute"}
+    )
     assert r.status_code == 200
     tasks = await _tasks(due_id=due["id"], status="pending")
     assert len(tasks) == 1 and str(tasks[0].user_id) == w["owner"]
     d = (await client.get(f"/v1/dues/{due['id']}", headers=w["h"])).json()
     assert d["disputed"] is True
 
-    s = (await client.get(f"/v1/tasks/{tasks[0].id}/suggest?outcome=refused",
-                          headers=w["h"])).json()
+    s = (
+        await client.get(f"/v1/tasks/{tasks[0].id}/suggest?outcome=refused", headers=w["h"])
+    ).json()
     assert s["next_action_at"] is not None
     # today list for the recovery user shows only their own tasks
     today = (await client.get("/v1/tasks/today", headers=w["hr"])).json()
@@ -307,13 +339,15 @@ async def test_recovery_followup_outcomes(client):
 async def test_reassign_moves_pending_followup(client):
     w = await _world(client)
     due = await _due(client, w["h"])
-    r = await client.patch(f"/v1/dues/{due['id']}", headers=w["h"],
-                           json={"assigned_user_id": w["owner"]})
+    r = await client.patch(
+        f"/v1/dues/{due['id']}", headers=w["h"], json={"assigned_user_id": w["owner"]}
+    )
     assert r.json()["assigned_user_id"] == w["owner"]
     [t] = await _tasks(due_id=due["id"], status="pending")
     assert str(t.user_id) == w["owner"]
-    r = await client.patch(f"/v1/dues/{due['id']}", headers=w["h"],
-                           json={"assigned_user_id": w["mech"]})
+    r = await client.patch(
+        f"/v1/dues/{due['id']}", headers=w["h"], json={"assigned_user_id": w["mech"]}
+    )
     assert r.status_code == 422  # service role cannot own dues
 
 
@@ -327,8 +361,14 @@ async def _delivered_job(client, w, phone: str, *, consent: bool) -> dict:
         (await s.get(Customer, job["customer_id"])).consent_whatsapp = consent
     for to in ("in_progress", "ready"):
         await _move(client, w["hm"], job["id"], to)
-    r = await _move(client, w["hm"], job["id"], "delivered", final_amount="1000",
-                    next_service_due_on=(today_ist() + timedelta(days=2)).isoformat())
+    r = await _move(
+        client,
+        w["hm"],
+        job["id"],
+        "delivered",
+        final_amount="1000",
+        next_service_due_on=(today_ist() + timedelta(days=2)).isoformat(),
+    )
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -378,7 +418,8 @@ async def test_share_job_card_via_whatsapp(client):
 
     # Share while job open — should work (staff may send estimate).
     r = await client.post(
-        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        f"/v1/service/jobs/{job['id']}/share",
+        headers=w["hm"],
         json={"client_key": "test-key-00000001"},
     )
     assert r.status_code == 201, r.text
@@ -388,7 +429,8 @@ async def test_share_job_card_via_whatsapp(client):
 
     # Idempotent: same client_key returns same outbox_id.
     r2 = await client.post(
-        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        f"/v1/service/jobs/{job['id']}/share",
+        headers=w["hm"],
         json={"client_key": "test-key-00000001"},
     )
     assert r2.status_code == 201
@@ -396,7 +438,8 @@ async def test_share_job_card_via_whatsapp(client):
 
     # Different client_key = new outbox row.
     r3 = await client.post(
-        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        f"/v1/service/jobs/{job['id']}/share",
+        headers=w["hm"],
         json={"client_key": "test-key-00000002"},
     )
     assert r3.status_code == 201
@@ -405,12 +448,14 @@ async def test_share_job_card_via_whatsapp(client):
     # Cancelled job cannot be shared.
     await _move(client, w["hm"], job["id"], "in_progress")
     can = await client.post(
-        f"/v1/service/jobs/{job['id']}/transition", headers=w["hm"],
+        f"/v1/service/jobs/{job['id']}/transition",
+        headers=w["hm"],
         json={"to_status": "cancelled", "cancelled_reason": "Gone"},
     )
     assert can.status_code == 200
     r4 = await client.post(
-        f"/v1/service/jobs/{job['id']}/share", headers=w["hm"],
+        f"/v1/service/jobs/{job['id']}/share",
+        headers=w["hm"],
         json={"client_key": "test-key-00000003"},
     )
     assert r4.status_code == 409 and r4.json()["detail"] == "job_cancelled"
@@ -418,7 +463,8 @@ async def test_share_job_card_via_whatsapp(client):
     # Sales role cannot share (requires workshop role).
     job2 = await _job(client, w["h"])
     r5 = await client.post(
-        f"/v1/service/jobs/{job2['id']}/share", headers=w["hs"],
+        f"/v1/service/jobs/{job2['id']}/share",
+        headers=w["hs"],
         json={"client_key": "test-key-00000004"},
     )
     assert r5.status_code == 403

@@ -1,13 +1,12 @@
-import json
 import logging
 
 from fastapi import APIRouter, HTTPException, Request, status
+from packages.channels.whatsapp import get_provider
 
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.security.tenant import set_tenant_context
 from app.services import message_service
-from packages.channels.whatsapp import get_provider
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/webhooks", tags=["webhooks"])

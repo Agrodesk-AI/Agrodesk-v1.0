@@ -9,9 +9,7 @@ from app.models.base import Base, TimestampMixin, UUIDPKMixin
 
 class TractorCatalogue(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "tractor_catalogue"
-    __table_args__ = (
-        UniqueConstraint("brand", "model", name="tractor_catalogue_brand_model_key"),
-    )
+    __table_args__ = (UniqueConstraint("brand", "model", name="tractor_catalogue_brand_model_key"),)
 
     brand: Mapped[str] = mapped_column(String(100), nullable=False)
     model: Mapped[str] = mapped_column(String(100), nullable=False)

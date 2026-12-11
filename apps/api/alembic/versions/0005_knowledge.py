@@ -6,14 +6,14 @@ Revises: 0004
 Requires the `vector` extension (ships with the pgvector/pgvector:pg16 image
 used by docker-compose). Install on managed Postgres: `CREATE EXTENSION vector`.
 """
-from typing import Union
 
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 
+from alembic import op
+
 revision: str = "0005"
-down_revision: Union[str, None] = "0004"
+down_revision: str | None = "0004"
 branch_labels = None
 depends_on = None
 
@@ -49,18 +49,27 @@ def upgrade() -> None:
 
     op.create_table(
         "tractor_catalogue",
-        sa.Column("id", UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
+        sa.Column(
+            "id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")
+        ),
         sa.Column("brand", sa.String(100), nullable=False),
         sa.Column("model", sa.String(100), nullable=False),
         sa.Column("hp", sa.Integer()),
         sa.Column("specs", JSONB(), nullable=False, server_default=sa.text("'{}'::jsonb")),
         sa.Column("source", sa.String(200)),
         sa.Column("verified_at", sa.TIMESTAMP(timezone=True)),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
         sa.UniqueConstraint("brand", "model", name="tractor_catalogue_brand_model_key"),
     )
     op.execute("ALTER TABLE tractor_catalogue ENABLE ROW LEVEL SECURITY")
@@ -74,39 +83,64 @@ def upgrade() -> None:
 
     op.create_table(
         "dealer_models",
-        sa.Column("id", UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
-        sa.Column("dealer_id", UUID(as_uuid=True),
-                  sa.ForeignKey("dealers.id", ondelete="CASCADE"), nullable=False),
-        sa.Column("catalogue_id", UUID(as_uuid=True),
-                  sa.ForeignKey("tractor_catalogue.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")
+        ),
+        sa.Column(
+            "dealer_id",
+            UUID(as_uuid=True),
+            sa.ForeignKey("dealers.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        sa.Column(
+            "catalogue_id",
+            UUID(as_uuid=True),
+            sa.ForeignKey("tractor_catalogue.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("price_min", sa.Numeric(12, 2)),
         sa.Column("price_max", sa.Numeric(12, 2)),
         sa.Column("offers", JSONB(), nullable=False, server_default=sa.text("'{}'::jsonb")),
         sa.Column("valid_till", sa.Date()),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
         sa.UniqueConstraint("dealer_id", "catalogue_id", name="dealer_models_tenant_cat_key"),
     )
     _apply_rls("dealer_models", allow_shared_read=False)
 
     op.create_table(
         "kb_documents",
-        sa.Column("id", UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
-        sa.Column("dealer_id", UUID(as_uuid=True),
-                  sa.ForeignKey("dealers.id", ondelete="CASCADE")),
+        sa.Column(
+            "id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")
+        ),
+        sa.Column("dealer_id", UUID(as_uuid=True), sa.ForeignKey("dealers.id", ondelete="CASCADE")),
         sa.Column("title", sa.String(400), nullable=False),
         sa.Column("source", sa.String(400)),
         sa.Column("language", sa.String(10), nullable=False, server_default="en"),
         sa.Column("tags", ARRAY(sa.String(100)), nullable=False, server_default="{}"),
         sa.Column("last_verified_at", sa.TIMESTAMP(timezone=True)),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
     )
     _apply_rls("kb_documents", allow_shared_read=True)
 

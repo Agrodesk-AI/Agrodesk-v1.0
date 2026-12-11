@@ -24,16 +24,27 @@ ADMIN = "current_setting('app.is_platform_admin', true) = 'true'"
 def upgrade() -> None:
     op.create_table(
         "parts_inventory",
-        sa.Column("id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
-        sa.Column("dealer_id", UUID(as_uuid=True), sa.ForeignKey("dealers.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")
+        ),
+        sa.Column(
+            "dealer_id",
+            UUID(as_uuid=True),
+            sa.ForeignKey("dealers.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("part_no", sa.String(50), nullable=False),
         sa.Column("description", sa.String(200), nullable=False),
         sa.Column("unit_price", sa.Numeric(12, 2), nullable=False),
         sa.Column("cost_price", sa.Numeric(12, 2), nullable=True),
         sa.Column("qty_on_hand", sa.Numeric(10, 2), nullable=False, server_default="0"),
         sa.Column("min_qty", sa.Numeric(10, 2), nullable=False, server_default="0"),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column(
+            "created_at", sa.TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
+        sa.Column(
+            "updated_at", sa.TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
         sa.UniqueConstraint("dealer_id", "part_no", name="uq_parts_inventory_dealer_part"),
         sa.CheckConstraint("qty_on_hand >= 0", name="ck_parts_qty_non_negative"),
         sa.CheckConstraint("min_qty >= 0", name="ck_parts_min_qty_non_negative"),

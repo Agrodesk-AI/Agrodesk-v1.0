@@ -15,9 +15,16 @@ router = APIRouter(prefix="/v1/tasks", tags=["tasks"])
 
 def _out(t) -> TaskOut:
     return TaskOut(
-        id=t.id, dealer_id=t.dealer_id, lead_id=t.lead_id, user_id=t.user_id,
-        service_job_id=t.service_job_id, due_id=t.due_id,
-        due_at=t.due_at, type=t.type, status=t.status, outcome=t.outcome,
+        id=t.id,
+        dealer_id=t.dealer_id,
+        lead_id=t.lead_id,
+        user_id=t.user_id,
+        service_job_id=t.service_job_id,
+        due_id=t.due_id,
+        due_at=t.due_at,
+        type=t.type,
+        status=t.status,
+        outcome=t.outcome,
         completed_at=t.completed_at,
     )
 

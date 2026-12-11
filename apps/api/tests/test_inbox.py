@@ -1,12 +1,13 @@
 """Mitra handoff inbox: list, thread + "why this reply", staff reply, take over / resume."""
+
 import pytest
+from packages.channels.whatsapp.factory import reset_provider
+from packages.llm import get_llm_provider, reset_llm_provider
 from sqlalchemy import text
 
 from app.core.db import SessionLocal
 from app.models import AgentRun, Lead, LeadEvent, OutboxItem, Task
 from app.services import agent_service, outbox_service
-from packages.channels.whatsapp.factory import reset_provider
-from packages.llm import get_llm_provider, reset_llm_provider
 from tests._helpers import make_dealer_and_owner, token_for
 from tests.test_agent import GOOD, _admin, _fetch, _inbound
 
@@ -30,13 +31,22 @@ async def _world(client, n: int = 1, wa: str = WA_A) -> dict:
     h = _hdr(owner, "owner", dealer)
     users = {}
     for i, role in enumerate(("sales", "service"), start=2):
-        r = await client.post("/v1/users", headers=h, json={
-            "name": role.title(), "phone": f"95{n:02d}00000{i}", "role": role,
-        })
+        r = await client.post(
+            "/v1/users",
+            headers=h,
+            json={
+                "name": role.title(),
+                "phone": f"95{n:02d}00000{i}",
+                "role": role,
+            },
+        )
         assert r.status_code == 201, r.text
         users[role] = r.json()["id"]
     return {
-        "dealer": dealer, "owner": owner, "h": h, **users,
+        "dealer": dealer,
+        "owner": owner,
+        "h": h,
+        **users,
         "hs": _hdr(users["sales"], "sales", dealer),
         "hm": _hdr(users["service"], "service", dealer),
     }
@@ -122,12 +132,16 @@ async def test_resume_lets_mitra_answer_and_reply_takes_over_again(client):
     assert (await agent_service.run_for_message(m2))["outcome"] == "replied"
 
     # A staff reply takes the chat back; Mitra goes quiet again.
-    r = await client.post(f"/v1/inbox/{lead.customer_id}/reply", headers=w["h"],
-                          json={"body": "I'll send photos.", "client_key": "k-0000002"})
+    r = await client.post(
+        f"/v1/inbox/{lead.customer_id}/reply",
+        headers=w["h"],
+        json={"body": "I'll send photos.", "client_key": "k-0000002"},
+    )
     assert r.status_code == 201
     m3 = await _inbound(client, "ok thanks", msg_id="i3")
     assert (await agent_service.run_for_message(m3)) == {
-        "outcome": "skipped", "reason": "human_owned"
+        "outcome": "skipped",
+        "reason": "human_owned",
     }
     kinds = [e.payload.get("kind") for e in await _fetch(LeadEvent, type="note")]
     assert "agent_resumed" in kinds and "human_takeover" in kinds
@@ -160,9 +174,9 @@ async def test_reply_refused_outside_window_or_opted_out(client):
     url = f"/v1/inbox/{lead.customer_id}/reply"
     async with SessionLocal() as s, s.begin():
         await _admin(s)
-        await s.execute(text(
-            "UPDATE conversations SET last_customer_message_at = now() - interval '25 hours'"
-        ))
+        await s.execute(
+            text("UPDATE conversations SET last_customer_message_at = now() - interval '25 hours'")
+        )
     r = await client.post(url, headers=w["h"], json={"body": "hi", "client_key": "k-0000003"})
     assert r.status_code == 409 and r.json()["detail"] == "outside_session_window"
     th = (await client.get(f"/v1/inbox/{lead.customer_id}", headers=w["h"])).json()
@@ -183,18 +197,21 @@ async def test_roles_and_tenant_isolation(client):
     lead = await _handoff(client)
 
     assert (await client.get("/v1/inbox", headers=a["hm"])).status_code == 403
-    assert (await client.post(
-        f"/v1/inbox/{lead.customer_id}/take-over", headers=a["hm"]
-    )).status_code == 403
+    assert (
+        await client.post(f"/v1/inbox/{lead.customer_id}/take-over", headers=a["hm"])
+    ).status_code == 403
 
     assert (await client.get("/v1/inbox?view=all", headers=b["h"])).json() == []
     assert (await client.get("/v1/inbox/summary", headers=b["h"])).json()["needs_human"] == 0
     assert (await client.get(f"/v1/inbox/{lead.customer_id}", headers=b["h"])).status_code == 404
-    r = await client.post(f"/v1/inbox/{lead.customer_id}/reply", headers=b["h"],
-                          json={"body": "hi", "client_key": "k-0000005"})
+    r = await client.post(
+        f"/v1/inbox/{lead.customer_id}/reply",
+        headers=b["h"],
+        json={"body": "hi", "client_key": "k-0000005"},
+    )
     assert r.status_code == 404
-    assert (await client.post(
-        f"/v1/inbox/{lead.customer_id}/resume-agent", headers=b["h"]
-    )).status_code == 409
+    assert (
+        await client.post(f"/v1/inbox/{lead.customer_id}/resume-agent", headers=b["h"])
+    ).status_code == 409
     [lead] = await _fetch(Lead)
     assert lead.needs_human is True

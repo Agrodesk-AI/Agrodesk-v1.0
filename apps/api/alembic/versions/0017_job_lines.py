@@ -29,14 +29,19 @@ def _fk(name: str, table: str, *, nullable: bool, ondelete: str = "CASCADE") -> 
 
 
 def upgrade() -> None:
-    op.add_column("service_jobs", sa.Column(
-        "discount_amount", sa.Numeric(12, 2), nullable=False, server_default="0"))
+    op.add_column(
+        "service_jobs",
+        sa.Column("discount_amount", sa.Numeric(12, 2), nullable=False, server_default="0"),
+    )
     op.add_column("service_jobs", sa.Column("next_service_due_hours", sa.Integer()))
     op.create_check_constraint(
-        "service_jobs_discount_check", "service_jobs", "discount_amount >= 0")
+        "service_jobs_discount_check", "service_jobs", "discount_amount >= 0"
+    )
     op.create_check_constraint(
-        "service_jobs_next_hours_check", "service_jobs",
-        "next_service_due_hours IS NULL OR next_service_due_hours > 0")
+        "service_jobs_next_hours_check",
+        "service_jobs",
+        "next_service_due_hours IS NULL OR next_service_due_hours > 0",
+    )
 
     op.create_table(
         "service_job_lines",
@@ -52,9 +57,15 @@ def upgrade() -> None:
         sa.Column("unit_price", sa.Numeric(12, 2), nullable=False),
         sa.Column("sort", sa.Integer(), nullable=False, server_default="0"),
         _fk("created_by", "users", nullable=True, ondelete="SET NULL"),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.CheckConstraint("kind IN ('part','labour','other')", name="service_job_lines_kind_check"),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.CheckConstraint(
+            "kind IN ('part','labour','other')", name="service_job_lines_kind_check"
+        ),
         sa.CheckConstraint("qty > 0 AND qty <= 9999", name="service_job_lines_qty_check"),
         sa.CheckConstraint("unit_price >= 0", name="service_job_lines_price_check"),
     )

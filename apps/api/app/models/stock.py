@@ -76,7 +76,9 @@ class LeadStockLink(UUIDPKMixin, TimestampMixin, Base):
     dealer_id: Mapped[UUID] = _fk("dealers", nullable=False)
     lead_id: Mapped[UUID] = _fk("leads", nullable=False)
     stock_id: Mapped[UUID] = _fk("used_stock", nullable=False)
-    status: Mapped[str] = mapped_column(String(20), nullable=False)  # shared|interested|not_interested
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False
+    )  # shared|interested|not_interested
     shared_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     shared_by: Mapped[UUID | None] = _fk("users", nullable=True, ondelete="SET NULL")
     share_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

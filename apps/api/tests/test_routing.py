@@ -301,8 +301,9 @@ async def test_service_area_rules(client):
     from tests._helpers import make_platform_admin
 
     owner_h = {"Authorization": "Bearer " + create_access_token(d["owner"], "owner", d["id"])}
-    r = await client.post("/v1/users", headers=owner_h,
-                          json={"name": "Sales", "phone": "9988776601", "role": "sales"})
+    r = await client.post(
+        "/v1/users", headers=owner_h, json={"name": "Sales", "phone": "9988776601", "role": "sales"}
+    )
     assert r.status_code == 201, r.text
     sales_h = {"Authorization": "Bearer " + create_access_token(r.json()["id"], "sales", d["id"])}
     assert (await put({"areas": []}, sales_h)).status_code == 403

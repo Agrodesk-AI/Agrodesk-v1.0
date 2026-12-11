@@ -4,13 +4,13 @@ Revision ID: 0001
 Revises:
 Create Date: 2026-11-21
 """
-from typing import Sequence, Union
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "0001"
-down_revision: Union[str, None] = None
+down_revision: str | None = None
 branch_labels = None
 depends_on = None
 
@@ -20,11 +20,19 @@ def upgrade() -> None:
 
     op.create_table(
         "dealers",
-        sa.Column("id", sa.dialects.postgresql.UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
+        sa.Column(
+            "id",
+            sa.dialects.postgresql.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
         sa.Column("name", sa.String(200), nullable=False),
-        sa.Column("brands", sa.dialects.postgresql.ARRAY(sa.String(100)),
-                  nullable=False, server_default="{}"),
+        sa.Column(
+            "brands",
+            sa.dialects.postgresql.ARRAY(sa.String(100)),
+            nullable=False,
+            server_default="{}",
+        ),
         sa.Column("city", sa.String(100), nullable=True),
         sa.Column("district", sa.String(100), nullable=True),
         sa.Column("state", sa.String(100), nullable=True),
@@ -32,27 +40,51 @@ def upgrade() -> None:
         sa.Column("whatsapp_number", sa.String(20), nullable=True),
         sa.Column("business_hours", sa.dialects.postgresql.JSONB(), nullable=True),
         sa.Column("status", sa.String(20), nullable=False, server_default="active"),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
     )
 
     op.create_table(
         "users",
-        sa.Column("id", sa.dialects.postgresql.UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
-        sa.Column("dealer_id", sa.dialects.postgresql.UUID(as_uuid=True),
-                  sa.ForeignKey("dealers.id", ondelete="CASCADE"), nullable=True),
+        sa.Column(
+            "id",
+            sa.dialects.postgresql.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "dealer_id",
+            sa.dialects.postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("dealers.id", ondelete="CASCADE"),
+            nullable=True,
+        ),
         sa.Column("name", sa.String(200), nullable=False),
         sa.Column("phone", sa.String(20), nullable=False),
         sa.Column("role", sa.String(20), nullable=False),
         sa.Column("active", sa.Boolean(), nullable=False, server_default=sa.text("true")),
         sa.Column("last_login_at", sa.TIMESTAMP(timezone=True), nullable=True),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
-        sa.Column("updated_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
         sa.UniqueConstraint("phone", name="users_phone_key"),
         sa.CheckConstraint(
             "role IN ('owner','sales','recovery','service','platform_admin')",
@@ -68,15 +100,23 @@ def upgrade() -> None:
 
     op.create_table(
         "otp_codes",
-        sa.Column("id", sa.dialects.postgresql.UUID(as_uuid=True), primary_key=True,
-                  server_default=sa.text("gen_random_uuid()")),
+        sa.Column(
+            "id",
+            sa.dialects.postgresql.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
         sa.Column("phone", sa.String(20), nullable=False),
         sa.Column("code_hash", sa.String(100), nullable=False),
         sa.Column("expires_at", sa.TIMESTAMP(timezone=True), nullable=False),
         sa.Column("used", sa.Boolean(), nullable=False, server_default=sa.text("false")),
         sa.Column("attempts", sa.Integer(), nullable=False, server_default=sa.text("0")),
-        sa.Column("created_at", sa.TIMESTAMP(timezone=True), nullable=False,
-                  server_default=sa.text("now()")),
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
     )
     op.create_index("otp_phone_created_idx", "otp_codes", ["phone", "created_at"])
 

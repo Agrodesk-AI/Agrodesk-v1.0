@@ -104,6 +104,7 @@ class StockSummaryOut(BaseModel):
 
 # ---- stock <-> leads ----
 
+
 class LinkOut(BaseModel):
     status: Literal["shared", "interested", "not_interested"]
     shared_at: datetime | None

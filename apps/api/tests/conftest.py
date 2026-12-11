@@ -27,16 +27,25 @@ from app.main import app
 async def truncate_db():
     async with engine.begin() as conn:
         await conn.execute(text("SET LOCAL app.is_platform_admin = 'true'"))
-        await conn.execute(text(
-            "TRUNCATE kb_chunks, kb_documents, dealer_models, tractor_catalogue, "
-            "audit_log, agent_runs, outbox, messages, conversations, job_runs, tasks, due_payments, customer_dues, lead_stock_links, stock_photos, used_stock, service_job_lines, service_jobs, lead_events, "
-            "trust_flags, farmer_badges, moderation_queue, content_reports, post_helpful, post_replies, posts, "
-            "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "
-            "equipment_listings, lead_routes, buying_interests, farmer_consents, "
-            "leads, consents, customers, farmers, dealer_service_areas, users, accounts, "
-            "otp_codes, tehsil_neighbours, villages, tehsils, districts, states, dealers "
-            "RESTART IDENTITY CASCADE"
-        ))
+        await conn.execute(
+            text(
+                "TRUNCATE kb_chunks, kb_documents, dealer_models, tractor_catalogue, "
+                "audit_log, agent_runs, outbox, messages, "
+                "conversations, job_runs, tasks, "
+                "due_payments, customer_dues, "
+                "lead_stock_links, stock_photos, "
+                "used_stock, service_job_lines, "
+                "service_jobs, lead_events, "
+                "trust_flags, farmer_badges, "
+                "moderation_queue, content_reports, "
+                "post_helpful, post_replies, posts, "
+                "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "
+                "equipment_listings, lead_routes, buying_interests, farmer_consents, "
+                "leads, consents, customers, farmers, dealer_service_areas, users, accounts, "
+                "otp_codes, tehsil_neighbours, villages, tehsils, districts, states, dealers "
+                "RESTART IDENTITY CASCADE"
+            )
+        )
     yield
 
 

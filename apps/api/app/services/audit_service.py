@@ -4,6 +4,7 @@ Write with `record()` inside the same transaction as the change, so a rolled-bac
 leaves no audit row and a committed change always has one. Money values are stored as strings
 (exact) and only changed fields go into `changes` as {"field": [before, after]}.
 """
+
 from __future__ import annotations
 
 from datetime import date, datetime, time

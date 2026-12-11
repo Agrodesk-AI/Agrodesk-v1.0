@@ -1,4 +1,5 @@
 """Owner-only activity log (append-only audit_log)."""
+
 from datetime import datetime
 from typing import Literal
 from uuid import UUID

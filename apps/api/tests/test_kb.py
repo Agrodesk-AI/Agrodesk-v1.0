@@ -1,18 +1,18 @@
 import json
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.db import SessionLocal
-from app.models import KbChunk, KbDocument
+from app.models import KbChunk
 from app.security.tenant import set_tenant_context
-from app.services import kb_service
 from tests._helpers import make_dealer_and_owner, make_platform_admin, token_for
 
 
 async def _upload(client, hdr, title, body, shared=False):
     return await client.post(
-        "/v1/kb/documents", headers=hdr,
+        "/v1/kb/documents",
+        headers=hdr,
         json={"title": title, "body": body, "language": "en", "tags": [], "shared": shared},
     )
 
@@ -58,9 +58,15 @@ async def test_shared_document_visible_to_all_dealers(client):
     admin, _ = await make_platform_admin("9008000004")
     admin_hdr = {"Authorization": f"Bearer {token_for(admin, 'platform_admin', None)}"}
     r = await client.post(
-        "/v1/kb/documents", headers=admin_hdr,
-        json={"title": "Shared tractor FAQ", "body": "Common questions about Mahindra tractors.",
-              "language": "en", "tags": [], "shared": True},
+        "/v1/kb/documents",
+        headers=admin_hdr,
+        json={
+            "title": "Shared tractor FAQ",
+            "body": "Common questions about Mahindra tractors.",
+            "language": "en",
+            "tags": [],
+            "shared": True,
+        },
     )
     assert r.status_code == 201, r.text
 
@@ -78,9 +84,15 @@ async def test_keyword_match_beats_pure_semantic(client):
     should lift the correct chunk above an unrelated one."""
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9008000006")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
-    await _upload(client, hdr, "Rice harvesting", "Rice paddy harvesting is best done with a 40hp tractor.")
-    await _upload(client, hdr, "Wheat harvesting",
-                  "Wheat harvesters work well on soil of Nashik and Sangamner.")
+    await _upload(
+        client, hdr, "Rice harvesting", "Rice paddy harvesting is best done with a 40hp tractor."
+    )
+    await _upload(
+        client,
+        hdr,
+        "Wheat harvesting",
+        "Wheat harvesters work well on soil of Nashik and Sangamner.",
+    )
 
     r = await client.get("/v1/kb/search?q=paddy&k=2", headers=hdr)
     hits = r.json()["hits"]
@@ -101,7 +113,7 @@ async def test_pdf_upload_and_scanned_rejected(client):
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
     # Build a minimal text PDF via pypdf's inverse — use reportlab if present, else skip
     try:
-        from pypdf import PdfWriter
+        pass
         # pypdf can't synthesize content; craft a tiny raw PDF with a single text chunk.
     except Exception:  # noqa
         pytest.skip("pypdf not available")
@@ -120,7 +132,8 @@ async def test_pdf_upload_and_scanned_rejected(client):
 
     meta = json.dumps({"title": "PDF upload", "language": "en", "tags": []})
     r = await client.post(
-        "/v1/kb/documents/upload", headers=hdr,
+        "/v1/kb/documents/upload",
+        headers=hdr,
         files={"file": ("doc.pdf", raw, "application/pdf")},
         data={"meta": meta},
     )
@@ -129,7 +142,8 @@ async def test_pdf_upload_and_scanned_rejected(client):
 
     # Empty bytes → scanned
     r = await client.post(
-        "/v1/kb/documents/upload", headers=hdr,
+        "/v1/kb/documents/upload",
+        headers=hdr,
         files={"file": ("blank.pdf", b"%PDF-1.4\n%%EOF", "application/pdf")},
         data={"meta": meta},
     )
@@ -141,9 +155,16 @@ async def test_search_returns_document_title_and_source(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9008000009")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
     r = await client.post(
-        "/v1/kb/documents", headers=hdr,
-        json={"title": "Price list Q4 2026", "body": "Mahindra 575 is priced around 6.8L in Nashik.",
-              "language": "en", "tags": ["price"], "source": "internal-dealer-sheet", "shared": False},
+        "/v1/kb/documents",
+        headers=hdr,
+        json={
+            "title": "Price list Q4 2026",
+            "body": "Mahindra 575 is priced around 6.8L in Nashik.",
+            "language": "en",
+            "tags": ["price"],
+            "source": "internal-dealer-sheet",
+            "shared": False,
+        },
     )
     assert r.status_code == 201
     r = await client.get("/v1/kb/search?q=Mahindra", headers=hdr)

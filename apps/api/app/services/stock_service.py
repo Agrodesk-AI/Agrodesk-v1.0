@@ -70,6 +70,7 @@ async def create(
     session.add(row)
     await session.flush()
     from app.services.stock_match_service import auto_tasks_for_stock
+
     await auto_tasks_for_stock(session, row)
     return row
 

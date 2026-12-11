@@ -4,12 +4,14 @@ Nodes are plain async functions; the LLM is only called from `draft`. Routing is
 Any guard trip, invalid output or low confidence goes to `handoff`, which never stays silent:
 it flags the lead and creates a human task.
 """
+
 from __future__ import annotations
 
 import operator
 from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from packages.llm import LLMError, LLMProvider
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,15 +22,19 @@ from app.agent.tools import Toolbox, score_lead
 from app.core.config import settings
 from app.models import Customer, Dealer, Lead, Message
 from app.services.message_service import _is_opt_out
-from packages.llm import LLMError, LLMProvider
 
 ESCALATE_INTENTS = {"price_or_discount", "delivery", "complaint"}
 
 
 class DraftOut(BaseModel):
     intent: Literal[
-        "greeting", "product_question", "visit_request", "price_or_discount",
-        "delivery", "complaint", "other",
+        "greeting",
+        "product_question",
+        "visit_request",
+        "price_or_discount",
+        "delivery",
+        "complaint",
+        "other",
     ]
     reply: str = Field(min_length=1, max_length=1000)
     confidence: float = Field(ge=0, le=1)
@@ -73,12 +79,14 @@ def build_graph(
     customer: Customer,
 ):
     async def load_context(state: AgentState) -> dict:
-        rows = (await session.scalars(
-            select(Message)
-            .where(Message.conversation_id == state["conversation_id"])
-            .order_by(Message.occurred_at.desc())
-            .limit(settings.agent_history_turns)
-        )).all()
+        rows = (
+            await session.scalars(
+                select(Message)
+                .where(Message.conversation_id == state["conversation_id"])
+                .order_by(Message.occurred_at.desc())
+                .limit(settings.agent_history_turns)
+            )
+        ).all()
         history = [
             {
                 "role": "user" if m.direction == "inbound" else "assistant",
@@ -108,11 +116,17 @@ def build_graph(
         if customer.opted_out_at is not None or _is_opt_out(text):
             return {"outcome": "opted_out", "reason": "opted_out", "trace": ["guard_input:opt_out"]}
         if state.get("lead_needs_human"):
-            return {"outcome": "skipped", "reason": "human_owned",
-                    "trace": ["guard_input:human_owned"]}
+            return {
+                "outcome": "skipped",
+                "reason": "human_owned",
+                "trace": ["guard_input:human_owned"],
+            }
         if not text:
-            return {"outcome": "handoff", "reason": "non_text_message",
-                    "trace": ["guard_input:non_text"]}
+            return {
+                "outcome": "handoff",
+                "reason": "non_text_message",
+                "trace": ["guard_input:non_text"],
+            }
         reason = guards.injection_reason(text) or guards.escalation_reason(text)
         if reason:
             return {"outcome": "handoff", "reason": reason, "trace": [f"guard_input:{reason}"]}
@@ -148,8 +162,10 @@ def build_graph(
         for attempt in (1, 2):  # structured output: retry once, then hand off
             try:
                 res = await llm.complete_json(
-                    model=state["model"], system=system,
-                    messages=state["history"], schema=DRAFT_SCHEMA,
+                    model=state["model"],
+                    system=system,
+                    messages=state["history"],
+                    schema=DRAFT_SCHEMA,
                 )
             except LLMError as e:
                 last_error = f"llm_error:{e}"
@@ -163,13 +179,20 @@ def build_graph(
                 last_error = "llm_invalid_output"
                 continue
             return {
-                "draft": parsed.model_dump(), "intent": parsed.intent,
-                "tokens_in": tokens_in, "tokens_out": tokens_out, "cost_usd": cost,
+                "draft": parsed.model_dump(),
+                "intent": parsed.intent,
+                "tokens_in": tokens_in,
+                "tokens_out": tokens_out,
+                "cost_usd": cost,
                 "trace": [f"draft:ok:attempt{attempt}"],
             }
         return {
-            "draft": None, "outcome": "handoff", "reason": last_error,
-            "tokens_in": tokens_in, "tokens_out": tokens_out, "cost_usd": cost,
+            "draft": None,
+            "outcome": "handoff",
+            "reason": last_error,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost_usd": cost,
             "trace": ["draft:failed"],
         }
 
@@ -192,7 +215,8 @@ def build_graph(
         d = state["draft"]
         lead = await toolbox.ensure_lead()
         score = score_lead(
-            wants_visit=d["wants_visit"], buying_timeline=d["buying_timeline"],
+            wants_visit=d["wants_visit"],
+            buying_timeline=d["buying_timeline"],
             current=lead.score,
         )
         await toolbox.update_lead(lead, model_interest=d["model_interest"], score=score)
@@ -224,7 +248,8 @@ def build_graph(
     g.add_edge(START, "n_load_context")
     g.add_edge("n_load_context", "n_guard_input")
     g.add_conditional_edges(
-        "n_guard_input", after_guard_input,
+        "n_guard_input",
+        after_guard_input,
         {"retrieve": "n_retrieve", "handoff": "n_handoff", "end": END},
     )
     g.add_edge("n_retrieve", "n_draft")

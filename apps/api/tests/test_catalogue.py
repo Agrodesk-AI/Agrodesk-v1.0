@@ -10,9 +10,14 @@ from tests._helpers import make_dealer_and_owner, token_for
 async def _seed_catalogue(brand: str, model: str, hp: int) -> str:
     async with SessionLocal() as s, s.begin():
         await s.execute(text("SELECT set_config('app.is_platform_admin', 'true', true)"))
-        row = (await s.execute(text(
-            "INSERT INTO tractor_catalogue(brand, model, hp) VALUES (:b,:m,:h) RETURNING id"
-        ), {"b": brand, "m": model, "h": hp})).first()
+        row = (
+            await s.execute(
+                text(
+                    "INSERT INTO tractor_catalogue(brand, model, hp) VALUES (:b,:m,:h) RETURNING id"
+                ),
+                {"b": brand, "m": model, "h": hp},
+            )
+        ).first()
         return str(row[0])
 
 
@@ -35,9 +40,14 @@ async def test_dealer_overlay_shown(client):
     dealer, owner, _, _ = await make_dealer_and_owner("A", "9009000002")
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
     await client.post(
-        f"/v1/catalogue/{cid}/dealer-prices", headers=hdr,
-        json={"price_min": 650000, "price_max": 720000,
-              "offers": {"free_service": True}, "valid_till": None},
+        f"/v1/catalogue/{cid}/dealer-prices",
+        headers=hdr,
+        json={
+            "price_min": 650000,
+            "price_max": 720000,
+            "offers": {"free_service": True},
+            "valid_till": None,
+        },
     )
     r = await client.get("/v1/catalogue", headers=hdr)
     row = next(r_ for r_ in r.json() if r_["catalogue_id"] == cid)
@@ -52,9 +62,14 @@ async def test_expired_offer_is_filtered(client):
     hdr = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
     yesterday = (date.today() - timedelta(days=1)).isoformat()
     await client.post(
-        f"/v1/catalogue/{cid}/dealer-prices", headers=hdr,
-        json={"price_min": 500000, "price_max": 600000,
-              "offers": {"discount": 15000}, "valid_till": yesterday},
+        f"/v1/catalogue/{cid}/dealer-prices",
+        headers=hdr,
+        json={
+            "price_min": 500000,
+            "price_max": 600000,
+            "offers": {"discount": 15000},
+            "valid_till": yesterday,
+        },
     )
     r = await client.get("/v1/catalogue", headers=hdr)
     row = next(r_ for r_ in r.json() if r_["catalogue_id"] == cid)
@@ -72,7 +87,8 @@ async def test_dealer_a_cannot_see_dealer_b_overlay(client):
     hdr_b = {"Authorization": f"Bearer {token_for(owner_b, 'owner', dealer_b)}"}
     hdr_a = {"Authorization": f"Bearer {token_for(owner_a, 'owner', dealer_a)}"}
     await client.post(
-        f"/v1/catalogue/{cid}/dealer-prices", headers=hdr_b,
+        f"/v1/catalogue/{cid}/dealer-prices",
+        headers=hdr_b,
         json={"price_min": 777000, "price_max": 800000, "offers": {}},
     )
     r = await client.get("/v1/catalogue", headers=hdr_a)

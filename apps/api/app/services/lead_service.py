@@ -83,9 +83,7 @@ def _write_event(
     return ev
 
 
-async def _upsert_task_for_next_action(
-    session: AsyncSession, lead: Lead
-) -> Task | None:
+async def _upsert_task_for_next_action(session: AsyncSession, lead: Lead) -> Task | None:
     """Ensure there's a pending task matching the lead's next_action_at + owner."""
     if lead.owner_user_id is None or lead.next_action_at is None:
         return None
@@ -163,6 +161,7 @@ async def create_lead(
     )
     await _upsert_task_for_next_action(session, lead)
     from app.services.stock_match_service import auto_tasks_for_lead
+
     await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead
@@ -176,7 +175,11 @@ async def update_lead(
     data: LeadUpdateIn,
 ) -> Lead:
     changed = data.model_dump(exclude_unset=True)
-    if "score" in changed and changed["score"] is not None and changed["score"] not in ALLOWED_SCORES:
+    if (
+        "score" in changed
+        and changed["score"] is not None
+        and changed["score"] not in ALLOWED_SCORES
+    ):
         raise BadFieldValue(f"bad_score:{changed['score']}")
 
     if "next_action_at" in changed and changed["next_action_at"] is None:
@@ -208,12 +211,15 @@ async def update_lead(
             dealer_id=lead.dealer_id,
             lead_id=lead.id,
             type_="next_action_scheduled",
-            payload={"at": changed["next_action_at"].isoformat() if changed["next_action_at"] else None},
+            payload={
+                "at": changed["next_action_at"].isoformat() if changed["next_action_at"] else None
+            },
             actor_type="user",
             actor_id=actor_user_id,
         )
     await _upsert_task_for_next_action(session, lead)
     from app.services.stock_match_service import auto_tasks_for_lead
+
     await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead
@@ -285,6 +291,7 @@ async def transition(
     else:
         await _upsert_task_for_next_action(session, lead)
     from app.services.stock_match_service import auto_tasks_for_lead
+
     await auto_tasks_for_lead(session, lead)
     await session.flush()
     return lead, ev

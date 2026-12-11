@@ -1,17 +1,16 @@
 """Inbound message handling (webhook ingestion)."""
+
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
-from uuid import UUID
 
+from packages.channels.whatsapp.base import InboundEvent
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Conversation, Customer, Dealer, LeadEvent, Message
 from app.security.phone import normalize_phone
 from app.security.tenant import set_tenant_context
-from packages.channels.whatsapp.base import InboundEvent
 
 OPT_OUT_LATIN = {"STOP", "STOP ALL", "BAND", "UNSUBSCRIBE"}
 # Marathi/Hindi phrases — will need native-speaker review before pilot.
@@ -49,9 +48,7 @@ async def record_inbound_message(
 
     customer_phone = normalize_phone(event.from_phone)
     customer = await session.scalar(
-        select(Customer).where(
-            Customer.dealer_id == dealer.id, Customer.phone == customer_phone
-        )
+        select(Customer).where(Customer.dealer_id == dealer.id, Customer.phone == customer_phone)
     )
     if customer is None:
         customer = Customer(
@@ -73,8 +70,11 @@ async def record_inbound_message(
     now = event.occurred_at or datetime.now(UTC)
     if conv is None:
         conv = Conversation(
-            dealer_id=dealer.id, customer_id=customer.id, channel="whatsapp",
-            last_message_at=now, last_customer_message_at=now,
+            dealer_id=dealer.id,
+            customer_id=customer.id,
+            channel="whatsapp",
+            last_message_at=now,
+            last_customer_message_at=now,
         )
         session.add(conv)
         await session.flush()
@@ -103,16 +103,24 @@ async def record_inbound_message(
         customer.consent_call = False
         # Attach an opt-out event to the most recent open lead, if any.
         from app.models import Lead
+
         lead = await session.scalar(
-            select(Lead).where(Lead.customer_id == customer.id, Lead.stage.notin_(("won", "lost")))
-            .order_by(Lead.created_at.desc()).limit(1)
+            select(Lead)
+            .where(Lead.customer_id == customer.id, Lead.stage.notin_(("won", "lost")))
+            .order_by(Lead.created_at.desc())
+            .limit(1)
         )
         if lead is not None:
-            session.add(LeadEvent(
-                dealer_id=dealer.id, lead_id=lead.id, type="opted_out",
-                payload={"via": "whatsapp_message", "message": event.text},
-                actor_type="system", occurred_at=now,
-            ))
+            session.add(
+                LeadEvent(
+                    dealer_id=dealer.id,
+                    lead_id=lead.id,
+                    type="opted_out",
+                    payload={"via": "whatsapp_message", "message": event.text},
+                    actor_type="system",
+                    occurred_at=now,
+                )
+            )
         await session.flush()
 
     return msg

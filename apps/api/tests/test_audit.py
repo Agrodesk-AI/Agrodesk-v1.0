@@ -1,4 +1,5 @@
 """Staff token revocation (deactivate / role change / sign-out-everywhere) + append-only audit."""
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -51,8 +52,10 @@ async def test_sign_out_everywhere_and_refresh(client):
     assert (await client.get("/v1/tasks/today", headers=w["hs"])).status_code == 401
     r = await client.post("/v1/auth/refresh", json={"refresh_token": refresh})
     assert r.status_code == 401 and r.json()["detail"] == "token_revoked"
-    r = await client.post("/v1/auth/refresh",
-                          json={"refresh_token": create_refresh_token(w["sales"], token_version=1)})
+    r = await client.post(
+        "/v1/auth/refresh",
+        json={"refresh_token": create_refresh_token(w["sales"], token_version=1)},
+    )
     assert r.status_code == 200, r.text
 
     # Self sign-out of all devices.
@@ -73,29 +76,55 @@ async def test_audit_records_sensitive_changes(client):
     await client.patch(f"/v1/users/{w['sales']}", headers=w["h"], json={"role": "service"})
     # stock price + purchase price + sell
     item = await _stock(client, w["h"])
-    await client.patch(f"/v1/stock/{item['id']}", headers=w["h"],
-                       json={"asking_price": "410000", "purchase_price": "350000"})
-    await client.post(f"/v1/stock/{item['id']}/sell", headers=w["h"], json={
-        "customer": {"name": "Buyer", "phone": "9813300001"}, "sold_price": "405000",
-        "amount_received": "400000",
-    })
+    await client.patch(
+        f"/v1/stock/{item['id']}",
+        headers=w["h"],
+        json={"asking_price": "410000", "purchase_price": "350000"},
+    )
+    await client.post(
+        f"/v1/stock/{item['id']}/sell",
+        headers=w["h"],
+        json={
+            "customer": {"name": "Buyer", "phone": "9813300001"},
+            "sold_price": "405000",
+            "amount_received": "400000",
+        },
+    )
     # job discount
     job = await _job(client, w["hm"])
-    await client.post(f"/v1/service/jobs/{job['id']}/lines", headers=w["hm"],
-                      json={"kind": "part", "description": "Filter", "qty": "1", "unit_price": "900"})
-    await client.patch(f"/v1/service/jobs/{job['id']}", headers=w["hm"], json={"discount_amount": "100"})
+    await client.post(
+        f"/v1/service/jobs/{job['id']}/lines",
+        headers=w["hm"],
+        json={"kind": "part", "description": "Filter", "qty": "1", "unit_price": "900"},
+    )
+    await client.patch(
+        f"/v1/service/jobs/{job['id']}", headers=w["hm"], json={"discount_amount": "100"}
+    )
     # dues payment + write-off
     due = await _due(client, w["h"])
-    await client.post(f"/v1/dues/{due['id']}/payments", headers=w["hr"],
-                      json={"amount": "1000", "mode": "upi"})
-    await client.post(f"/v1/dues/{due['id']}/write-off", headers=w["h"], json={"reason": "Settled verbally"})
+    await client.post(
+        f"/v1/dues/{due['id']}/payments", headers=w["hr"], json={"amount": "1000", "mode": "upi"}
+    )
+    await client.post(
+        f"/v1/dues/{due['id']}/write-off", headers=w["h"], json={"reason": "Settled verbally"}
+    )
     # settings
-    await client.put("/v1/dealer/brief-settings", headers=w["h"], json={"enabled": False, "time": "07:30"})
+    await client.put(
+        "/v1/dealer/brief-settings", headers=w["h"], json={"enabled": False, "time": "07:30"}
+    )
 
     rows = await _audit(client, w["h"])
     acts = [r["action"] for r in rows]
-    for a in ("user.update", "stock.price", "stock.purchase_price", "stock.sell", "job.discount",
-              "due.payment", "due.write_off", "dealer.brief_settings"):
+    for a in (
+        "user.update",
+        "stock.price",
+        "stock.purchase_price",
+        "stock.sell",
+        "job.discount",
+        "due.payment",
+        "due.write_off",
+        "dealer.brief_settings",
+    ):
         assert a in acts, a
     assert acts[0] == "dealer.brief_settings"  # newest first
 

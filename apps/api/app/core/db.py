@@ -37,10 +37,14 @@ async def assert_rls_enforced(eng=None) -> None:
     """
     eng = eng or engine
     async with eng.connect() as conn:
-        row = (await conn.execute(text(
-            "SELECT current_user, rolsuper, rolbypassrls FROM pg_roles "
-            "WHERE rolname = current_user"
-        ))).one()
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT current_user, rolsuper, rolbypassrls FROM pg_roles "
+                    "WHERE rolname = current_user"
+                )
+            )
+        ).one()
     user, is_super, bypass = row
     if not (is_super or bypass):
         return
