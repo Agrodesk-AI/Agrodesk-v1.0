@@ -103,6 +103,24 @@
 - **Search ranking:** `0.7·cosine + 0.3·keyword_boost` (keyword_boost = 1.0 if query is a substring of the chunk text, else 0). Keyword match beats pure-semantic noise when the Fake embeddings are random; real embeddings will lean more on the cosine component.
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level 404 checks.
 
+## 2026-11-22: E8 Mitra lead agent decisions
+- **LangGraph** (`app/agent/graph.py`): `load_context → guard_input → retrieve → draft → guard_output → respond`, with `handoff` as the single failure exit. Node names are prefixed `n_` (LangGraph forbids node names equal to state keys). Nodes are plain async functions; the LLM is called only from `draft`; routing is deterministic.
+- **No LangGraph Postgres checkpointer (yet).** One run = one inbound message, and conversation history is rebuilt from `messages` (last 8 turns). The checkpointer would add a dependency and a second source of truth for the same transcript. Revisit when multi-step/interruptible flows arrive (Shivar, voice handoff).
+- **One transaction per run.** The `agent_runs` row, lead/task changes and the outbox reply commit together. `agent_runs.trigger_message_id` is UNIQUE → idempotent; a concurrent worker hits the constraint and returns `duplicate`.
+- **Triggering:** webhook dispatches Celery `app.jobs.agent.run_agent` *after* commit (`AGENT_ENQUEUE`). If the broker is down the webhook still returns 200 and a 60 s beat `sweep_unprocessed` (inbound messages < 1 h old with no `agent_runs` row) picks them up.
+- **Outcomes** (`agent_runs.outcome`): `replied | handoff | opted_out | skipped | disabled | superseded`. `superseded` = a newer inbound exists in the conversation, so only the latest message is answered (with full history).
+- **Guards are code.** Input: opt-out (customer flag or keyword), `human_owned` (lead.needs_human), non-text, prompt-injection patterns, escalation keywords (price/rate/discount/delivery/complaint/subsidy/loan/EMI + Marathi/Hindi). Output: regex for price promises, discounts, delivery promises, subsidy claims. LLM-declared intents `price_or_discount|delivery|complaint` and confidence < `AGENT_MIN_CONFIDENCE` (0.5) also hand off. Marathi/Hindi term lists are first-pass — native-speaker review before pilot. No semantic (model-based) output check yet.
+- **Handoff is never silent:** `leads.needs_human = true`, one pending `tasks.type='agent_handoff'` per lead for the lead owner, a `note` lead_event (`payload.kind='agent_handoff'`, `reason`). No auto-ack is sent to the customer. While `needs_human` is set Mitra stays silent on that lead.
+- **Tool allow-list = `Toolbox`** (`retrieve_kb`, `score_lead`, `create_task`, `update_lead`, `send_message_intent`, plus internal `ensure_lead`). `dealer_id` is bound at construction from the inbound message row; nothing the LLM returns can change tenant. The run executes under that dealer's RLS context.
+- **Scoring is a rule:** `wants_visit` or timeline `now` → `hot`; timeline `month` → `warm`; otherwise unchanged.
+- **Leads created by Mitra** use `source='other'`, `created_via='whatsapp'`, owner = dealer owner, `next_action_at = now`.
+- **Replies go through the existing outbox** (`wa_session`, idempotency key `agent:<message_id>`), so opt-out and the 24 h window are enforced a second time at send.
+- **Model router:** `choose_model(kb_top)` — strong model when top KB score < `AGENT_KB_LOW_CONFIDENCE` (0.3), else cheap. Model ids are config (`AGENT_MODEL_CHEAP/STRONG`).
+- **Kill switches:** global `AGENT_ENABLED` and per-dealer `dealers.agent_enabled` → run recorded as `disabled`, nothing sent.
+- **LLM adapter** `packages/llm`: `LLMProvider.complete_json(...)`; `FakeLLMProvider` is scriptable (tests) with a keyword heuristic default (dev). Structured output validated with Pydantic; invalid/`LLMError` → retry once → handoff.
+- **Fixed (E7 bug found while testing):** `kb_service.search` multiplied a float by a `Decimal` (SQL numeric literal) and raised `TypeError` for any hit; the four DB-backed KB tests failed in a real pgvector DB.
+- **Deferred:** "max 3 automated messages in 5 days" silent-lead sequence (belongs to the planner's `silent_lead_sequence`), a human endpoint to clear `needs_human`/resume Mitra, Langfuse traces + "Why this reply?" UI, rolling summary, real LLM provider.
+
 ## 2026-11-22: E7 KB + RAG decisions (pgvector)
 - **pgvector `vector(384)`.** Per brief Part F.1. Migration 0005 `CREATE EXTENSION IF NOT EXISTS vector` + column type `vector(384)`. Service search uses the `<=>` cosine-distance operator.
 - **Docker Compose** already uses `pgvector/pgvector:pg16` image → extension is pre-installed. Managed Postgres providers (AWS RDS, Supabase, Neon, etc.) all offer pgvector as an extension you enable once per DB.
@@ -114,6 +132,126 @@
 - **Catalogue overlay (`dealer_models`):** per-dealer price range and offers with `valid_till`. Expired offers (`valid_till < today`) filter out of `/v1/catalogue` server-side — the row still appears with `overlay_expired=true` and nulled prices.
 - **Search ranking:** `0.7·(1 - cosine_distance) + 0.3·keyword_boost`. Keyword boost = 1.0 when the query substring is in the chunk text (case-insensitive).
 - **RLS proof point:** `tests/test_kb.py::test_cross_tenant_rls_isolation` probes `SELECT * FROM kb_chunks` as dealer B and asserts dealer A's private rows never appear, in addition to the usual API-level checks.
+
+## 2026-11-29: D14 Open Graph preview for stock share links
+- **Server-side metadata**: split `/s/[token]/page.tsx` into server page (generateMetadata) + client component (_listing.tsx). Server fetches listing from `API_URL` to populate og:title, og:description, og:image.
+- **Photo as OG image**: first stock photo URL served directly from API. In production, `API_URL` must be publicly reachable for WhatsApp crawlers.
+- **Graceful fallback**: if API fetch fails, returns plain "Agrodesk" title — page still renders client-side.
+
+## 2026-11-29: D15 Job card PDF download
+- **fpdf2 over weasyprint/reportlab**: lightweight, no system font dependencies, ~200 KB wheel. Built-in Helvetica covers Latin text (dealer names, models, numbers).
+- **₹ → "Rs."**: Helvetica lacks the ₹ glyph; substituting "Rs." avoids bundling a Unicode font for a single character.
+- **Endpoint returns bytes**: `GET /v1/service/jobs/{id}/card.pdf` streams PDF as `application/pdf` with `Content-Disposition: attachment`. No temp files on disk.
+- **PWA download**: button fetches via `apiRaw` (authenticated), creates a Blob URL and triggers a click-download. No server-side PDF caching.
+
+## 2026-11-29: D16 Parts inventory
+- **Separate table, not part of service_job_lines**: `parts_inventory` has its own lifecycle (stock levels, reorder points, cost price) independent of job cards. Job card lines reference parts by `part_no` match, not FK.
+- **Soft deduction**: auto-deduct on `add_line` when part_no matches and qty is available; insufficient stock does NOT block the line (service shouldn't be held up). Restore on `delete_line`.
+- **Cost price owner-only**: service staff see selling price but not purchase cost (same pattern as stock purchase_price).
+- **qty_on_hand CHECK >= 0**: prevents negative inventory at the DB level; deduction is skipped rather than rejected when insufficient.
+
+## 2026-11-29: D13 Auto-match stock→tasks
+- **One task per lead, not per match**: avoids task flood when a lead matches 5 items. Task links to the lead; lead detail already shows all matching stock.
+- **Hooked into create, not update**: runs only on lead create and stock create. Editing HP/budget on an existing lead does not retrigger (keeps it simple; staff can manually check matches on the lead page).
+- **Reuses D6 match rules**: same deterministic `match()` function. No LLM, no new migration (Task.type is String(30)).
+- **Deduplication**: skips creating a `stock_match` task if one is already pending for that lead.
+
+## 2026-11-29: D12 Quick Add HP/budget fields
+- Frontend-only change: HP and budget inputs added to Quick Add form below model.
+- API already accepted `hp_wanted` and `budget_max` on `POST /v1/leads` since D6.
+- HP clamped 10–150 (inputMode numeric, 3-digit max). Budget is free numeric (stripped non-digits).
+- Both optional; sent as null when empty or out of range.
+
+## 2026-11-28: D11 Mitra suggests stock
+- **Rule-based, not LLM**: reuses D6's deterministic `match()` (HP, budget, brand/model words) in the agent's `respond` node. The LLM never sees stock data, so it can't hallucinate prices or availability. Output guards don't need updating because the suggestion text is code-generated, not model-generated.
+- **Appended to the reply, not a separate message**: one WhatsApp message = LLM reply + stock block. Avoids burning the 24 h window on a second send.
+- **Max 3 suggestions** sorted by match score. Each line shows brand, model, year, HP, ₹ price. Multilingual header (en/hi/mr from `customers.language`).
+- **No new tool call by the LLM**: `suggest_stock` is called deterministically in `respond`, not offered as an LLM-callable tool. Keeps the graph simple and the LLM out of inventory decisions.
+
+## 2026-11-28: D10 job card on WhatsApp
+- **Reuses the outbox + session/template pattern** from D6 stock share: within 24 h window → `wa_session` with a formatted text body, outside → `wa_template` (`job_card_summary_v1`, 4 vars: customer name, job number, tractor model, bill amount). Template requires `consent_whatsapp`; session messages don't. Opt-out always blocks (409 `opted_out`).
+- **Idempotent per click** via `jobshare:{job_id}:{client_key}` (same outbox dedup as inbox replies and stock share). Different clicks create new outbox rows — deliberate, since the job may have changed between sends.
+- **Cancelled jobs refuse** (409 `job_cancelled`); the button is hidden in the UI anyway.
+- **Message body is multilingual** (en/hi/mr, chosen by `customers.language`), formatted with dealer name, job number, tractor model, complaint, work done, bill/paid/balance and next-service info. `fmt_inr` for ₹ grouping. Template vars are language-independent (names and numbers).
+- **No migration**: uses existing outbox, conversations, customers, service_jobs tables.
+- **Frontend**: `MessageCircle` button on job detail, generates a unique `client_key` per click, shows "Sent!" after success, disabled while sending or after sent.
+
+## 2026-11-28: D9 settings hardening (revocation + audit)
+- **Token version, not a denylist**: one integer per user, copied into staff tokens. Bumping it kills every outstanding access and refresh token at once; nothing to expire or clean up. Bumped on deactivate, role change and sign-out-everywhere (rename keeps sessions).
+- **Checked on every staff request** with one PK lookup (active, token_version, role). Cost accepted for the pilot; cache in Redis only if it shows up. Farmer tokens are unaffected.
+- **Audit log is append-only in the database**, not just in code: RLS has only SELECT and INSERT policies and the app role has no UPDATE / DELETE grant, so even a buggy route can't rewrite history.
+- **Recorded in the same transaction as the change** (rolled-back change = no audit row), with only changed fields as [before, after]; money as exact strings.
+- **What is audited**: who can do what (staff), money (prices, sale, discount, payments, write-offs), settings, and staff logins. Not every lead edit: those already have lead_events.
+
+## 2026-11-28: D8 background jobs + needs attention
+- **Lapsed reservations release automatically** at 00:20 IST (day after `reserved_until`); nothing is silently lost: the reserving customer's open lead gets a timeline note so sales can follow up.
+- **Orphan photo sweep deletes only files with no DB row** after a 24 h grace (an upload may still be committing); a row whose file is missing is reported, never deleted, because the row is the record.
+- **Both jobs are idempotent sweeps**, not per-item scheduled tasks: safe to re-run, survive worker restarts (same stance as lead routing SLA).
+- **"Needs attention" is counts, not lists**, computed under the dealer's RLS context, shared by the dashboard and the brief. The brief line keeps only non-zero items in urgency order and stops at 60 characters (BSP variable limit).
+
+## 2026-11-28: D7 job card line items
+- **Lines own the bill once they exist**: delivery uses parts + labour + other minus discount; a typed final amount must match exactly (422 `final_amount_mismatch`), so the job card, the delivered amount and the due can never disagree. Jobs without lines keep the D2 typed-bill flow.
+- **Not a GST invoice**: the printed card says so. GSTIN / HSN / tax lines need an accountant's spec and are out of scope.
+- **Discount is a job-level amount**, never above the subtotal; no per-line discounts (keeps counter staff from guessing).
+- **Lines freeze on delivery / cancel** (409 `job_closed`), same as other job edits.
+- **Next service by hours**: the hour meter at delivery can only go up; the hours target must exceed it. The reminder still runs on a date, estimated at `service_avg_hours_per_day` (4) and clamped to 7-365 days, because nobody reads the meter between visits.
+- **Parts suggestions come from the dealer's own past lines** (last price + use count, RLS-scoped). No shared parts catalogue yet.
+
+## 2026-11-27: D6 used stock <-> leads
+- **Matching is a rule, not a model**: HP from `leads.hp_wanted` or the first "<n> HP" in `model_interest`; > 10 HP apart or > budget + 10 % excludes; brand / model words add score. Explainable reasons ("HP fits", "In budget") show on every match. Only open leads and available stock.
+- **Staff actions per pair live in `lead_stock_links`** (shared / interested / not interested); "not interested" drops the pair from list counts but stays visible. Marking interest never downgrades on a later share.
+- **Share = one WhatsApp message with a link**, not image uploads: inside the 24 h window a session text; outside it the `used_stock_share_v1` template, only with `consent_whatsapp` (marketing-style message). Opt-out always blocks. Idempotent per client key, same as inbox replies.
+- **Public listing via HMAC token per share link** (30 days, no login). It shows only buyer-relevant fields: never registration number, purchase price, buyer names or other leads. Sold items stay openable but show "already sold" without price. Opens are counted on the link and the first open writes a lead timeline note, so sales sees who looked.
+- **Customer language** comes from `customers.language` into the link (`?l=`), rendered with its own i18n provider so the farmer's device setting isn't overwritten.
+
+## 2026-11-26: D5 Mitra handoff inbox
+- **Ownership stays on `leads.needs_human`** (the customer's latest open lead, the same rule Mitra's `load_context` uses). No new table or migration; take over = true, let Mitra reply = false.
+- **A staff reply takes the chat over** automatically, so Mitra never talks over a human. Resuming closes the pending `agent_handoff` task as skipped; a reply closes it as done. Mitra answers again from the customer's next message, not retroactively.
+- **Staff replies use the outbox** (`wa_session`), same as Mitra, so opt-out and the 24 h window are enforced in one place. The API also refuses up front (409 `opted_out` / `outside_session_window`) so staff get a clear message instead of a silent rejection.
+- **Authorship from the idempotency key** the outbox copies onto messages: `agent:` = Mitra, `staff:<user_id>:<client_key>` = staff. The client key makes a retried send idempotent. Replies are not offline-queued: a reply delivered hours late (or after the window closes) is worse than a visible failure.
+- **"Why this reply?" is the stored `agent_runs` row** (outcome, reason, intent, trace, model, tokens, latency) shown per inbound message, with reason codes mapped to plain en/hi/mr labels.
+- **Owner + sales only**; service and recovery roles don't see chats.
+
+## 2026-11-24: D4 used-tractor inventory
+- **Photos never stored as uploaded.** Pillow decodes every file (non-images and decompression bombs rejected), applies EXIF orientation, then re-encodes JPEG without metadata (phone photos carry GPS), longest side 1600 px. Max 8 per item, 8 MB per upload.
+- **Storage adapter** (`put/get/delete`), local disk under `MEDIA_DIR` for the pilot; keys are `{dealer_id}/{uuid}.jpg`, validated by regex + resolved-path check (no traversal). Swap to S3/R2 without touching callers.
+- **Signed, expiring media URLs** (HMAC over key + expiry, 1 h) instead of bearer-auth image routes: `<img src>` cannot send headers, and the same URLs can later go to farmer-side browsing without exposing the bucket.
+- **Purchase price is owner-only** in and out: hidden from sales in every response, dropped if sales sends it on create, 403 on edit. Margin shown to owners only.
+- **Sale with balance -> due**, same pattern as service delivery: one due per stock item (partial unique index on `customer_dues.stock_id`), assigned to the least-loaded recovery user, due in 30 days by default.
+- **Days in stock** counts from `acquired_on` (editable at create, never future); 90+ days is flagged on the list, summary and owner dashboard.
+
+## 2026-11-24: D3 dealer settings
+- **Never lock a dealer out:** at least one active owner at all times (role change and deactivation both checked); an owner can't deactivate themselves.
+- **Deactivation hands work over** in the same transaction: open leads, pending tasks, open dues and active service jobs move to one chosen active user of the dealer (default: the acting owner). Nothing is orphaned on a person who can't sign in.
+- **One staff login per phone** stays (global unique `users.phone`); invite reports `phone_taken` (409).
+- **Owner-editable profile fields only:** brands, WhatsApp number, town, default customer language, business hours. Name, verification, status and routing cap stay with platform admins. Written through a platform session scoped to the caller's dealer (same pattern as brief settings) so `dealers` keeps admin-only RLS writes.
+- **Business hours validated server-side** (known days, close after open, at least one open day) because they drive the Guide routing SLA.
+
+## 2026-11-24: D2 service job cards + dues recovery
+- **Money never moves through Agrodesk** (v1 trade-off 11). Dues are a ledger; staff record payments the customer made to the dealer (cash / UPI / cheque / bank + reference). No payment links, no customer debt messages from us.
+- **Balance is stored, not summed on read**, and kept honest by DB CHECKs (`0 <= balance <= amount`, settled ⇒ balance 0, written_off ⇒ reason). Overpayment and future-dated payments are refused (422).
+- **Reuse tasks for both workflows** (new `tasks.service_job_id`, `tasks.due_id`; at most one subject per task) so mechanics and recovery staff work from the same Today list. Allowed outcomes and the suggested next date depend on the task type; a closed task can't be marked again (409).
+- **One pending follow-up per open due.** Created with the due (at its due date, 10:00 IST, never in the past), rescheduled by each outcome, moved with the due on reassignment, and skipped when the due settles or is written off. A dispute hands the next follow-up to the owner.
+- **Default recovery assignee** = active `recovery` user with the fewest open dues; else the owner.
+- **Delivery creates the bill due**: an unpaid balance at delivery becomes a `service_bill` due (due in 7 days), one per job (partial unique index).
+- **Service reminders**: staff task 3 days before the next-service date; customer WhatsApp template only with `consent_whatsapp` and no opt-out. Each due job is marked processed whether or not it was sent, so no-consent customers aren't re-scanned daily.
+- **Roles**: service jobs = owner + service; dues = owner + recovery; write-off = owner only. Leads nav is hidden from service/recovery staff. The owner's 5-slot mobile bar is unchanged; Service and Dues are reached from a dashboard card (and the desktop sidebar).
+- **Job numbers** are per dealer (`max + 1` under a unique key, retried on conflict); fine at pilot volume.
+
+## 2026-11-24: D1 owner dashboard + daily brief (design v1 §1.1, §3.5)
+- **Owner only.** Dashboard, brief settings and preview require role `owner`; staff keep Today/Leads.
+- **Live aggregates, no cache yet.** Pilot scale (≤5 dealers) makes a few indexed COUNTs cheap; the 5-min cache / read replica from design §3.6 waits until it hurts.
+- **Definitions:** overdue = open lead with `next_action_at < now` (the planner's 2 h threshold is for alerts, not the owner view); "lost this month" comes from `stage_changed → lost` events, not `updated_at`; Guide response rate counts only resolved routes (responded / (responded + re-routed)), pending routes excluded; all day/month bounds are IST.
+- **Brief = WhatsApp template**, because it is business-initiated outside any session window. One template body per language lives in code and drives both the BSP submission and the in-app preview so they cannot drift. Sent from Agrodesk's own number (`PLATFORM_WHATSAPP_NUMBER`), not the dealer's Mitra number.
+- **Outbox reuse:** `outbox.customer_id` became nullable and `recipient_user_id` was added (check: exactly one). Staff messages are template-only and never create customer conversations/messages. Idempotency key `brief:{dealer}:{IST date}:{owner}`.
+- **Schedule:** per-dealer `brief_time` (05:00–11:00 IST, 15-min steps) swept every 15 min; claimed once per dealer per IST day in `job_runs` (savepoint so a lost claim never aborts the tx); skipped if more than 3 h late.
+- **RLS kept strict on `dealers`:** tenants still cannot write their own dealer row (so nobody self-verifies). `PUT /brief-settings` uses a platform session and touches only the two brief fields on the caller's dealer.
+
+## 2026-11-24: Admin console
+- **One PWA, role-routed.** Platform admins land on `/admin` (not the dealer Today page); the dealer and farmer areas bounce them there. Guard is client-side for UX; every admin API is still `require_role("platform_admin")`.
+- **English-only** for now: internal ops tool, no farmer-facing strings.
+- **Every destructive admin action takes a note** (remove post, resolve dispute, close flag, revoke badge) so the audit trail always says why. Unverify asks for confirmation since it stops lead routing.
+- New list endpoints: `GET /v1/admin/dealers?verified=` (owner, service areas, 30-day routed count; unverified first) and `GET /v1/admin/rentals/bookings?state=disputed|resolved` (with history).
 
 ## 2026-11-22: F4 trust signals (design §3.7)
 - **Badges, not numbers, in public.** Other farmers see badge chips only. Your own numbers (progress, rental rating) appear only on your profile.

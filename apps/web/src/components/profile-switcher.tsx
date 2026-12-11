@@ -27,7 +27,7 @@ export function ProfileSwitcher() {
     try {
       const tokens = await apiJson.post<TokenPair>("/v1/auth/switch-profile", { profile_id: id });
       authStore.set(tokens);
-      router.replace(homeFor(tokens.active_kind));
+      router.replace(homeFor(tokens.active_kind, decodePrincipal(tokens.access_token)?.role));
     } finally {
       setBusy(null);
     }

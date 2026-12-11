@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # repo root for `packages`
 
 os.environ.setdefault("JWT_SECRET", "test-secret")
+os.environ.setdefault("AGENT_ENQUEUE", "false")  # tests call the agent service directly
 # Tests MUST run as the least-privileged app role: a superuser (or BYPASSRLS)
 # role skips row-level security and the cross-tenant tests pass vacuously or
 # fail. TEST_DATABASE_URL wins over DATABASE_URL so a dev .env can't leak in.
@@ -28,7 +29,7 @@ async def truncate_db():
         await conn.execute(text("SET LOCAL app.is_platform_admin = 'true'"))
         await conn.execute(text(
             "TRUNCATE kb_chunks, kb_documents, dealer_models, tractor_catalogue, "
-            "outbox, messages, conversations, job_runs, tasks, lead_events, "
+            "audit_log, agent_runs, outbox, messages, conversations, job_runs, tasks, due_payments, customer_dues, lead_stock_links, stock_photos, used_stock, service_job_lines, service_jobs, lead_events, "
             "trust_flags, farmer_badges, moderation_queue, content_reports, post_helpful, post_replies, posts, "
             "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "
             "equipment_listings, lead_routes, buying_interests, farmer_consents, "

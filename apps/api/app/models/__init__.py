@@ -1,4 +1,6 @@
 from app.models.account import Account
+from app.models.agent_run import AgentRun
+from app.models.audit import AuditLog
 from app.models.base import Base
 from app.models.catalogue import TractorCatalogue
 from app.models.community import (
@@ -25,14 +27,19 @@ from app.models.rental import (
 )
 from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.outbox import OutboxItem
+from app.models.parts_inventory import PartsInventory
+from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLine
+from app.models.stock import LeadStockLink, StockPhoto, UsedStock
 from app.models.task import Task
 from app.models.trust import FarmerBadge, TrustFlag
 from app.models.user import User
 
 __all__ = [
-    "Account", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
+    "LeadStockLink", "StockPhoto", "UsedStock",
+    "CustomerDue", "DuePayment", "ServiceJob", "ServiceJobLine",
+    "Account", "AgentRun", "AuditLog", "Base", "FarmerBadge", "TrustFlag", "ContentReport", "ModerationItem", "Post", "PostHelpful", "PostReply", "EquipmentListing", "RentalBooking", "RentalBookingEvent",
     "RentalNeed", "RentalRating", "BuyingInterest", "FarmerConsent", "LeadRoute", "DealerServiceArea", "District", "Farmer", "State", "Tehsil",
     "TehsilNeighbour", "Village", "Consent", "Conversation", "Customer", "Dealer", "DealerModel",
     "JobRun", "KbChunk", "KbDocument", "Lead", "LeadEvent", "Message",
-    "OtpCode", "OutboxItem", "Task", "TractorCatalogue", "User",
+    "OtpCode", "OutboxItem", "PartsInventory", "Task", "TractorCatalogue", "User",
 ]

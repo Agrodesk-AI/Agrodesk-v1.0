@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db import SessionLocal
-from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem
+from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem, User
 from app.security.tenant import set_tenant_context
 from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 
@@ -47,10 +47,81 @@ async def enqueue(
     return row
 
 
+async def enqueue_to_user(
+    session: AsyncSession,
+    *,
+    dealer_id: UUID,
+    user_id: UUID,
+    template_name: str,
+    template_vars: dict,
+    idempotency_key: str,
+    from_phone: str = "",
+) -> OutboxItem | None:
+    """Template message to a staff user (e.g. the owner's brief). Returns None if
+    the idempotency key was already used, so re-running a job never double-sends."""
+    exists_ = await session.scalar(
+        select(OutboxItem.id).where(OutboxItem.idempotency_key == idempotency_key)
+    )
+    if exists_ is not None:
+        return None
+    row = OutboxItem(
+        dealer_id=dealer_id,
+        recipient_user_id=user_id,
+        kind="wa_template",
+        payload={
+            "template_name": template_name,
+            "template_vars": template_vars,
+            "from_phone": from_phone,
+        },
+        idempotency_key=idempotency_key,
+        next_attempt_at=datetime.now(UTC),
+    )
+    session.add(row)
+    await session.flush()
+    return row
+
+
+async def _dispatch_to_user(session: AsyncSession, row: OutboxItem) -> None:
+    """Staff messages are templates only and never touch customer conversations."""
+    user = await session.get(User, row.recipient_user_id)
+    if user is None or not user.active:
+        row.status = "rejected"
+        row.last_error = "recipient_inactive"
+        return
+    if row.kind != "wa_template":
+        row.status = "rejected"
+        row.last_error = f"staff_kind_not_allowed:{row.kind}"
+        return
+    try:
+        res = await get_provider().send_template(
+            to_phone=user.phone,
+            from_phone=row.payload.get("from_phone", ""),
+            template_name=row.payload["template_name"],
+            template_vars=row.payload.get("template_vars", {}),
+            idempotency_key=row.idempotency_key,
+        )
+    except OptOutError:
+        row.status = "rejected"
+        row.last_error = "opted_out_at_provider"
+        return
+    except ProviderError as e:
+        if not e.retryable:
+            row.status = "rejected"
+            row.last_error = str(e)
+            return
+        raise
+    row.payload = {**row.payload, "provider_message_id": res.provider_message_id}
+    row.status = "sent"
+    row.last_error = None
+
+
 async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
+    if row.recipient_user_id is not None:
+        await _dispatch_to_user(session, row)
+        return
     provider = get_provider()
 
-    customer = await session.scalar(select(Customer).where(Customer.id == row.customer_id))
+    customer =await session.scalar(select(Customer).where(Customer.id == row.customer_id))
     if customer is None:
         row.status = "rejected"
         row.last_error = "customer_missing"

@@ -4,24 +4,72 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckSquare, List, Plus, User, type LucideIcon } from "lucide-react";
+import {
+  CheckSquare,
+  IndianRupee,
+  LayoutDashboard,
+  List,
+  MessagesSquare,
+  Package,
+  Plus,
+  Settings,
+  Tractor,
+  User,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import { apiJson } from "@/lib/api";
+import { INBOX_CHANGED } from "@/lib/inbox";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; key: "today" | "leads" | "add" | "profile"; Icon: LucideIcon; primary?: boolean };
+type NavKey =
+  | "dashboard"
+  | "today"
+  | "leads"
+  | "inbox"
+  | "add"
+  | "service"
+  | "dues"
+  | "stock"
+  | "parts"
+  | "settings"
+  | "profile";
+type NavItem = {
+  href: string;
+  key: NavKey;
+  Icon: LucideIcon;
+  primary?: boolean;
+  /** Roles that see it; omitted = every staff role. */
+  roles?: string[];
+  /** Dropped from the 5-slot mobile bar when it would overflow (still in the sidebar). */
+  secondary?: boolean;
+};
 
-const navItems: NavItem[] = [
+const LEADS_ROLES = ["owner", "sales", "platform_admin"];
+const INBOX_ROLES = ["owner", "sales"];
+const allNavItems: NavItem[] = [
+  { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, roles: ["owner"] },
   { href: "/today", key: "today", Icon: CheckSquare },
-  { href: "/leads", key: "leads", Icon: List },
-  { href: "/leads/new", key: "add", Icon: Plus, primary: true },
+  { href: "/leads", key: "leads", Icon: List, roles: LEADS_ROLES },
+  { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
+  { href: "/inbox", key: "inbox", Icon: MessagesSquare, roles: INBOX_ROLES },
+  { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
+  { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
+  { href: "/stock", key: "stock", Icon: Tractor, roles: ["owner", "sales"], secondary: true },
+  { href: "/parts", key: "parts", Icon: Package, roles: ["owner", "service"], secondary: true },
+  { href: "/settings", key: "settings", Icon: Settings, roles: ["owner"], secondary: true },
   { href: "/profile", key: "profile", Icon: User },
 ];
+
+const MOBILE_SLOTS = 5;
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const nav = useTranslations("nav");
   const [principal, setPrincipal] = useState<Principal | null | undefined>(undefined);
+  const [handoffs, setHandoffs] = useState(0);
 
   useEffect(() => {
     const p = decodePrincipal(authStore.access);
@@ -30,21 +78,48 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
-    if (p.kind !== "staff") {
+    if (p.kind !== "staff" || p.role === "platform_admin") {
       // dealer area is staff-only; farmers / new accounts have their own home
-      router.replace(homeFor(p.kind));
+      router.replace(homeFor(p.kind, p.role));
       return;
     }
     setPrincipal(p);
   }, [router]);
 
+  // Chats Mitra handed to a human: badge on the Inbox item, refreshed on navigation + every minute.
+  const role = principal?.role ?? "";
+  useEffect(() => {
+    if (!INBOX_ROLES.includes(role)) return;
+    let alive = true;
+    const tick = () =>
+      apiJson.get<{ needs_human: number }>("/v1/inbox/summary")
+        .then((r) => alive && setHandoffs(r.needs_human))
+        .catch(() => {});
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    window.addEventListener(INBOX_CHANGED, tick);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+      window.removeEventListener(INBOX_CHANGED, tick);
+    };
+  }, [role, pathname]);
+
   if (principal === undefined) {
     return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
   }
 
+  const navItems = allNavItems.filter((n) => !n.roles || n.roles.includes(principal?.role ?? ""));
+  // "/service/123" highlights Service; "/leads/new" is the Add button, not Leads.
+  const isActive = (href: string) =>
+    pathname === href ||
+    (pathname.startsWith(`${href}/`) && !(href === "/leads" && pathname === "/leads/new"));
+  const mobileItems =
+    navItems.length > MOBILE_SLOTS ? navItems.filter((n) => !n.secondary) : navItems;
+
   return (
     <div className="mx-auto min-h-dvh w-full max-w-5xl pb-20 md:flex md:gap-6 md:pb-6">
-      <aside className="hidden md:block md:w-56 md:py-6">
+      <aside className="hidden md:block md:w-56 md:py-6 print:hidden">
         <div className="mb-6 px-3 text-lg font-semibold">Agrodesk</div>
         <nav className="space-y-1">
           {navItems.map(({ href, key, Icon }) => (
@@ -53,18 +128,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-black/5",
-                pathname === href && "bg-primary/10 text-primary",
+                isActive(href) && "bg-primary/10 text-primary",
               )}
             >
               <Icon className="h-5 w-5" /> {nav(key)}
+              {key === "inbox" && handoffs > 0 && <CountBadge n={handoffs} className="ml-auto" />}
             </Link>
           ))}
         </nav>
       </aside>
       <main className="flex-1 px-4 pt-4 md:px-0 md:pt-6">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden">
-        {navItems.map(({ href, key, Icon, primary }) => {
-          const active = pathname === href;
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden print:hidden">
+        {mobileItems.map(({ href, key, Icon, primary }) => {
+          const active = isActive(href);
           if (primary) {
             return (
               <Link
@@ -82,16 +158,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               className={cn(
-                "flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
+                "relative flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
                 active ? "text-primary" : "text-muted",
               )}
             >
               <Icon className="h-5 w-5" />
+              {key === "inbox" && handoffs > 0 && (
+                <CountBadge n={handoffs} className="absolute -top-1 right-2" />
+              )}
               {nav(key)}
             </Link>
           );
         })}
       </nav>
     </div>
+  );
+}
+
+function CountBadge({ n, className }: { n: number; className?: string }) {
+  return (
+    <span
+      data-testid="inbox-badge"
+      className={cn(
+        "min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-5 text-white",
+        className,
+      )}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
   );
 }

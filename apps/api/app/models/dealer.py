@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import datetime, time
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, Integer, String
+from sqlalchemy import TIMESTAMP, Boolean, Integer, String, Time
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -25,3 +25,7 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     verified_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     verified_by: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
     routing_daily_cap: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
+    # Owner's daily WhatsApp brief (local IST time; design v1 §3.5).
+    brief_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    brief_time: Mapped[time] = mapped_column(Time, nullable=False, default=time(8, 30))
+    agent_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
