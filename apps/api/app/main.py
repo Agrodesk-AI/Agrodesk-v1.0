@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.db import assert_rls_enforced
 from app.routers import (
+    agent,
     auth,
     catalogue,
     community,
@@ -39,6 +40,7 @@ app.include_router(dealers.router)
 app.include_router(users.router)
 app.include_router(customers.router)
 app.include_router(leads.router)
+app.include_router(agent.router)
 app.include_router(tasks.router)
 app.include_router(imports.router)
 app.include_router(webhooks.router)

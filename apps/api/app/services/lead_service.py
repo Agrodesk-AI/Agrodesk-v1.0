@@ -24,7 +24,7 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "lost": {"new"},  # reopen
 }
 
-ALLOWED_SOURCES = {"facebook", "walk_in", "referral", "oem", "other"}
+ALLOWED_SOURCES = {"facebook", "walk_in", "referral", "oem", "other", "whatsapp"}
 ALLOWED_SCORES = {"hot", "warm", "dead"}
 
 
@@ -326,6 +326,7 @@ async def list_leads(
     stage: str | None = None,
     owner_user_id: UUID | None = None,
     source: str | None = None,
+    needs_human: bool | None = None,
     limit: int = 50,
 ) -> list[Lead]:
     limit = max(1, min(limit, 200))
@@ -336,6 +337,8 @@ async def list_leads(
         q = q.where(Lead.owner_user_id == owner_user_id)
     if source:
         q = q.where(Lead.source == source)
+    if needs_human is not None:
+        q = q.where(Lead.needs_human.is_(needs_human))
     q = q.order_by(Lead.next_action_at.asc().nullslast(), Lead.created_at.desc()).limit(limit)
     rows = await session.scalars(q)
     return list(rows)

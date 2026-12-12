@@ -7,6 +7,7 @@ import { apiJson } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ProfileSwitcher } from "@/components/profile-switcher";
+import { MitraSettings } from "@/components/mitra-settings";
 import { authStore } from "@/lib/auth";
 import { fmtPhone } from "@/lib/dates";
 import { LOCALES, LOCALE_LABELS, useLocaleCtx, type Locale } from "@/lib/i18n/provider";
@@ -56,6 +57,7 @@ export default function ProfilePage() {
       ) : (
         <p className="text-muted">{common("loading")}</p>
       )}
+      {me?.dealer_id && <MitraSettings role={me.role} />}
     </>
   );
 }

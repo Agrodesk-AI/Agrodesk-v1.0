@@ -37,6 +37,8 @@ def _out(lead) -> LeadOut:
         ad_name=lead.ad_name,
         created_via=lead.created_via,
         created_at=lead.created_at,
+        needs_human=lead.needs_human,
+        qualification=lead.qualification or {},
     )
 
 
@@ -88,11 +90,17 @@ async def list_leads(
     stage: str | None = Query(None),
     owner: UUID | None = Query(None),
     source: str | None = Query(None),
+    needs_human: bool | None = Query(None),
     limit: int = Query(50, ge=1, le=200),
 ) -> list[LeadOut]:
     _dealer_id(principal)
     rows = await lead_service.list_leads(
-        session, stage=stage, owner_user_id=owner, source=source, limit=limit
+        session,
+        stage=stage,
+        owner_user_id=owner,
+        source=source,
+        needs_human=needs_human,
+        limit=limit,
     )
     return [_out(x) for x in rows]
 

@@ -19,6 +19,7 @@ export default function LeadsPage() {
   const stageT = useTranslations("stage");
   const sourceT = useTranslations("source");
   const scoreT = useTranslations("score");
+  const mitraT = useTranslations("mitra");
   const common = useTranslations("common");
   const [stage, setStage] = useState<Stage | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -84,6 +85,7 @@ export default function LeadsPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
+                  {l.needs_human && <Badge tone="danger">{mitraT("needsYou")}</Badge>}
                   {l.score === "hot" && <Badge tone="hot">{scoreT("hot")}</Badge>}
                   {l.score === "warm" && <Badge tone="warm">{scoreT("warm")}</Badge>}
                   <Badge tone={l.stage === "won" ? "primary" : l.stage === "lost" ? "dead" : "default"}>

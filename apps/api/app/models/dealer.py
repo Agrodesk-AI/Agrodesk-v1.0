@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, Integer, String
+from sqlalchemy import TIMESTAMP, Boolean, Integer, String
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -25,3 +25,5 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     verified_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     verified_by: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
     routing_daily_cap: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
+    # Per-dealer kill switch for Mitra (design §4.3). Off until the dealer opts in.
+    agent_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

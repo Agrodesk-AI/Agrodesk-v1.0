@@ -1,7 +1,8 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, ForeignKey, String, Text
+from sqlalchemy import TIMESTAMP, Boolean, ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,3 +34,7 @@ class Lead(UUIDPKMixin, TimestampMixin, Base):
     campaign: Mapped[str | None] = mapped_column(String(200))
     ad_name: Mapped[str | None] = mapped_column(String(200))
     created_via: Mapped[str] = mapped_column(String(20), nullable=False, default="manual")
+    # Set when the agent hands off; Mitra never answers a lead that needs a human.
+    needs_human: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Facts Mitra collected (model_interest, village, purchase_timeline, finance_needed, ...).
+    qualification: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)

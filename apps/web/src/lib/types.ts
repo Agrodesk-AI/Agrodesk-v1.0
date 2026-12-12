@@ -11,7 +11,14 @@ export type Stage =
   | "won"
   | "lost";
 // agrodesk_guide = routed from a farmer's consented buying interest; never set by hand.
-export type Source = "facebook" | "walk_in" | "referral" | "oem" | "other" | "agrodesk_guide";
+export type Source =
+  | "facebook"
+  | "walk_in"
+  | "referral"
+  | "oem"
+  | "other"
+  | "agrodesk_guide"
+  | "whatsapp";
 export type Score = "hot" | "warm" | "dead";
 export type TaskStatus = "pending" | "done" | "skipped";
 export type Outcome =
@@ -104,6 +111,8 @@ export interface Lead {
   ad_name: string | null;
   created_via: string;
   created_at: string;
+  needs_human: boolean;
+  qualification: Record<string, unknown>;
 }
 
 export interface LeadEvent {
@@ -162,4 +171,71 @@ export interface ConsentText {
   version: string;
   language: string;
   text: string;
+}
+
+// --- Mitra (WhatsApp agent) ---
+export type MessageSender = "customer" | "mitra" | "mitra_sequence" | "staff";
+
+export interface ConversationMessage {
+  id: string;
+  direction: "inbound" | "outbound";
+  sender: MessageSender;
+  agent_run_id: string | null;
+  content: string | null;
+  media_url: string | null;
+  template_name: string | null;
+  status: string;
+  occurred_at: string;
+}
+
+export interface Conversation {
+  conversation_id: string | null;
+  summary: string | null;
+  needs_human: boolean;
+  messages: ConversationMessage[];
+}
+
+export interface GuardTrip {
+  guard: string;
+  rule: string;
+  match: string;
+}
+
+export interface AgentRun {
+  id: string;
+  status: "queued" | "running" | "succeeded" | "handoff" | "failed" | "skipped";
+  outcome: string | null;
+  created_at: string;
+  finished_at: string | null;
+  trigger_message_id: string | null;
+  intent: string | null;
+  intent_confidence: number | null;
+  language: string | null;
+  handoff_reason: string | null;
+  lead_changes: { stage?: string; score?: string };
+  summarised: boolean;
+  documents: { id: string; title: string }[];
+  guard_trips: GuardTrip[];
+  model: string | null;
+  prompt_version: string | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  cost_usd: string | null;
+  latency_ms: number | null;
+  error: string | null;
+}
+
+export interface AgentMetrics {
+  days: number;
+  runs: number;
+  by_status: Record<string, number>;
+  reply_seconds_p50: number | null;
+  reply_seconds_p90: number | null;
+  handoff_rate: number | null;
+  guard_trip_rate: number | null;
+  failed_rate: number | null;
+  handoff_reasons: Record<string, number>;
+  sequence_messages: Record<string, number>;
+  leads_waiting_for_human: number;
+  cost_usd: number;
 }

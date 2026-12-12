@@ -41,6 +41,22 @@ services:
     volumes:
       - ./apps/api:/app
     depends_on: [db, redis]
+  # Mitra agent runs: LLM-bound, own queue, low concurrency (design §4.2).
+  agent-worker:
+    image: python:3.12-slim
+    working_dir: /app
+    command: sh -c "pip install -e .[dev] && celery -A app.jobs worker -l info -Q agents --concurrency 2"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://agrodesk_app:agrodesk_app@db:5432/agrodesk
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: change-me
+      PYTHONPATH: /repo
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./apps/api:/app
+      - ./packages:/repo/packages
+    depends_on: [db, redis]
   beat:
     image: python:3.12-slim
     working_dir: /app

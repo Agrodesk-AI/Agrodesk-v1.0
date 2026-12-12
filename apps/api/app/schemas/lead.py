@@ -53,6 +53,8 @@ class LeadOut(BaseModel):
     ad_name: str | None
     created_via: str
     created_at: datetime
+    needs_human: bool = False  # Mitra handed off or staff took over
+    qualification: dict = {}  # facts Mitra collected
 
 
 class LeadEventOut(BaseModel):

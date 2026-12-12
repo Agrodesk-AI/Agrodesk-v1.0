@@ -41,6 +41,32 @@ class Settings(BaseSettings):
     lead_routing_max_reroutes: int = 3
     lead_routing_candidates: int = 4  # ranked list kept per interest
     farmer_interest_daily_limit: int = 3
+    # LLM (DECISIONS 2026-12-10: Claude). Credentials: ANTHROPIC_API_KEY in the env.
+    llm_provider: str = "fake"  # fake | claude
+    llm_model_default: str = "claude-opus-5-5"  # routine replies
+    llm_model_strong: str = "claude-opus-5-5"  # complex turns / low-confidence KB hits
+    llm_effort: str = "medium"  # low | medium | high | xhigh | max
+    llm_timeout_sec: float = 10.0  # design §4.3: give up after 10 s
+    llm_max_retries: int = 2
+    llm_use_fallbacks: bool = True  # server-side refusal fallback
+    # Mitra agent (E8)
+    mitra_enabled: bool = True  # global kill switch; dealers also opt in (agent_enabled)
+    mitra_human_followup_minutes: int = 5  # human task on a new WhatsApp lead (design §2.2)
+    mitra_run_batch: int = 20  # runs claimed per worker tick
+    mitra_max_attempts: int = 3
+    mitra_min_confidence: float = 0.6  # below this (intent or draft) -> hand off
+    mitra_kb_low_score: float = 0.35  # top KB hit below this -> strong model tier
+    # M3 silent-lead sequence: at most 3 automated messages in 5 days, then a human task.
+    mitra_sequence_enabled: bool = True
+    mitra_sequence_window_days: int = 5
+    mitra_followup_1_after_hours: int = 24  # since the last message either way
+    mitra_followup_2_after_hours: int = 48
+    mitra_handoff_after_hours: int = 48  # after the last nudge
+    mitra_first_reply_max_age_hours: int = 24  # older new leads get no first template
+    # WhatsApp template names (must be approved in the dealer's WABA).
+    mitra_template_first_reply: str = "mitra_first_reply"
+    mitra_template_followup_1: str = "mitra_followup_1"
+    mitra_template_followup_2: str = "mitra_followup_2"
 
 
 @lru_cache

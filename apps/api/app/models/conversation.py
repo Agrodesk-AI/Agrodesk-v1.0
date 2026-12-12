@@ -24,5 +24,7 @@ class Conversation(UUIDPKMixin, TimestampMixin, Base):
     channel: Mapped[str] = mapped_column(String(20), nullable=False)
     thread_id: Mapped[str | None] = mapped_column(String(100))
     summary: Mapped[str | None] = mapped_column(Text)
+    # Time of the last message folded into `summary` (Mitra M3 rolling summary).
+    summary_upto: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     last_message_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     last_customer_message_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))

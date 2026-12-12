@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Timeline } from "@/components/timeline";
 import { TransitionSheet } from "@/components/transition-sheet";
+import { MitraPanel } from "@/components/mitra-panel";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
 import type { Customer, Lead, LeadEvent } from "@/lib/types";
 
@@ -19,6 +20,7 @@ export default function LeadDetail() {
   const sourceT = useTranslations("source");
   const stageT = useTranslations("stage");
   const common = useTranslations("common");
+  const mitraT = useTranslations("mitra");
   const { id } = useParams<{ id: string }>();
   const [lead, setLead] = useState<Lead | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -61,17 +63,24 @@ export default function LeadDetail() {
             <h1 className="text-xl font-semibold">{customer.name}</h1>
             <p className="text-sm text-muted">{fmtPhone(customer.phone)}</p>
           </div>
-          <Badge
-            tone={lead.stage === "won" ? "primary" : lead.stage === "lost" ? "dead" : "default"}
-            data-testid="lead-stage"
-          >
-            {stageT(lead.stage)}
-          </Badge>
+          <div className="flex flex-col items-end gap-1">
+            <Badge
+              tone={lead.stage === "won" ? "primary" : lead.stage === "lost" ? "dead" : "default"}
+              data-testid="lead-stage"
+            >
+              {stageT(lead.stage)}
+            </Badge>
+            {lead.needs_human && (
+              <Badge tone="danger" data-testid="lead-needs-human">{mitraT("needsYou")}</Badge>
+            )}
+          </div>
         </div>
         <p className="text-sm"><span className="text-muted">{t("model")}: </span>{lead.model_interest ?? "—"}</p>
         <p className="text-sm"><span className="text-muted">{t("source")}: </span>{sourceT(lead.source)}</p>
         <p className="text-sm"><span className="text-muted">{t("nextAt")}: </span>{fmtDateTime(lead.next_action_at)}</p>
       </Card>
+
+      <MitraPanel leadId={lead.id} onChange={load} />
 
       <h2 className="mt-5 mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("timeline")}</h2>
       <Timeline events={events} />
