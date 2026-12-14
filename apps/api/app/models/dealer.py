@@ -1,7 +1,7 @@
 from datetime import datetime, time
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, Boolean, Integer, String, Time
+from sqlalchemy import TIMESTAMP, Boolean, Integer, String, Text, Time
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -28,3 +28,16 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     # Owner's daily WhatsApp brief (local IST time; design v1 §3.5).
     brief_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     brief_time: Mapped[time] = mapped_column(Time, nullable=False, default=time(8, 30))
+    # Onboarding + billing (design §3, §6)
+    business_type: Mapped[str | None] = mapped_column(String(30), default="authorized")
+    gst_number: Mapped[str | None] = mapped_column(String(15))
+    address: Mapped[str | None] = mapped_column(Text)
+    onboarding_status: Mapped[str] = mapped_column(String(20), default="active")
+    onboarding_completed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    setup_checklist: Mapped[dict | None] = mapped_column(JSONB, default=dict)
+    # WhatsApp BSP — Gupshup (design §7)
+    wa_provider: Mapped[str] = mapped_column(String(20), default="agrodesk")
+    gupshup_app_id: Mapped[str | None] = mapped_column(String(100))
+    gupshup_api_key: Mapped[str | None] = mapped_column(Text)
+    waba_id: Mapped[str | None] = mapped_column(String(100))
+    waba_phone_number_id: Mapped[str | None] = mapped_column(String(100))

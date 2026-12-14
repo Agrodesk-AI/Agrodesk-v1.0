@@ -1,4 +1,11 @@
 from app.models.account import Account
+from app.models.agent_config import (
+    AgentFeedback,
+    AgentPromptVersion,
+    DealerAgentConfig,
+    DealerAgentExample,
+    PlatformGuardrail,
+)
 from app.models.agent_run import AgentRun
 from app.models.audit import AuditLog
 from app.models.base import Base
@@ -33,6 +40,7 @@ from app.models.message import Message
 from app.models.otp import OtpCode
 from app.models.outbox import OutboxItem
 from app.models.parts_inventory import PartsInventory
+from app.models.plan import Plan
 from app.models.rental import (
     EquipmentListing,
     RentalBooking,
@@ -43,8 +51,10 @@ from app.models.rental import (
 from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLine
 from app.models.stock import LeadStockLink, StockPhoto, UsedStock
+from app.models.subscription import Subscription
 from app.models.task import Task
 from app.models.trust import FarmerBadge, TrustFlag
+from app.models.usage import FarmerUsageCounter, UsageCounter, UsageEvent
 from app.models.user import User
 
 __all__ = [
@@ -98,4 +108,14 @@ __all__ = [
     "Task",
     "TractorCatalogue",
     "User",
+    "AgentFeedback",
+    "AgentPromptVersion",
+    "DealerAgentConfig",
+    "DealerAgentExample",
+    "PlatformGuardrail",
+    "Plan",
+    "Subscription",
+    "UsageCounter",
+    "UsageEvent",
+    "FarmerUsageCounter",
 ]
