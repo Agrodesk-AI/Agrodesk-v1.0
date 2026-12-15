@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     whatsapp_access_token: str = ""  # Cloud API: system user permanent token
     whatsapp_verify_token: str = ""  # Cloud API: webhook verification token
     whatsapp_session_window_hours: int = 24
+    # Gupshup BSP (default/platform credentials)
+    gupshup_app_name: str = ""
+    gupshup_api_key: str = ""
+    gupshup_source_phone: str = ""
+    gupshup_partner_token: str = ""  # Partner API token for BYOWABA onboarding
+    gupshup_webhook_secret: str = ""
     outbox_max_attempts: int = 6
     # Agrodesk's own WA number: staff messages (owner brief) come from us, not the dealer.
     platform_whatsapp_number: str = ""

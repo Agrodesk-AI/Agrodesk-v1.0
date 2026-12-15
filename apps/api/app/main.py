@@ -27,8 +27,10 @@ from app.routers import (
     stock,
     tasks,
     trust,
+    usage,
     users,
     webhooks,
+    whatsapp_setup,
 )
 
 
@@ -74,6 +76,8 @@ app.include_router(inbox.router)
 app.include_router(audit.router)
 app.include_router(onboarding.router)
 app.include_router(onboarding.admin_router)
+app.include_router(whatsapp_setup.router)
+app.include_router(usage.router)
 
 
 @app.get("/health")
