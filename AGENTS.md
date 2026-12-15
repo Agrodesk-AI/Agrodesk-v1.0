@@ -213,6 +213,87 @@ Vendor integrations (optional, behind interfaces):
 6. **pgvector extension** must be enabled. Docker image handles this, but manual installs need `CREATE EXTENSION vector`.
 7. **Celery queue name:** `agrodesk`. Workers must subscribe to it.
 
+## 13. Money Recovery Agent (In Progress — `feat/money-recovery-agent`)
+
+Automated dues recovery via WhatsApp nudges, smart escalation, and scoring. Reuses existing outbox, task system, and `dues_service` state machine. **No new models, routers, or LangGraph nodes in v1.**
+
+### Architecture Overview
+
+```
+Celery beat (daily 9am)
+  → sweep_recovery()                    # jobs/recovery.py
+    → query open dues with balance > 0
+    → recovery_score(due)               # services/recovery_service.py
+    → pick_strategy(score, bucket)
+    → execute_strategy()
+      ├─ nudge (0-30d)    → outbox → WhatsApp template to customer
+      ├─ remind (31-60d)  → outbox → firmer template + staff task
+      ├─ escalate (61-90d)→ reassign to owner + alert outbox
+      └─ flag (90+d)      → mark write_off_candidate for review
+    → staff works task via Today list → apply_outcome() (existing)
+```
+
+### New Files
+
+| File | Purpose |
+|------|---------|
+| `apps/api/app/services/recovery_service.py` | `recovery_score()`, `pick_strategy()`, `execute_strategy()` |
+| `apps/api/app/jobs/recovery.py` | `sweep_recovery()` Celery beat task |
+| `alembic/versions/0020_*.py` | Adds `last_nudge_at`, `nudge_count`, `write_off_candidate` to `customer_dues` |
+
+### Recovery Score (0–100, rules-based)
+
+| Factor | Weight | Detail |
+|--------|--------|--------|
+| Days overdue | 40% | Linear scale, capped at 90 days |
+| Balance/amount ratio | 20% | Higher remaining balance = higher score |
+| Broken promises | 20% | Count of promised_on dates that passed without payment |
+| Nudge count | 20% | More nudges without response = higher score |
+
+### Strategy Selection
+
+| Ageing Bucket | Strategy | Customer Action | Staff Action |
+|---------------|----------|-----------------|--------------|
+| 0–30 days | `nudge` | WhatsApp: friendly reminder | None (automated) |
+| 31–60 days | `remind` | WhatsApp: firm + payment link | Follow-up task created |
+| 61–90 days | `escalate` | None | Reassign to owner + alert |
+| 90+ days | `flag` | None | Mark `write_off_candidate` |
+
+### Cooldown Rules
+
+- Min 3 days between nudges to same customer
+- Max 2 nudges per bucket before auto-escalation
+- Disputed dues (`disputed=True`) skip automated nudges
+- Dues with future `promised_on` skip until promise date passes
+
+### WhatsApp Templates (BSP approval required)
+
+| Template Name | Trigger | Variables |
+|---------------|---------|-----------|
+| `recovery_nudge` | 0-30d overdue | `{customer_name}`, `{amount}`, `{due_date}` |
+| `recovery_remind` | 31-60d overdue | `{customer_name}`, `{amount}`, `{days_overdue}` |
+| `recovery_escalate_owner` | 61-90d (staff) | `{due_description}`, `{amount}`, `{customer_name}`, `{previous_assignee}` |
+
+### Integration Points
+
+- **Outbox** (`outbox_service.enqueue()`): All WhatsApp messages go through existing outbox pattern
+- **Task system** (`dues_service._followup()`): Staff follow-ups use existing Task → Today list
+- **State machine** (`dues_service.apply_outcome()`): Outcomes (promised, paid, refused, dispute) unchanged
+- **Ageing** (`dues_service.bucket()`): Reuses existing bucket calculation
+- **Assignment** (`dues_service._default_assignee()`): Reuses recovery-person-with-fewest-dues logic
+
+### What This Does NOT Include (v1)
+
+- No LangGraph agent node (rules sufficient for v1; upgrade path: add `recovery` node to existing graph)
+- No new API endpoints (dashboard `summary()` already shows ageing buckets)
+- No frontend changes (Today list + dues page already show everything)
+- No ML scoring (rule-based `recovery_score()` mirrors `score_lead()` pattern)
+- No payment collection (Agrodesk never collects money — design v1 trade-off)
+
+### Circular Dependency Note
+
+`recovery_service` imports `dues_service` and `outbox_service` (one-way). Does NOT import `service_job_service`. Existing `dues_service ↔ service_job_service` circular dep is not deepened.
+
 ---
 
-*Last updated: 2026-12-15 — Migration count: 19 (0001–0019), API routers: 24, Web pages: 18*
+*Last updated: 2026-12-15 — Migration count: 19 (0001–0019), API routers: 24, Web pages: 18, Recovery agent: in progress*
