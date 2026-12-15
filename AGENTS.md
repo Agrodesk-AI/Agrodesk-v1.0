@@ -1,0 +1,218 @@
+# Agrodesk 1.0 — Instructions for Non-Claude Coding Agents
+
+> Paste this file (or its relevant section) into OpenCode, Ollama, Cursor, Aider, etc.
+> Claude Code is the primary agent. This doc helps other agents stay aligned.
+
+---
+
+## 1. Repo Layout
+
+```
+Agrodesk 1.0/
+├── apps/
+│   ├── api/          # FastAPI + SQLAlchemy + Celery (Python 3.12)
+│   │   ├── app/
+│   │   │   ├── models/       # SQLAlchemy models (30 files)
+│   │   │   ├── routers/      # FastAPI route modules (24 files)
+│   │   │   ├── schemas/      # Pydantic request/response schemas
+│   │   │   ├── agent/        # LangGraph AI agent (lead scoring, drafts, escalation)
+│   │   │   ├── core/         # Settings, storage, business-hours, i18n
+│   │   │   ├── deps/         # FastAPI dependency injection (auth, tenant, session)
+│   │   │   ├── jobs/         # Celery tasks (briefs, sweeps, reminders, routing)
+│   │   │   └── security/     # JWT, OTP, phone normalization, RLS tenant context
+│   │   ├── alembic/          # DB migrations (19 versions, 0001–0019)
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   └── web/          # Next.js 15 + React 19 + Tailwind + TanStack Query
+│       ├── src/app/(app)/    # App routes (18 pages)
+│       └── package.json
+├── infra/postgres/initdb/    # DB init scripts (app role, test DB)
+├── docker-compose.yml        # db(pgvector), redis, web, worker, beat
+├── Makefile                  # up/down/migrate/test/lint/fmt
+└── .env.example
+```
+
+## 2. Prerequisites
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| Docker + Compose | v2+ | Runs all services |
+| Python | 3.12+ | API, only if running outside Docker |
+| Node.js | 22+ | Web frontend |
+| PostgreSQL | 16 + pgvector | Via Docker (`pgvector/pgvector:pg16`) |
+| Redis | 7+ | Via Docker |
+
+## 3. First-Time Setup
+
+```bash
+# 1. Clone and enter repo
+cd "Agrodesk 1.0"
+
+# 2. Copy env files
+cp .env.example .env
+cp apps/web/.env.example apps/web/.env
+
+# 3. Start infrastructure
+make up                  # docker compose up -d
+# Wait ~15s for postgres healthy
+
+# 4. Run migrations (uses owner role for DDL)
+make migrate             # alembic upgrade head
+
+# 5. Install frontend deps (if running outside Docker)
+cd apps/web && npm install
+
+# 6. Start API (outside Docker)
+cd apps/api
+pip install -e .[dev]
+uvicorn app.main:app --reload --port 8000
+
+# 7. Start frontend (outside Docker)
+cd apps/web
+npm run dev              # localhost:3000
+```
+
+**Docker-only mode:** `make up` starts everything — web on :3000, API needs separate uvicorn or add api service to compose.
+
+## 4. Database Rules — CRITICAL
+
+- **Two Postgres roles exist:**
+  - `agrodesk` (owner/superuser) — migrations ONLY. Never used by app.
+  - `agrodesk_app` (NOSUPERUSER NOBYPASSRLS) — API, workers, tests. RLS enforced.
+- **Port:** 5433 (not default 5432)
+- **RLS is enforced.** Every query must have tenant context set via `set_tenant_context()`. Without it, queries return empty or fail.
+- Never point app code at `MIGRATIONS_DATABASE_URL`.
+- Test DB: `agrodesk_test` — migrate separately: `make migrate-test`
+
+## 5. Key Commands
+
+```bash
+make up              # Start Docker services
+make down            # Stop Docker services
+make migrate         # Run Alembic migrations (owner role)
+make migrate-test    # Migrate test DB
+make test            # Run pytest (app role, test DB)
+make lint            # ruff check + format check
+make fmt             # ruff autofix + format
+```
+
+## 6. API Architecture Patterns
+
+### Auth & Multi-Tenancy
+- JWT-based auth. OTP for phone login.
+- Every request resolves a `dealer_id` (tenant). RLS filters all queries.
+- Dependencies: `get_current_user`, `get_current_farmer`, `get_session_tenant`
+
+### Models
+- Base class in `app/models/base.py`. All models have `dealer_id` for RLS.
+- Use `session_scope()` for async DB sessions.
+- pgvector for embeddings (KB chunks).
+
+### Routers
+- Mounted in `app/__init__.py` (or `app/main.py`).
+- Each router file = one domain (leads, service, stock, etc.)
+- Use Pydantic schemas from `app/schemas/`.
+
+### Background Jobs
+- Celery + Redis. Workers process queue `agrodesk`.
+- Beat scheduler for periodic tasks (briefs, sweeps, reminders).
+- Job definitions in `app/jobs/`.
+
+## 7. Frontend Architecture
+
+- **Next.js 15** with App Router, React 19
+- **API proxy:** Next.js rewrites `/api/backend/*` → `http://localhost:8000`
+- **State:** TanStack React Query for server state
+- **Forms:** react-hook-form + zod validation
+- **Styling:** Tailwind CSS + tailwind-merge + clsx
+- **Icons:** lucide-react
+- **i18n:** next-intl
+- **Offline:** IndexedDB via `idb` package
+
+### Page Structure
+All app pages under `apps/web/src/app/(app)/`:
+- `dashboard/` — dealer dashboard
+- `leads/` — lead list, detail, import, new
+- `inbox/` — customer conversations
+- `service/` — service jobs + job cards
+- `stock/` — used equipment listings
+- `parts/` — parts inventory
+- `today/` — daily view
+- `dues/` — payment tracking
+- `profile/`, `settings/`
+
+## 8. Code Style Rules
+
+### Python (API)
+- **Linter:** ruff (line-length=100)
+- **Rules:** E, F, I (isort), UP (pyupgrade), B (bugbear, B008 ignored for FastAPI Depends)
+- **Format:** ruff format
+- **Types:** mypy (dev dependency)
+- Run `make lint` before committing. `make fmt` to autofix.
+
+### TypeScript (Web)
+- **Linter:** eslint (next config)
+- **Types:** `npm run typecheck` (tsc --noEmit)
+- **Format:** follows Next.js/eslint defaults
+
+### General
+- Brief code comments on functions/components (user preference).
+- No unnecessary abstractions. Keep things flat.
+- Match existing patterns in nearby files.
+
+## 9. Adding New Features — Checklist
+
+### New API Endpoint
+1. Create/edit router in `apps/api/app/routers/`
+2. Add Pydantic schemas in `apps/api/app/schemas/`
+3. If new table needed: create model in `apps/api/app/models/`, add to `__init__.py`
+4. Generate migration: `cd apps/api && alembic revision --autogenerate -m "description"`
+5. Run migration: `make migrate`
+6. Register router in app init if new file
+7. Add tests in `apps/api/tests/`
+
+### New Frontend Page
+1. Create page under `apps/web/src/app/(app)/your-route/page.tsx`
+2. Use TanStack Query for data fetching (`useQuery`/`useMutation`)
+3. API calls go through `/api/backend/...` (proxied to FastAPI)
+4. Use existing components from `apps/web/src/components/`
+5. Use `lucide-react` for icons, Tailwind for styling
+
+### New Background Job
+1. Add task function in `apps/api/app/jobs/`
+2. Register in Celery app
+3. If periodic: add beat schedule entry
+
+## 10. Environment Variables
+
+See `.env.example` for full list. Key ones:
+- `DATABASE_URL` — app role connection (agrodesk_app)
+- `MIGRATIONS_DATABASE_URL` — owner role (agrodesk), migrations only
+- `REDIS_URL` — Celery broker + cache
+- `JWT_SECRET` — token signing
+- `API_URL` / `NEXT_PUBLIC_API_BASE` — frontend API proxy
+
+Vendor integrations (optional, behind interfaces):
+- `WHATSAPP_BSP`, `SMS_PROVIDER`, `LLM_PROVIDER`, `EMBEDDING_PROVIDER`
+- `LANGFUSE_HOST`, `SENTRY_DSN`, `RAZORPAY_KEY_ID/SECRET`
+
+## 11. Git Conventions
+
+- **Main branch:** `main`
+- **Commits:** conventional-ish. `feat:`, `fix:`, `chore:`, etc.
+- Run `make lint` before committing — CI will fail otherwise.
+- Alembic migrations must be sequential (check last version number).
+
+## 12. Common Gotchas
+
+1. **Port 5433** not 5432 for Postgres (Docker maps 5433→5432).
+2. **RLS is real.** Forgetting `set_tenant_context()` = silent empty results.
+3. **Two DB roles.** App code NEVER uses the owner/migration URL.
+4. **Alembic uses async driver** (asyncpg). Migration env.py handles this.
+5. **Frontend proxy:** API calls from browser go `/api/backend/*` → Next.js rewrites → FastAPI.
+6. **pgvector extension** must be enabled. Docker image handles this, but manual installs need `CREATE EXTENSION vector`.
+7. **Celery queue name:** `agrodesk`. Workers must subscribe to it.
+
+---
+
+*Last updated: 2026-12-15 — Migration count: 19 (0001–0019), API routers: 24, Web pages: 18*
