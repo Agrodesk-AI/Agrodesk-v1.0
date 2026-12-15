@@ -16,6 +16,7 @@ celery_app = Celery(
         "app.jobs.service",
         "app.jobs.agent",
         "app.jobs.maintenance",
+        "app.jobs.recovery",
     ],
 )
 celery_app.conf.update(
@@ -73,5 +74,9 @@ celery_app.conf.beat_schedule = {
     "agent-sweep-every-minute": {
         "task": "app.jobs.agent.sweep_unprocessed",
         "schedule": 60.0,
+    },
+    "recovery-sweep-daily": {  # 09:00 IST = 03:30 UTC
+        "task": "app.jobs.recovery.sweep_recovery",
+        "schedule": crontab(minute=30, hour=3),
     },
 }
