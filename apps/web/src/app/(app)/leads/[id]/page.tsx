@@ -78,7 +78,7 @@ export default function LeadDetail() {
           lead.needs_human ? "border-accent bg-accent/10" : "border-border hover:bg-black/5"}`}>
         <span className="flex items-center gap-2">
           {lead.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <MessagesSquare className="h-4 w-4" />}
-          {lead.needs_human ? t("mitraHandedOff") : t("whatsappChat")}
+          {lead.needs_human ? t("rivaHandedOff") : t("whatsappChat")}
         </span>
         <span className="text-xs text-muted">{t("openChat")}</span>
       </Link>

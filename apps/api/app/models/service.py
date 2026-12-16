@@ -2,7 +2,18 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, Boolean, Date, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy import (
+    TIMESTAMP,
+    Boolean,
+    Date,
+    ForeignKey,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -81,6 +92,10 @@ class CustomerDue(UUIDPKMixin, TimestampMixin, Base):
     closed_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     write_off_reason: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[UUID | None] = _fk("users", nullable=True, ondelete="SET NULL")
+    # recovery agent columns (migration 0020)
+    last_nudge_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    nudge_count: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
+    write_off_candidate: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 class DuePayment(UUIDPKMixin, Base):

@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     lead_routing_max_reroutes: int = 3
     lead_routing_candidates: int = 4  # ranked list kept per interest
     farmer_interest_daily_limit: int = 3
-    # Mitra agent
+    # Riva agent
     agent_enabled: bool = True  # global kill switch (per-dealer: dealers.agent_enabled)
     agent_enqueue: bool = True  # dispatch Celery task from the webhook (sweep is the safety net)
     llm_provider: str = "fake"  # fake | anthropic | …

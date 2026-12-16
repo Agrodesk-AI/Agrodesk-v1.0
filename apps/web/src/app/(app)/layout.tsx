@@ -86,7 +86,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setPrincipal(p);
   }, [router]);
 
-  // Chats Mitra handed to a human: badge on the Inbox item, refreshed on navigation + every minute.
+  // Chats Riva handed to a human: badge on the Inbox item, refreshed on navigation + every minute.
   const role = principal?.role ?? "";
   useEffect(() => {
     if (!INBOX_ROLES.includes(role)) return;

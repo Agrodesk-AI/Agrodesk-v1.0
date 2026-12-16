@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.db import assert_rls_enforced
 from app.routers import (
+    agent_chat,
     audit,
     auth,
     catalogue,
@@ -71,6 +72,7 @@ app.include_router(stock.media_router)
 app.include_router(stock.public_router)
 app.include_router(inbox.router)
 app.include_router(audit.router)
+app.include_router(agent_chat.router)
 
 
 @app.get("/health")

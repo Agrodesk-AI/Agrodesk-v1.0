@@ -424,7 +424,8 @@ export interface StockSummary {
   sold_value_this_month: string;
 }
 
-// ---- Mitra handoff inbox ----
+// ---- Riva handoff inbox ----
+// wire value "mitra" kept for DB compat (messages.author column)
 export type InboxAuthor = "customer" | "mitra" | "staff" | "system";
 
 export interface AgentRunBrief {
