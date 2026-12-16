@@ -54,14 +54,14 @@ export default function ProfilePage() {
           </div>
           {["owner", "sales"].includes(me.role) && (
             <Link href="/stock" data-testid="stock-link"
-              className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-black/5">
+              className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-white/5">
               <span className="flex items-center gap-2"><Tractor className="h-4 w-4" /> {t("usedStock")}</span>
               <ChevronRight className="h-4 w-4 text-muted" />
             </Link>
           )}
           {me.role === "owner" && (
             <Link href="/settings" data-testid="settings-link"
-              className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-black/5">
+              className="flex items-center justify-between rounded-xl border border-border px-3 py-3 text-sm hover:bg-white/5">
               <span className="flex items-center gap-2"><Settings className="h-4 w-4" /> {t("dealerSettings")}</span>
               <ChevronRight className="h-4 w-4 text-muted" />
             </Link>

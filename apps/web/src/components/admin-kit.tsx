@@ -30,7 +30,7 @@ export function Segmented<T extends string>({ value, options, onChange }: {
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex gap-1 rounded-xl bg-black/5 p-1">
+    <div className="flex gap-1 rounded-xl bg-white/5 p-1">
       {options.map((o) => (
         <button
           key={o.value}

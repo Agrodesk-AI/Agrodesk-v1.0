@@ -148,7 +148,7 @@ export default function JobCardPage() {
         </section>
 
         {j.next_service_due_on && (
-          <p className="rounded bg-black/5 p-2 print:bg-transparent print:p-0">
+          <p className="rounded bg-white/5 p-2 print:bg-transparent print:p-0">
             {t("nextServiceLine", {
               date: fmtDay(j.next_service_due_on),
               hours: j.next_service_due_hours ? ` / ${j.next_service_due_hours} h` : "",

@@ -92,7 +92,7 @@ export function PostCard({ post, link = true, onChange }: {
       <Sheet open={reporting} onOpenChange={setReporting} title={t("reportTitle")}>
         <div className="space-y-2">
           {REPORT_REASONS.map((r) => (
-            <button key={r} onClick={() => report(r)} className="w-full rounded-xl border border-border px-3 py-2 text-left text-sm hover:bg-black/5">
+            <button key={r} onClick={() => report(r)} className="w-full rounded-xl border border-border px-3 py-2 text-left text-sm hover:bg-white/5">
               {t(`reason.${r}`)}
             </button>
           ))}

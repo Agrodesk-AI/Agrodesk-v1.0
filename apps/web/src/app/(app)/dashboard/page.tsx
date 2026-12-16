@@ -53,7 +53,7 @@ function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
           title={`${stage(r.stage)}: ${r.count}`}
         >
           <span className="truncate text-muted">{stage(r.stage)}</span>
-          <span className="h-3 rounded-r bg-black/5">
+          <span className="h-3 rounded-r bg-white/5">
             <span
               className="block h-3 rounded-r bg-primary"
               style={{ width: r.count ? `${Math.max(4, (r.count / max) * 100)}%` : 0 }}
@@ -340,7 +340,7 @@ export default function DashboardPage() {
               <li key={g.lead_id}>
                 <Link
                   href={`/leads/${g.lead_id}`}
-                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-white/5"
                 >
                   <span>
                     {g.customer_name}
@@ -367,7 +367,7 @@ export default function DashboardPage() {
               <li key={o.lead_id}>
                 <Link
                   href={`/leads/${o.lead_id}`}
-                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-white/5"
                 >
                   <span className="min-w-0">
                     <span className="block truncate">
