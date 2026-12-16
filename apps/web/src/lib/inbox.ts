@@ -1,6 +1,6 @@
 type T = ((key: string, v?: Record<string, string | number>) => string) & { has(key: string): boolean };
 
-/** Plain-language label for a Mitra handoff / run reason ("intent:price_or_discount",
+/** Plain-language label for a Riva handoff / run reason ("intent:price_or_discount",
  *  "output_guard:price_promise", "llm_error:timeout" …). Unknown codes show as-is. */
 export function reasonText(t: T, reason: string | null | undefined): string {
   if (!reason) return "";

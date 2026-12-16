@@ -296,4 +296,185 @@ Celery beat (daily 9am)
 
 ---
 
-*Last updated: 2026-12-15 — Migration count: 19 (0001–0019), API routers: 24, Web pages: 18, Recovery agent: in progress*
+## 14. Mitra → Riva Rename
+
+The WhatsApp AI agent is renamed from **Mitra** to **Riva**. This is a branding change only — no logic changes.
+
+### Files to Change
+
+| File | What changes |
+|------|-------------|
+| `apps/api/app/agent/prompts.py` | `PROMPT_VERSION = "riva-v1"`, system prompt "You are Riva" |
+| `apps/api/app/agent/graph.py` | Docstring: "Riva's LangGraph" |
+| `apps/api/app/agent/tools.py` | Docstring: "Riva's tool allow-list", LeadEvent payload `{"via": "riva"}` |
+| `apps/api/app/services/agent_service.py` | Docstring: "Runs Riva for one inbound message" |
+| `apps/web/src/lib/types.ts` | `InboxAuthor` keeps `"mitra"` as wire value (DB compat), add comment `// wire: "mitra" = Riva` |
+| `apps/web/src/app/(app)/inbox/` | Replace UI-facing strings: `mitraOwned` → `rivaOwned`, `mitraOwns` → `rivaOwns`, etc. |
+| `apps/web/src/lib/inbox.ts` | Update comment referencing "Mitra" |
+| i18n JSON files | Rename all `mitra*` keys to `riva*` |
+
+### Migration Note
+
+No DB migration needed. The `InboxAuthor` value `"mitra"` stays in the DB wire format (messages table `author` column). Frontend maps it to display name "Riva". The `PROMPT_VERSION` changes to `"riva-v1"` to track the rename in `agent_runs`.
+
+---
+
+## 15. Agent Chatbox — Dealer-to-Agent RAG Chat (Design)
+
+Dealers can chat with any agent through a web chatbox on the agent's profile page. RAG-powered: retrieves from the dealer's knowledge base, LLM drafts reply.
+
+### Requirements
+
+**Functional:**
+- Dealer opens `/agents/{agent_type}` page, sees agent profile + chatbox
+- Types a question, gets RAG-augmented answer
+- Conversation persists within the browser session (not stored server-side in v1)
+- Applicable to all 3 dealer agents: Riva (sales), Recovery (dues), Service (workshop)
+
+**Non-functional:**
+- Latency: < 5s p95 (single LLM call + pgvector retrieve)
+- Auth: existing dealer JWT
+- RLS: queries scoped to dealer's KB chunks
+- No new models or migrations in v1
+
+### Architecture Overview
+
+```
+Dealer browser
+  → /agents/riva (or /recovery, /service)
+  → ChatBox component (message list + input)
+  → POST /v1/agent-chat { agent_type, message, history[] }
+    → auth (get_current_user)
+    → chat_service.answer()
+      ├─ select system_prompt by agent_type
+      ├─ kb_service.search(query) → pgvector cosine retrieval
+      └─ llm.complete_json(system, messages + kb_snippets)
+    → { reply, sources[] }
+```
+
+### New Files
+
+| File | Purpose |
+|------|---------|
+| `apps/api/app/routers/agent_chat.py` | `POST /v1/agent-chat` endpoint |
+| `apps/api/app/services/chat_service.py` | `answer()` — prompt selection, KB retrieve, LLM call |
+| `apps/api/app/agent/chat_prompts.py` | System prompt templates per agent_type |
+| `apps/web/src/app/(app)/agents/[type]/page.tsx` | Agent profile page + chatbox |
+| `apps/web/src/components/chat-box.tsx` | Reusable chatbox component |
+
+### API Contract
+
+```
+POST /v1/agent-chat
+Authorization: Bearer <dealer_jwt>
+
+Request:
+{
+  "agent_type": "riva" | "recovery" | "service",
+  "message": "What HP options are available for Mahindra?",
+  "history": [
+    {"role": "user", "content": "..."},
+    {"role": "assistant", "content": "..."}
+  ]
+}
+
+Response:
+{
+  "reply": "Mahindra tractors are available in 30-75 HP range...",
+  "sources": [
+    {"title": "Mahindra Catalogue", "chunk_id": "..."}
+  ],
+  "model": "cheap|strong"
+}
+```
+
+### Agent Prompt Registry
+
+Each agent_type maps to a system prompt + KB scope:
+
+| Agent | System Prompt Focus | KB Scope |
+|-------|-------------------|----------|
+| `riva` | Sales, product questions, pricing guidance | Product catalogue, brochures, specs |
+| `recovery` | Dues policy, payment terms, follow-up procedures | Payment policies, recovery SOPs |
+| `service` | Workshop procedures, parts availability, job status | Service manuals, parts catalogue |
+
+### chat_service.answer() Logic
+
+```python
+async def answer(session, dealer, agent_type, message, history):
+    # 1. Retrieve KB chunks
+    hits = await kb_service.search(session, query=message, k=4)
+    kb_snippets = [h["text"] for h in hits]
+
+    # 2. Select agent prompt
+    system = CHAT_PROMPTS[agent_type](
+        dealer_name=dealer.name,
+        language=dealer.default_language,
+        kb_snippets=kb_snippets,
+    )
+
+    # 3. Choose model (same logic as Riva graph)
+    top = max((h["score"] for h in hits), default=0.0)
+    model = choose_model(top)
+
+    # 4. LLM call
+    res = await llm.complete_json(
+        model=model,
+        system=system,
+        messages=history + [{"role": "user", "content": message}],
+        schema=CHAT_SCHEMA,
+    )
+
+    return {
+        "reply": res.data["reply"],
+        "sources": [{"title": h["title"], "chunk_id": h["chunk_id"]} for h in hits[:3]],
+        "model": model,
+    }
+```
+
+### Frontend: ChatBox Component
+
+- State: `messages[]` in React state (session-only, cleared on page leave)
+- Input: text field + send button
+- Display: message bubbles (user right-aligned, agent left-aligned)
+- Loading: skeleton bubble while waiting for API
+- Sources: collapsible "Sources" section under agent replies
+- Uses TanStack `useMutation` for the POST call
+
+### Guards (Dealer Chat vs Customer WhatsApp)
+
+| Guard | WhatsApp (Riva graph) | Chatbox |
+|-------|----------------------|---------|
+| Opt-out check | Yes (customer privacy) | No (dealer is the user) |
+| Injection guard | Yes (untrusted input) | Light (dealer is trusted, but still sanitize) |
+| Output guard | Yes (price/discount/delivery) | No (dealer can see pricing info) |
+| Lead scoring | Yes | No |
+| Task creation | Yes | No |
+| Outbox/WhatsApp | Yes | No (direct HTTP response) |
+
+The chatbox path is simpler: no guards, no side effects, no outbox. Retrieve + LLM + respond.
+
+### What This Does NOT Include (v1)
+
+- No persistent server-side chat history (browser session only)
+- No streaming responses (full response in one shot; upgrade path: SSE)
+- No agent-specific KB tagging (all KB chunks visible to all agents; upgrade: `kb_documents.agent_scope` column)
+- No file upload in chatbox
+- No agent avatar/branding customization
+
+### Dependency Map
+
+```
+agent_chat.py (router)
+  → chat_service.py
+    → kb_service.search()     (existing, one-way)
+    → chat_prompts.py         (new, pure functions)
+    → packages.llm            (existing)
+    → agent/graph.choose_model() (existing, reuse)
+```
+
+No circular dependencies. `chat_service` does NOT import `agent_service` or `graph.py` — only reuses `choose_model()` and `kb_service`.
+
+---
+
+*Last updated: 2026-12-16 — Migration count: 20 (0001–0020), API routers: 24, Web pages: 18, Recovery agent: committed, Riva rename + Chatbox: designed*

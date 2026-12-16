@@ -35,7 +35,7 @@ function ThreadRow({ th }: { th: InboxThreadSummary }) {
           {th.needs_human ? (
             <Badge tone="hot"><Hand className="mr-1 inline h-3 w-3" />{t("humanOwned")}</Badge>
           ) : (
-            <Badge tone="primary"><Bot className="mr-1 inline h-3 w-3" />{t("mitraOwned")}</Badge>
+            <Badge tone="primary"><Bot className="mr-1 inline h-3 w-3" />{t("rivaOwned")}</Badge>
           )}
           {th.needs_human && th.handoff_reason && (
             <Badge>{reasonText(t, th.handoff_reason)}</Badge>

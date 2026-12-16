@@ -178,7 +178,7 @@ export default function InboxThreadPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/5 p-2">
           <p className="flex items-center gap-1.5 text-sm" data-testid="owner-state">
             {th.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <Bot className="h-4 w-4 text-primary" />}
-            {!th.agent_enabled ? t("agentOff") : th.needs_human ? t("youOwn") : t("mitraOwns")}
+            {!th.agent_enabled ? t("agentOff") : th.needs_human ? t("youOwn") : t("rivaOwns")}
           </p>
           {th.lead_id && th.agent_enabled && (
             th.needs_human ? (
