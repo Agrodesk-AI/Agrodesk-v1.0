@@ -158,7 +158,7 @@ export function LocationPicker({
                       <button
                         type="button"
                         onClick={() => setVillage(v)}
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-black/5"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-white/5"
                       >
                         {v.name}
                         {v.name !== v.name_en && <span className="ml-2 text-xs text-muted">{v.name_en}</span>}

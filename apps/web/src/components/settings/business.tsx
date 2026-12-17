@@ -76,7 +76,7 @@ export function BusinessSection() {
             <Badge>{t("notVerified")}</Badge>
           )}
         </div>
-        {!p.verified && <p className="rounded-xl bg-black/5 p-2 text-xs">{t("verifyNote")}</p>}
+        {!p.verified && <p className="rounded-xl bg-white/5 p-2 text-xs">{t("verifyNote")}</p>}
 
         <div className="space-y-1">
           <p className="text-xs text-muted">{t("brands")}</p>

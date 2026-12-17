@@ -39,7 +39,7 @@ function StockCard({ s }: { s: StockItem }) {
   return (
     <Link href={`/stock/${s.id}`} data-testid="stock-card">
       <Card className="overflow-hidden p-0 hover:border-primary">
-        <div className="relative aspect-[4/3] bg-black/5">
+        <div className="relative aspect-[4/3] bg-white/5">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mediaUrl(cover.url)} alt="" className="h-full w-full object-cover" loading="lazy" />

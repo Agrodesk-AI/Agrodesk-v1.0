@@ -2,12 +2,12 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  default: "bg-black/5 text-text",
+  default: "bg-white/5 text-text",
   hot: "bg-accent/20 text-accent",
-  warm: "bg-secondary/20 text-text",
-  dead: "bg-black/10 text-muted",
-  danger: "bg-danger/10 text-danger",
-  primary: "bg-primary/10 text-primary",
+  warm: "bg-secondary/20 text-secondary",
+  dead: "bg-white/10 text-muted",
+  danger: "bg-danger/15 text-danger",
+  primary: "bg-primary/15 text-primary",
 } as const;
 
 export function Badge({

@@ -7,8 +7,8 @@ type Size = "sm" | "md" | "lg";
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg hover:opacity-90",
   secondary: "bg-secondary text-secondary-fg hover:opacity-90",
-  outline: "border border-border bg-transparent hover:bg-black/5",
-  ghost: "bg-transparent hover:bg-black/5",
+  outline: "border border-border bg-transparent hover:bg-white/5",
+  ghost: "bg-transparent hover:bg-white/5",
   danger: "bg-danger text-danger-fg hover:opacity-90",
 };
 const sizes: Record<Size, string> = {

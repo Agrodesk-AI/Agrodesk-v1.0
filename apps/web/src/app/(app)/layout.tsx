@@ -127,7 +127,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-black/5",
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-white/5",
                 isActive(href) && "bg-primary/10 text-primary",
               )}
             >

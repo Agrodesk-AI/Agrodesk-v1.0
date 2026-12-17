@@ -47,7 +47,7 @@ interface MyTrust {
 function Bar({ value, goal }: { value: number; goal: number }) {
   const pct = Math.min(100, Math.round((value / goal) * 100));
   return (
-    <div className="h-1.5 w-full rounded-full bg-black/10">
+    <div className="h-1.5 w-full rounded-full bg-white/10">
       <div className="h-1.5 rounded-full bg-primary" style={{ width: `${pct}%` }} />
     </div>
   );
