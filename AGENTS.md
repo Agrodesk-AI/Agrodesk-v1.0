@@ -1,218 +1,120 @@
-# Agrodesk 1.0 — Instructions for Non-Claude Coding Agents
+# AGENTS.md — Agrodesk instructions for every coding agent
 
-> Paste this file (or its relevant section) into OpenCode, Ollama, Cursor, Aider, etc.
-> Claude Code is the primary agent. This doc helps other agents stay aligned.
+This file is the entry point for **any** coding agent (Claude Code, Codex, Cursor, Copilot, Gemini, Windsurf, Cowork) and for every human on the team. Read it fully before you change anything.
+
+Agrodesk is an AI platform for **tractor dealers and farmers across India**. One multi-tenant product: any verified dealer in any state can sign up. Farmers use it on the web, in the Android app and on WhatsApp.
 
 ---
 
-## 1. Repo Layout
+## 1. Start of every session (mandatory)
+
+Read these, in this order, before you write code:
+
+1. `AGENTS.md` (this file): rules and workflow.
+2. `docs/PROGRESS.md`: where the project is right now, what is in flight, what is blocked.
+3. `docs/ROADMAP.md`: the v1 checklist. Every task has an ID like `AUTH-03`.
+4. `docs/DECISIONS.md`: decisions that override older text anywhere else.
+5. The newest 5 files in `docs/worklog/`: what other people and agents did recently.
+6. `AGRODESK_PROJECT.md`: the master brief (vision, data model, agent rules). Where it conflicts with `docs/DECISIONS.md`, the decision wins.
+
+Then tell the human, in about 5 lines: where the project is, which ROADMAP task you will work on, and your plan. Wait for approval if the task touches auth, tenancy, migrations, billing, prompts or guardrails, or is over about 100 lines.
+
+## 2. End of every task (mandatory)
+
+A task is not done until **all** of these are in the same commit or PR as the code:
+
+1. **Tick the task** in `docs/ROADMAP.md`: change `- [ ]` to `- [x]` and append ` — <date> <your name or agent> (#PR)`. If you only finished part, leave it unticked and add a sub-bullet saying what is left.
+2. **Write a worklog entry**: a new file `docs/worklog/YYYY-MM-DD-<TASK-ID>-<short-slug>.md` using the template in `docs/worklog/_TEMPLATE.md`. One file per task, so parallel work never conflicts.
+3. **Update `docs/PROGRESS.md`** only if the "Now", "Next" or "Blockers" lists changed. Keep it short; history belongs in the worklog.
+4. **Add a line to `CHANGELOG.md`** under `## [Unreleased]` for anything a user, dealer or teammate would notice.
+5. **Add a decision** to `docs/DECISIONS.md` if you chose between options, changed an interface, added a dependency or changed a prompt.
+6. Run lint, type-check and tests, and paste the result in the worklog entry.
+
+If you discover new work, add it to `docs/ROADMAP.md` as an unticked item with the next free ID in that section. Never delete someone else's item; mark it `~~struck~~` with a reason if it is no longer needed.
+
+## 3. Repository map
 
 ```
-Agrodesk 1.0/
+agrodesk/
+├── AGENTS.md              # this file (all agents)
+├── CLAUDE.md              # points Claude Code here
+├── GEMINI.md              # points Gemini CLI here
+├── AGRODESK_PROJECT.md    # master brief
+├── CHANGELOG.md
+├── docs/
+│   ├── ROADMAP.md         # v1 checklist with task IDs  ← tick here
+│   ├── PROGRESS.md        # now / next / blockers
+│   ├── DECISIONS.md       # architecture decision records
+│   ├── worklog/           # one file per finished task
+│   ├── design/            # HLD, LLD, security checklists, app flow
+│   ├── eval/              # agent eval cases and results
+│   └── runbooks/          # deploy, rollback, incidents
 ├── apps/
-│   ├── api/          # FastAPI + SQLAlchemy + Celery (Python 3.12)
-│   │   ├── app/
-│   │   │   ├── models/       # SQLAlchemy models (30 files)
-│   │   │   ├── routers/      # FastAPI route modules (24 files)
-│   │   │   ├── schemas/      # Pydantic request/response schemas
-│   │   │   ├── agent/        # LangGraph AI agent (lead scoring, drafts, escalation)
-│   │   │   ├── core/         # Settings, storage, business-hours, i18n
-│   │   │   ├── deps/         # FastAPI dependency injection (auth, tenant, session)
-│   │   │   ├── jobs/         # Celery tasks (briefs, sweeps, reminders, routing)
-│   │   │   └── security/     # JWT, OTP, phone normalization, RLS tenant context
-│   │   ├── alembic/          # DB migrations (19 versions, 0001–0019)
-│   │   ├── tests/
-│   │   └── pyproject.toml
-│   └── web/          # Next.js 15 + React 19 + Tailwind + TanStack Query
-│       ├── src/app/(app)/    # App routes (18 pages)
-│       └── package.json
-├── infra/postgres/initdb/    # DB init scripts (app role, test DB)
-├── docker-compose.yml        # db(pgvector), redis, web, worker, beat
-├── Makefile                  # up/down/migrate/test/lint/fmt
-└── .env.example
+│   ├── api/               # FastAPI (Python 3.12)
+│   ├── web/               # Next.js 15 PWA: farmer + dealer workspaces
+│   ├── mobile/            # Expo React Native Android app: farmer + dealer
+│   └── workers/           # Celery workers and beat
+├── packages/
+│   ├── core/              # tenancy, policies, config, feature flags
+│   ├── agents/            # Riva, Munshi, Dada, Kisan Mitra: graphs, prompts, tools, guards
+│   ├── channels/          # whatsapp/, voice/, sms/ adapters
+│   ├── evals/             # eval harness
+│   └── shared/            # TS: generated API client, i18n strings, tokens, validation
+└── infra/                 # Terraform (AWS ap-south-1), CI
 ```
 
-## 2. Prerequisites
+## 4. Stack (current, see DECISIONS for why)
 
-| Tool | Version | Notes |
-|------|---------|-------|
-| Docker + Compose | v2+ | Runs all services |
-| Python | 3.12+ | API, only if running outside Docker |
-| Node.js | 22+ | Web frontend |
-| PostgreSQL | 16 + pgvector | Via Docker (`pgvector/pgvector:pg16`) |
-| Redis | 7+ | Via Docker |
+| Layer | Choice |
+|---|---|
+| Auth | **Clerk**: Google, email and phone OTP sign-in. Role (farmer or dealer) chosen once after sign-up, stored in our DB, mirrored to Clerk public metadata by the API only |
+| Web | Next.js 15, React 19, TypeScript strict, Tailwind, shadcn/ui, dark-first design system |
+| Mobile | Expo (React Native), TypeScript, Expo Router, Clerk Expo SDK, EAS Build |
+| API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
+| Data | PostgreSQL 16 + pgvector, row-level security; Redis + Celery |
+| Agents | LangGraph; Riva (leads), Munshi (owner), Dada (used stock), Kisan Mitra (farmer RAG + chat) |
+| Voice | Sarvam STT/TTS (Marathi, Hindi) on Pipecat |
+| Infra | AWS Mumbai: ECS Fargate, RDS, ElastiCache, S3, CloudFront, Secrets Manager; GitHub Actions |
 
-## 3. First-Time Setup
+## 5. Non-negotiable rules
 
-```bash
-# 1. Clone and enter repo
-cd "Agrodesk 1.0"
+1. Every tenant table has `dealer_id`; it comes from the authenticated session, **never** from the request body, the client or the Clerk token's metadata alone. RLS stays on.
+2. Every new endpoint and agent tool gets a cross-tenant test (dealer A cannot read, update or delete dealer B's data).
+3. Agents never promise price, discount, delivery date or subsidy eligibility. Guardrails are code and tested.
+4. Contact people only with recorded consent; honour opt-outs immediately.
+5. No real customer data in code, prompts, logs, fixtures or tests.
+6. No secrets in the repo. Use env vars; keep `.env.example` current.
+7. External services sit behind interfaces (LLM, embeddings, WhatsApp, SMS, telephony, STT/TTS, payments).
+8. Migrations are reversible, human-reviewed and run on staging first. Agents never run migrations on production.
+9. Prompts are versioned files; a prompt change needs an eval run and a DECISIONS entry.
+10. Do not delete files or data without explicit human approval.
+11. Product is all-India: no hard-coded state, district, brand or language. Use config and the LGD location tables.
+12. UI text is never hard-coded: add it to the shared i18n catalogs (en, hi, mr at minimum).
 
-# 2. Copy env files
-cp .env.example .env
-cp apps/web/.env.example apps/web/.env
+## 6. Coding standards
 
-# 3. Start infrastructure
-make up                  # docker compose up -d
-# Wait ~15s for postgres healthy
+- Python: type hints, `ruff` + `mypy` clean, services separate from routers, async where it helps.
+- TypeScript: strict, no `any` without a comment, API client generated from OpenAPI (never hand-written fetch calls).
+- Tests: pytest (fake LLM in unit tests), Vitest/Jest for components, Playwright (web) and Maestro (mobile) for key flows.
+- Logs: structured JSON with `dealer_id` and `trace_id`; never log phone numbers, emails or message bodies.
+- Commits and PRs: small, one ROADMAP task per PR where possible; title starts with the task ID, e.g. `AUTH-03: verify Clerk JWT in FastAPI`.
 
-# 4. Run migrations (uses owner role for DDL)
-make migrate             # alembic upgrade head
+## 7. Working in a team with several agents
 
-# 5. Install frontend deps (if running outside Docker)
-cd apps/web && npm install
+- **Claim before you start**: put your name after the task in `docs/ROADMAP.md` as `(in progress: <name>)` in a tiny PR or a direct commit to your branch, so two people don't do the same task.
+- One branch per task: `<task-id>-<slug>`, e.g. `auth-03-clerk-jwt`.
+- Pull and rebase on `main` before you start and before you open a PR.
+- If you are blocked, write it under "Blockers" in `docs/PROGRESS.md` and stop; don't guess requirements.
+- Never mark a task done because the code compiles. Done means the acceptance check in ROADMAP passes.
 
-# 6. Start API (outside Docker)
-cd apps/api
-pip install -e .[dev]
-uvicorn app.main:app --reload --port 8000
+## 8. Definition of done (every PR)
 
-# 7. Start frontend (outside Docker)
-cd apps/web
-npm run dev              # localhost:3000
-```
-
-**Docker-only mode:** `make up` starts everything — web on :3000, API needs separate uvicorn or add api service to compose.
-
-## 4. Database Rules — CRITICAL
-
-- **Two Postgres roles exist:**
-  - `agrodesk` (owner/superuser) — migrations ONLY. Never used by app.
-  - `agrodesk_app` (NOSUPERUSER NOBYPASSRLS) — API, workers, tests. RLS enforced.
-- **Port:** 5433 (not default 5432)
-- **RLS is enforced.** Every query must have tenant context set via `set_tenant_context()`. Without it, queries return empty or fail.
-- Never point app code at `MIGRATIONS_DATABASE_URL`.
-- Test DB: `agrodesk_test` — migrate separately: `make migrate-test`
-
-## 5. Key Commands
-
-```bash
-make up              # Start Docker services
-make down            # Stop Docker services
-make migrate         # Run Alembic migrations (owner role)
-make migrate-test    # Migrate test DB
-make test            # Run pytest (app role, test DB)
-make lint            # ruff check + format check
-make fmt             # ruff autofix + format
-```
-
-## 6. API Architecture Patterns
-
-### Auth & Multi-Tenancy
-- JWT-based auth. OTP for phone login.
-- Every request resolves a `dealer_id` (tenant). RLS filters all queries.
-- Dependencies: `get_current_user`, `get_current_farmer`, `get_session_tenant`
-
-### Models
-- Base class in `app/models/base.py`. All models have `dealer_id` for RLS.
-- Use `session_scope()` for async DB sessions.
-- pgvector for embeddings (KB chunks).
-
-### Routers
-- Mounted in `app/__init__.py` (or `app/main.py`).
-- Each router file = one domain (leads, service, stock, etc.)
-- Use Pydantic schemas from `app/schemas/`.
-
-### Background Jobs
-- Celery + Redis. Workers process queue `agrodesk`.
-- Beat scheduler for periodic tasks (briefs, sweeps, reminders).
-- Job definitions in `app/jobs/`.
-
-## 7. Frontend Architecture
-
-- **Next.js 15** with App Router, React 19
-- **API proxy:** Next.js rewrites `/api/backend/*` → `http://localhost:8000`
-- **State:** TanStack React Query for server state
-- **Forms:** react-hook-form + zod validation
-- **Styling:** Tailwind CSS + tailwind-merge + clsx
-- **Icons:** lucide-react
-- **i18n:** next-intl
-- **Offline:** IndexedDB via `idb` package
-
-### Page Structure
-All app pages under `apps/web/src/app/(app)/`:
-- `dashboard/` — dealer dashboard
-- `leads/` — lead list, detail, import, new
-- `inbox/` — customer conversations
-- `service/` — service jobs + job cards
-- `stock/` — used equipment listings
-- `parts/` — parts inventory
-- `today/` — daily view
-- `dues/` — payment tracking
-- `profile/`, `settings/`
-
-## 8. Code Style Rules
-
-### Python (API)
-- **Linter:** ruff (line-length=100)
-- **Rules:** E, F, I (isort), UP (pyupgrade), B (bugbear, B008 ignored for FastAPI Depends)
-- **Format:** ruff format
-- **Types:** mypy (dev dependency)
-- Run `make lint` before committing. `make fmt` to autofix.
-
-### TypeScript (Web)
-- **Linter:** eslint (next config)
-- **Types:** `npm run typecheck` (tsc --noEmit)
-- **Format:** follows Next.js/eslint defaults
-
-### General
-- Brief code comments on functions/components (user preference).
-- No unnecessary abstractions. Keep things flat.
-- Match existing patterns in nearby files.
-
-## 9. Adding New Features — Checklist
-
-### New API Endpoint
-1. Create/edit router in `apps/api/app/routers/`
-2. Add Pydantic schemas in `apps/api/app/schemas/`
-3. If new table needed: create model in `apps/api/app/models/`, add to `__init__.py`
-4. Generate migration: `cd apps/api && alembic revision --autogenerate -m "description"`
-5. Run migration: `make migrate`
-6. Register router in app init if new file
-7. Add tests in `apps/api/tests/`
-
-### New Frontend Page
-1. Create page under `apps/web/src/app/(app)/your-route/page.tsx`
-2. Use TanStack Query for data fetching (`useQuery`/`useMutation`)
-3. API calls go through `/api/backend/...` (proxied to FastAPI)
-4. Use existing components from `apps/web/src/components/`
-5. Use `lucide-react` for icons, Tailwind for styling
-
-### New Background Job
-1. Add task function in `apps/api/app/jobs/`
-2. Register in Celery app
-3. If periodic: add beat schedule entry
-
-## 10. Environment Variables
-
-See `.env.example` for full list. Key ones:
-- `DATABASE_URL` — app role connection (agrodesk_app)
-- `MIGRATIONS_DATABASE_URL` — owner role (agrodesk), migrations only
-- `REDIS_URL` — Celery broker + cache
-- `JWT_SECRET` — token signing
-- `API_URL` / `NEXT_PUBLIC_API_BASE` — frontend API proxy
-
-Vendor integrations (optional, behind interfaces):
-- `WHATSAPP_BSP`, `SMS_PROVIDER`, `LLM_PROVIDER`, `EMBEDDING_PROVIDER`
-- `LANGFUSE_HOST`, `SENTRY_DSN`, `RAZORPAY_KEY_ID/SECRET`
-
-## 11. Git Conventions
-
-- **Main branch:** `main`
-- **Commits:** conventional-ish. `feat:`, `fix:`, `chore:`, etc.
-- Run `make lint` before committing — CI will fail otherwise.
-- Alembic migrations must be sequential (check last version number).
-
-## 12. Common Gotchas
-
-1. **Port 5433** not 5432 for Postgres (Docker maps 5433→5432).
-2. **RLS is real.** Forgetting `set_tenant_context()` = silent empty results.
-3. **Two DB roles.** App code NEVER uses the owner/migration URL.
-4. **Alembic uses async driver** (asyncpg). Migration env.py handles this.
-5. **Frontend proxy:** API calls from browser go `/api/backend/*` → Next.js rewrites → FastAPI.
-6. **pgvector extension** must be enabled. Docker image handles this, but manual installs need `CREATE EXTENSION vector`.
-7. **Celery queue name:** `agrodesk`. Workers must subscribe to it.
-
----
-
-*Last updated: 2026-12-15 — Migration count: 19 (0001–0019), API routers: 24, Web pages: 18*
+- [ ] ROADMAP task ticked (or sub-bullet on what is left)
+- [ ] Worklog entry added in `docs/worklog/`
+- [ ] Tests added and passing; lint and type-check clean
+- [ ] Cross-tenant test added if data is touched
+- [ ] Agent change: eval run, no guardrail regressions
+- [ ] UI change: works at 360x800 and in en, hi, mr
+- [ ] No secrets or real data
+- [ ] CHANGELOG / DECISIONS / PROGRESS updated where relevant
+- [ ] A human reviewed the diff

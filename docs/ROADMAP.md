@@ -1,0 +1,187 @@
+# Agrodesk v1 roadmap and checklist
+
+**Goal:** ship Agrodesk v1 across India: farmer and dealer workspaces on web and Android, Clerk sign-in, working agents (Riva, Munshi, Dada, Kisan Mitra), on AWS.
+**Plan:** six two-week sprints from 21 Dec 2026, production about 29 Mar 2027, four weeks of early access with 3 to 5 launch dealers in different states, then open dealer sign-up across India.
+**Full roadmap doc (with timeline, testing plan, deployment steps):** https://claude.ai/artifact/E1F5VbB3nKXiKsTGfYe6BH
+
+## How to use this file
+
+- Every task has an ID. Use it in your branch name, PR title and worklog file.
+- Claim a task: add `(in progress: <name>)` at the end of its line.
+- Finish a task: `- [x] ... — 2027-01-08 Arya / Claude Code (#42)`.
+- New work: add an unticked line with the next free ID in that section.
+- "Built" lines describe work done before this file existed (from Jira, 17 Dec 2026). Verify them against the code in Sprint 0 (`REPO-06`).
+
+Sprint tags: `S0` 21 Dec–1 Jan · `S1` 4–15 Jan · `S2` 18–29 Jan · `S3` 1–12 Feb · `S4` 15–26 Feb · `S5` 1–12 Mar · `S6` 15–26 Mar · `EA` early access 29 Mar–23 Apr.
+
+---
+
+## REPO: Repo and foundation
+
+Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role, customers/leads/events/tasks API.
+
+- [ ] REPO-01 `S0` Commit the 147 uncommitted files and merge `Dealer-end-Features` into `main`
+- [ ] REPO-02 `S0` Commit subsidy migration 0011
+- [ ] REPO-03 `S0` Add AGENTS.md workflow files (this file, PROGRESS, DECISIONS, worklog, PR template)
+- [ ] REPO-04 `S0` Verify `make up` on a clean Windows machine with Docker Desktop
+- [ ] REPO-05 `S0` Verify the Playwright smoke test with a seeded user
+- [ ] REPO-06 `S0` Audit "Built" lines in this file against the code; fix anything wrong
+- [ ] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR
+- [ ] REPO-08 `S0` Set up pnpm workspaces for `apps/web`, `apps/mobile`, `packages/shared`
+
+## AUTH: Clerk authentication
+
+Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk for sign-in; roles and RLS stay in our DB).
+
+- [ ] AUTH-01 `S0` Clerk dev and prod instances; Google, email and phone-number SMS OTP sign-in enabled
+- [ ] AUTH-02 `S0` Own Google OAuth client for production, branding and domain verification started
+- [ ] AUTH-03 `S1` FastAPI dependency verifies Clerk session JWT (JWKS, issuer, expiry, authorised parties)
+- [ ] AUTH-04 `S1` Map Clerk `user_id` to `users`; `dealer_id` and role only from our DB
+- [ ] AUTH-05 `S1` Role mirrored to Clerk public metadata by the API only
+- [ ] AUTH-06 `S1` Clerk webhooks (created, updated, deleted) with signature check and idempotency; DPDP delete path
+- [ ] AUTH-07 `S1` Next.js: Clerk middleware, sign-in and sign-up pages in the design system
+- [ ] AUTH-08 `S1` Staff invites by email; invited staff skip role choice
+- [ ] AUTH-09 `S1` Remove or flag off old OTP endpoints; migrate test users
+- [ ] AUTH-10 `S1` Cross-tenant tests pass under Clerk auth for every endpoint
+- [ ] AUTH-11 `S0` Phone OTP via Clerk: confirm SMS delivery and price to Indian numbers, whether DLT sender registration is needed; test on Jio, Airtel, Vi, BSNL
+
+## ONB: Role selection and onboarding
+
+Built: all-India locations model, farmer profiles (F0), dealer settings and staff (D3).
+
+- [ ] ONB-01 `S1` "Farmer or Dealer?" screen after first sign-in, saved server-side, one role per account
+- [ ] ONB-02 `S1` Farmer onboarding: language, state → district → tehsil → village, farm size, crops, WhatsApp, consent
+- [ ] ONB-03 `S1` Dealer onboarding: create dealership (brands, district, service area, hours) or join by invite
+- [ ] ONB-04 `S1` Dealer verification queue in ops console; agents off until verified
+- [ ] ONB-05 `S1` Resume onboarding after the app closes
+- [ ] ONB-06 `S2` Guided first-day checklist for dealers
+- [ ] ONB-07 `S1` Load real all-India LGD data; generate tehsil neighbours for routing
+- [ ] ONB-08 `S3` Native-speaker review of hi and mr onboarding and consent strings
+
+## DWEB: Dealer web workspace
+
+Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planner, inbox with media and assignment, dashboard and brief, service jobs and job cards, parts, dues ledger, used stock, audit log.
+
+- [ ] DWEB-01 `S2` Apply dark-first design system to dealer screens
+- [ ] DWEB-02 `S3` 360 px pass, 48 px touch targets
+- [ ] DWEB-03 `S3` Ad spend entry and ad spend per delivery
+- [ ] DWEB-04 `S2` Move media to S3 with signed URLs
+- [ ] DWEB-05 `S3` Admin console: create dealer, load KB, templates, usage
+- [ ] DWEB-06 `S2` Usage ledger with soft and hard limits per dealer
+- [ ] DWEB-07 `S3` Empty, loading, error and offline states on every screen
+
+## AGT: Dealer agents (Riva, Munshi, Dada)
+
+Built: Mitra LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
+
+- [ ] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS)
+- [ ] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback
+- [ ] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval)
+- [ ] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass
+- [ ] AGT-05 `S3` Munshi answers owner questions ("what is overdue")
+- [ ] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap)
+- [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version
+- [ ] AGT-08 `S2` Per-dealer token budget; global kill switch per agent
+
+## KM: Kisan Mitra (farmer RAG assistant)
+
+Built: KB tables, shared catalogue, hybrid search, expired-offer filter; subsidy rules engine in progress.
+
+- [ ] KM-01 `S0` Choose embedding provider; benchmark hi and mr retrieval
+- [ ] KM-02 `S2` Embeddings JSONB → pgvector with HNSW index and dealer filter
+- [ ] KM-03 `S2` Subsidy KB: central schemes + Maharashtra with sources and dates; template for adding states
+- [ ] KM-04 `S2` Finish subsidy rules engine; "guidance, not approval" wording
+- [ ] KM-05 `S2` Chat UI (web + app) with mic: Sarvam STT in, optional Sarvam TTS out
+- [ ] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India
+- [ ] KM-07 `S3` WhatsApp notices on assignment and re-route; close interest on dealer win or loss
+- [ ] KM-08 `S2` Retrieval tests: no foreign-dealer chunks, no expired offers; KM eval cases
+- [ ] KM-09 `S2` Tractor catalogue covers all major brands sold in India
+
+## VOICE: Calling bot (dealer side)
+
+Built: nothing in this repo (older agrodesk.xyz voice agent exists).
+
+- [ ] VOICE-01 `S0` Decide reuse or retire agrodesk.xyz voice agent
+- [ ] VOICE-02 `S0` Start legal review: TRAI/DND, recording consent
+- [ ] VOICE-03 `S1` Choose telephony provider; Sarvam STT/TTS adapter behind the voice interface (decided, D-2026-12-17-08)
+- [ ] VOICE-04 `S4` Voice runtime on Pipecat (with Sarvam), separate from LangGraph
+- [ ] VOICE-05 `S4` AI disclosure + recording consent; human takeover; transcript on the lead
+- [ ] VOICE-06 `EA` Pilot on 20–30 consenting leads; go/no-go
+
+## FARM: Farmer features
+
+Built: rentals (listings, needs, bookings, masked contact, ratings), community feed, trust badges, public used-stock browsing.
+
+- [ ] FARM-01 `S3` Rental host verification and legal disclaimer
+- [ ] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need
+- [ ] FARM-03 `S3` Real LLM moderation classifier for community
+- [ ] FARM-04 `S4` Warn, suspend and appeal flow
+- [ ] FARM-05 `S4` Admin UI for trust flags and revokes
+- [ ] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar)
+
+## WA: WhatsApp channel
+
+Built: outbox, BSP adapter interface, signed webhook, 24-hour window.
+
+- [ ] WA-01 `S0` Choose BSP and apply for business account
+- [ ] WA-02 `S1` Submit templates in en, hi, mr
+- [ ] WA-03 `S1` Native-speaker review of hi and mr opt-out phrases
+- [ ] WA-04 `S0` Decide own number per dealer vs shared number (DECISIONS)
+- [ ] WA-05 `S4` Dealer self-serve WhatsApp onboarding flow
+
+## MOB: Android app (Expo)
+
+Built: design doc only.
+
+- [ ] MOB-01 `S0` Scaffold `apps/mobile` (Expo, TypeScript, Expo Router) using `packages/shared`
+- [ ] MOB-02 `S1` Clerk Expo SDK with native Google sign-in (development build)
+- [ ] MOB-03 `S1` Role selection and onboarding screens
+- [ ] MOB-04 `S2` Farmer workspace: home, Kisan Mitra chat with voice, rentals, community, used stock, profile
+- [ ] MOB-05 `S3` Dealer workspace: Today, leads, Quick Add, inbox, dashboard
+- [ ] MOB-06 `S4` Dealer workspace: service, dues, stock
+- [ ] MOB-07 `S4` Push notifications (Expo push / FCM)
+- [ ] MOB-08 `S4` Offline queue for Quick Add and outcomes; SecureStore for tokens
+- [ ] MOB-09 `S5` EAS Build + Submit, signed AAB, Play App Signing
+- [ ] MOB-10 `S5` Play listing, privacy policy, Data safety, content rating, account deletion link
+- [ ] MOB-11 `S5` Closed testing with launch-dealer staff and farmers from several states
+
+## INFRA: AWS and operations
+
+Built: Docker Compose for local only.
+
+- [ ] INFRA-01 `S0` AWS accounts, budgets, CloudTrail, MFA
+- [ ] INFRA-02 `S1` Terraform: VPC, ECS, RDS (pgvector), ElastiCache, S3, CloudFront, WAF, Secrets Manager
+- [ ] INFRA-03 `S1` Staging live; GitHub Actions deploys main to staging via OIDC
+- [ ] INFRA-04 `S1` Alembic migration as one-off ECS task; manual approval for prod
+- [ ] INFRA-05 `S2` Sentry (web, API, app), CloudWatch alarms
+- [ ] INFRA-06 `S5` Backups with PITR; restore drill done and timed
+- [ ] INFRA-07 `S5` k6 load test at 5x expected launch traffic
+- [ ] INFRA-08 `S5` Runbooks: deploy, rollback, incident, agent kill switch, secret rotation
+- [ ] INFRA-09 `S6` Production deploy with approval
+
+## SEC: Security (see docs/design for the full web and Android checklists)
+
+- [ ] SEC-01 `S5` Web/API checklist: all P0 items closed
+- [ ] SEC-02 `S5` Android checklist: all P0 items closed
+- [ ] SEC-03 `S5` OWASP ZAP baseline on staging; MobSF scan of the AAB
+- [ ] SEC-04 `S5` Prompt-injection and guardrail evals at 100%
+- [ ] SEC-05 `S5` Privacy policy and terms (en, hi, mr); tested account deletion
+
+## TEST: Testing
+
+- [ ] TEST-01 `S1` Integration test setup: Postgres + Redis in Docker, fake BSP, fake LLM, Clerk test tokens
+- [ ] TEST-02 `S3` Playwright E2E: sign-up → role → onboarding → core flows, at 360x800 and desktop
+- [ ] TEST-03 `S4` Maestro E2E on emulator and one low-end real phone
+- [ ] TEST-04 `S5` Lighthouse budget met (first load < 3 s on 4G, Today JS < ~200 KB)
+- [ ] TEST-05 `S6` UAT with 3–5 launch dealers in different states and farmers; signed off
+
+## LAUNCH: All-India launch readiness
+
+- [ ] LAUNCH-01 `S4` Dealer self sign-up from any state with document checks and verification queue
+- [ ] LAUNCH-02 `S3` Brands, districts, service areas configurable; routing works in every district with SLA re-route
+- [ ] LAUNCH-03 `S0` Language plan: en, hi, mr at launch; next languages in waves with review and evals
+- [ ] LAUNCH-04 `S5` Support runbook and in-app help for dealers we have never met
+- [ ] LAUNCH-05 `S4` 3–5 launch dealers in different states signed up, baseline numbers collected
+- [ ] LAUNCH-06 `S5` Staff training video and guided checklist under 30 minutes
+- [ ] LAUNCH-07 `EA` Early-access report; open sign-up across India
+- [ ] LAUNCH-08 `S0` Decide billing: free early access with limits, Razorpay before open sign-up

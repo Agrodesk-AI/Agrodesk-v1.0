@@ -1,0 +1,3 @@
+# GEMINI.md
+
+All instructions for coding agents live in AGENTS.md at the repo root. Read it first and follow its "start of session" and "end of task" steps exactly.

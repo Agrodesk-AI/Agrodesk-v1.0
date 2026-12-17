@@ -308,3 +308,53 @@
 ## 2026-11-22: System Design v2 — two-sided app
 - See `docs/SYSTEM_DESIGN_v2.md`. Supersedes `docs/SYSTEM_DESIGN.md` on the new scope: dealer/farmer split, location hierarchy with tehsil neighbours, consented lead routing with SLA re-route, typed community feed, rental exchange state machine, subsidy rules engine, deterministic trust signals, two-layer moderation, expert Q&A queue, STT/TTS adapter pattern.
 - 12 numbered trade-offs in §5. 7 assumptions in §7 that must be validated during the pilot.
+
+---
+
+# v1 Decisions (added 2026-12-17)
+
+
+---
+
+## D-2026-12-17-08 Sarvam + Pipecat for Marathi and Hindi voice
+- **Status:** Accepted
+- **Decision:** Sarvam provides speech-to-text and text-to-speech for Marathi and Hindi, running on Pipecat, for Kisan Mitra voice input/output and the calling bot. Sarvam sits behind the voice adapter interface in `packages/channels/voice`.
+- **Why:** The team has already used Sarvam with Pipecat.
+
+## D-2026-12-17-07 Agent and repo workflow
+- **Status:** Proposed
+- **Decision:** All coding agents follow `AGENTS.md`. Finished work is recorded by ticking `docs/ROADMAP.md`, adding one file in `docs/worklog/`, and updating `CHANGELOG.md`; `docs/PROGRESS.md` holds only Now, Next and Blockers.
+- **Why:** The team uses different coding agents; each must get full context from the repo alone. One worklog file per task avoids merge conflicts between parallel agents.
+- **Consequences:** PRs without a ROADMAP tick and worklog entry are not merged.
+
+## D-2026-12-17-06 Farmer assistant is "Kisan Mitra"
+- **Status:** Proposed (interpretation to confirm)
+- **Decision:** One farmer-facing RAG and conversational assistant, Kisan Mitra, covers the tractor guide and subsidy guidance (replacing the separate Shivar and Yojana agents in the brief).
+- **Consequences:** One prompt set, one eval suite, one chat UI on web, app and WhatsApp.
+
+## D-2026-12-17-05 Lead agent renamed Riva
+- **Status:** Accepted (2026-12-15)
+- **Decision:** Mitra is renamed Riva. Dealer agents: Riva (leads), Munshi (owner), Dada (used stock).
+- **Consequences:** Rename across code, prompts, templates and UI with a prompt version bump and eval run (AGT-03).
+
+## D-2026-12-17-04 Mobile stack: React Native with Expo
+- **Status:** Accepted
+- **Decision:** The Android app is built with Expo (React Native, TypeScript), not .NET MAUI or native.
+- **Why:** Team already uses React and TypeScript; code sharing with the web app; official Clerk Expo SDK with native Google sign-in; EAS Build and over-the-air updates.
+
+## D-2026-12-17-03 Mobile app lives in this monorepo
+- **Status:** Accepted
+- **Decision:** `apps/mobile` in this repo, with shared TypeScript in `packages/shared` (generated API client, i18n strings, design tokens, validation). pnpm workspaces; CI path filters so mobile builds run only when mobile or shared code changes.
+- **Why:** One API contract, one PR across API, web and app, less overhead for a team of four.
+
+## D-2026-12-17-02 Authentication with Clerk
+- **Status:** Accepted
+- **Decision:** Clerk with Google, email and phone-number SMS OTP sign-in for web and Android replaces our own phone OTP. Phone OTP covers farmers without Gmail. After first sign-in the user chooses Farmer or Dealer once; the API stores the role in our DB and mirrors it to Clerk public metadata. `dealer_id` and role are always read from our DB. Invited dealer staff skip the role choice.
+- **Why:** Faster to build and safer than our own OTP stack; social sign-in; good SDKs for Next.js and Expo.
+- **Open:** SMS delivery, price and DLT needs for Indian numbers through Clerk (AUTH-11); where Clerk stores user data, for DPDP notes.
+
+## D-2026-12-17-01 v1 is an all-India product on web and Android
+- **Status:** Accepted
+- **Decision:** v1 serves dealers and farmers across India, not one district. Both workspaces ship on web and Android. The founder's Nashik dealership is one of 3 to 5 early-access launch dealers in different states; after four weeks, dealer sign-up opens across India.
+- **Why:** The product is multi-tenant from day one; early access with a few dealers is a safety step, not a scope limit.
+- **Consequences:** No hard-coded state, district, brand or language; all-India LGD data; tractor catalogue for all major brands; subsidy KB grows state by state; languages added in waves with review and evals.
