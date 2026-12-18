@@ -31,7 +31,8 @@ _TIMELINES: tuple[tuple[Timeline, re.Pattern[str]], ...] = (
     (
         "now",
         re.compile(
-            r"\b(?:today|this week|this month|right now|now|immediately)\b|आज|इस हफ्ते|या आठवड्यात|आत्ता",
+            r"\b(?:today|this week|this month|right now|now|immediately)\b"
+            r"|आज|इस हफ्ते|या आठवड्यात|आत्ता",
             re.I,
         ),
     ),
