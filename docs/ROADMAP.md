@@ -20,7 +20,7 @@ Sprint tags: `S0` 21 Dec–1 Jan · `S1` 4–15 Jan · `S2` 18–29 Jan · `S3` 
 
 Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role, customers/leads/events/tasks API.
 
-- [ ] REPO-01 `S0` Commit the 147 uncommitted files and merge `Dealer-end-Features` into `main`
+- [ ] REPO-01 `S0` Commit the 147 uncommitted files and merge `Dealer-end-Features` into `main` (in progress: Codex)
 - [ ] REPO-02 `S0` Commit subsidy migration 0011
 - [ ] REPO-03 `S0` Add AGENTS.md workflow files (this file, PROGRESS, DECISIONS, worklog, PR template)
 - [ ] REPO-04 `S0` Verify `make up` on a clean Windows machine with Docker Desktop
