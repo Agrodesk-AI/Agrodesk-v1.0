@@ -22,7 +22,7 @@
 - 25 focused tests passed, including denied consent, consent ownership, storage of the exact consent, waitlisting, and dealer visibility.
 - Chrome at 360×800 passed the defer, explicit consent, and waitlist UI in en, hi, and mr.
 - Ruff and format checks passed for 11 files. Targeted mypy passed for seven files, and TypeScript type-check passed.
-- The full API suite before 0030 passed all 325 tests.
+- Full API suite on revision 0030: 327 passed with 18 deprecation warnings.
 
 ## Left to do / follow-ups
 

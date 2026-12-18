@@ -39,6 +39,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Blockers and waiting on outside parties
 
+- DWEB-01 is awaiting approval for the dealer-wide dark theme changes.
+
 - The REPO-01 draft awaits Python type-check fixes, web lint setup, staging validation, and human review.
 
 - WhatsApp BSP approval and Meta business verification (start in S0)
