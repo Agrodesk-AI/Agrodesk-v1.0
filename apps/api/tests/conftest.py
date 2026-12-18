@@ -42,7 +42,8 @@ async def truncate_db():
                 "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "
                 "equipment_listings, lead_routes, buying_interests, farmer_consents, "
                 "leads, consents, customers, farmers, dealer_service_areas, users, accounts, "
-                "otp_codes, tehsil_neighbours, villages, tehsils, districts, states, dealers "
+                "otp_codes, subsidy_schemes, tehsil_neighbours, villages, tehsils, "
+                "districts, states, dealers "
                 "RESTART IDENTITY CASCADE"
             )
         )

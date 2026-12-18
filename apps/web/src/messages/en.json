@@ -260,6 +260,18 @@
     "community": "Community"
   },
   "farm": {
+    "chatMessages": "Chat messages",
+    "chatHello": "Ask me about tractor models, farming, or subsidy schemes.",
+    "chatInput": "Type your question",
+    "chatMic": "Use microphone",
+    "chatStopMic": "Stop microphone",
+    "chatSend": "Send message",
+    "chatAudio": "Play reply",
+    "chatListening": "Listening…",
+    "chatThinking": "Kisan Mitra is replying…",
+    "chatOffline": "You’re offline. Reconnect and try again.",
+    "chatMicError": "The microphone couldn’t start. Try again or type your question.",
+    "chatSendError": "Your message couldn’t be sent. Try again.",
     "greeting": "Hello, {name}",
     "nearbyTehsils": "Nearby tehsils",
     "sameDistrict": "Other tehsils in your district",

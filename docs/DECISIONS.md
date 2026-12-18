@@ -386,3 +386,11 @@
 - The ledger measures provider-reported Riva tokens, successfully sent WhatsApp messages, and UTF-8 bytes of persisted knowledge-base chunk text. KB uploads check their size before embedding, and deletion releases storage. The first row of a month initializes from existing dealer usage.
 - Each action holds only its own quota row lock. WhatsApp processing also locks the outbox row and commits each delivery independently. Riva admits a run at its current balance and accounts for the actual provider tokens once the run finishes.
 - The existing usage endpoint retains its period, counters, and feature fields and adds ledger metrics. The dashboard includes those metrics directly so warnings use its existing API request.
+
+
+## 2026-12-18 — KM-05 farmer web chat
+
+- The web chat uses browser speech recognition where available and always supports typed messages. Transcript review happens before sending. The API accepts short conversational history and an optional audio URL in its response.
+- Catalogue replies use public catalogue data. The scheme path checks current dates and the signed-in farmer’s LGD state, and gives official sources without asserting eligibility. General retrieval takes shared knowledge only and uses the versioned `kisan-mitra-v1` prompt and response guards.
+- The web request and response types are generated from the FastAPI operation. Run `python -m scripts.generate_farmer_chat_types` with `apps/api` on PYTHONPATH after a contract change.
+- Run `python -m scripts.seed_subsidy_schemes` with `apps/api` on PYTHONPATH after importing LGD to load the shipped schemes. Android and Sarvam remain part of the roadmap task.

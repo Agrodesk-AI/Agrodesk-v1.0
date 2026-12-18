@@ -32,6 +32,7 @@ GUIDANCE_DISCLAIMER = (
 @dataclass(frozen=True)
 class SchemeMatch:
     scheme_id: str
+    scope: str
     name: str
     name_local: str | None
     category: str
@@ -50,9 +51,9 @@ class SubsidyGuidance:
     checked_at: str
 
 
-async def _farmer_state_code(session: AsyncSession, farmer: Farmer) -> str | None:
+async def _farmer_state(session: AsyncSession, farmer: Farmer) -> State | None:
     row = await session.execute(
-        select(State.name)
+        select(State)
         .join(District, District.state_id == State.id)
         .join(Tehsil, Tehsil.district_id == District.id)
         .where(Tehsil.id == farmer.tehsil_id)
@@ -82,7 +83,9 @@ def _evaluate(criteria: dict, *, land_ha: float | None, state_code: str | None) 
     if not criteria:
         return "may_be_eligible"
 
-    has_enough_data = (land_ha is not None) if ("max_land_ha" in criteria or "min_land_ha" in criteria) else True
+    has_enough_data = (
+        (land_ha is not None) if ("max_land_ha" in criteria or "min_land_ha" in criteria) else True
+    )
     if has_enough_data:
         return "likely_eligible"
 
@@ -98,7 +101,7 @@ async def check_eligibility(
 ) -> SubsidyGuidance:
     """Check which active schemes a farmer may be eligible for."""
     today = date.today()
-    state_name = await _farmer_state_code(session, farmer)
+    state = await _farmer_state(session, farmer)
 
     q = select(SubsidyScheme).where(SubsidyScheme.is_active.is_(True))
     if category:
@@ -107,46 +110,39 @@ async def check_eligibility(
 
     matches: list[SchemeMatch] = []
     for s in schemes:
-        if s.valid_until and s.valid_until < today:
+        if (s.valid_from and s.valid_from > today) or (s.valid_until and s.valid_until < today):
             continue
-        # Central schemes apply everywhere; state schemes need matching state
-        if s.scope != "central" and state_name:
-            scheme_state = s.scope
-            # shortcut: compare scheme scope against farmer's state via state_id
-            if s.state_id:
-                farmer_state = await session.execute(
-                    select(State.id)
-                    .join(District, District.state_id == State.id)
-                    .join(Tehsil, Tehsil.district_id == District.id)
-                    .where(Tehsil.id == farmer.tehsil_id)
-                )
-                farmer_state_id = farmer_state.scalar_one_or_none()
-                if farmer_state_id != s.state_id:
-                    continue
-
-        level = _evaluate(s.criteria, land_ha=land_ha, state_code=state_name)
+        if s.scope != "central" and (state is None or s.state_id != state.id):
+            continue
+        state_code = s.scope if s.scope != "central" else None
+        level = _evaluate(s.criteria, land_ha=land_ha, state_code=state_code)
         if level == "check_details" and s.scope != "central":
             continue  # skip irrelevant state schemes
 
-        matches.append(SchemeMatch(
-            scheme_id=str(s.id),
-            name=s.name,
-            name_local=s.name_local,
-            category=s.category,
-            summary=s.summary,
-            benefit_text=s.benefit_text,
-            source_url=s.source_url,
-            source_name=s.source_name,
-            match=level,
-        ))
+        matches.append(
+            SchemeMatch(
+                scheme_id=str(s.id),
+                scope=s.scope,
+                name=s.name,
+                name_local=s.name_local,
+                category=s.category,
+                summary=s.summary,
+                benefit_text=s.benefit_text,
+                source_url=s.source_url,
+                source_name=s.source_name,
+                match=level,
+            )
+        )
 
-    matches.sort(key=lambda m: (
-        0 if m.match == "likely_eligible" else 1 if m.match == "may_be_eligible" else 2
-    ))
+    matches.sort(
+        key=lambda m: (
+            0 if m.match == "likely_eligible" else 1 if m.match == "may_be_eligible" else 2
+        )
+    )
 
     return SubsidyGuidance(
         matches=matches,
         disclaimer=GUIDANCE_DISCLAIMER,
-        farmer_state=state_name,
+        farmer_state=state.name_en if state else None,
         checked_at=datetime.now(UTC).isoformat(),
     )

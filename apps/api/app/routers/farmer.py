@@ -11,9 +11,9 @@ from app.models import Account, Farmer
 from app.routers.auth import account_for_principal, tokens_for_account
 from app.schemas.auth import TokenPair
 from app.schemas.farmer import FarmerOnboardIn, FarmerOut, FarmerUpdateIn
-from app.schemas.subsidy import SubsidyGuidanceOut
-from app.services import farmer_service
-from app.services import subsidy_service
+from app.schemas.farmer_chat import FarmerChatIn, FarmerChatOut
+from app.schemas.subsidy import SchemeMatchOut, SubsidyGuidanceOut
+from app.services import farmer_chat, farmer_service, subsidy_service
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
 admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])
@@ -73,6 +73,18 @@ async def patch_me(
     return await farmer_service.to_out(session, farmer, account.phone, farmer.language)
 
 
+@router.post("/chat", response_model=FarmerChatOut)
+async def chat(
+    body: FarmerChatIn,
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> FarmerChatOut:
+    farmer, _account = await _me(session, principal)
+    if farmer.status == "suspended":
+        raise HTTPException(403, "farmer_suspended")
+    return await farmer_chat.answer(session, farmer, body)
+
+
 @router.get("/subsidies", response_model=SubsidyGuidanceOut)
 async def subsidy_guidance(
     land_ha: float | None = None,
@@ -84,10 +96,13 @@ async def subsidy_guidance(
     Returns guidance only — not an official approval."""
     farmer, _account = await _me(session, principal)
     result = await subsidy_service.check_eligibility(
-        session, farmer, land_ha=land_ha, category=category,
+        session,
+        farmer,
+        land_ha=land_ha,
+        category=category,
     )
     return SubsidyGuidanceOut(
-        matches=[m.__dict__ for m in result.matches],
+        matches=[SchemeMatchOut.model_validate(m, from_attributes=True) for m in result.matches],
         disclaimer=result.disclaimer,
         farmer_state=result.farmer_state,
         checked_at=result.checked_at,

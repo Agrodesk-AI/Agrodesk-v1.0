@@ -108,11 +108,9 @@ def record_usage(row: UsageLedger, amount: int) -> None:
     row.quantity += amount
 
 
-async def get_usage_summary(
-    session: AsyncSession, dealer_id: UUID
-) -> dict[str, LedgerMetricOut]:
+async def get_usage_summary(session: AsyncSession, dealer_id: UUID) -> dict[str, LedgerMetricOut]:
     month = current_month()
-    summary = {}
+    summary: dict[str, LedgerMetricOut] = {}
     for metric in USAGE_TYPES:
         row = await session.scalar(
             _metric_rows(dealer_id, metric)

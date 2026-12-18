@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Farmers can chat with Kisan Mitra on the web, dictate a question in supported browsers, and view links to official subsidy information.
 - Dealer dashboards warn when Riva, WhatsApp, or knowledge-base usage reaches a configured threshold. Hard limits block further usage.
 - Riva respects each dealer’s monthly token budget and shows when the budget has been reached in the inbox.
 - Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.

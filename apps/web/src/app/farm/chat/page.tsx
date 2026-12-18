@@ -1,22 +1,217 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { MessageCircle } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Mic, MicOff, Send } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { apiJson } from "@/lib/api";
+import {
+  FARMER_CHAT_PATH,
+  type FarmerChatRequest,
+  type FarmerChatResponse,
+  type FarmerChatTurn,
+} from "@/lib/generated/farmer-chat";
+import { cn } from "@/lib/utils";
+
+interface BrowserRecognition {
+  lang: string;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type RecognitionWindow = Window & {
+  SpeechRecognition?: new () => BrowserRecognition;
+  webkitSpeechRecognition?: new () => BrowserRecognition;
+};
+
+type ChatMessage = FarmerChatTurn & Pick<FarmerChatResponse, "audio_url" | "sources">;
+
+function recognitionClass() {
+  const browser = window as RecognitionWindow;
+  return browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+}
 
 export default function ChatPage() {
   const t = useTranslations("farm");
+  const locale = useLocale();
+  const [farmerLanguage, setFarmerLanguage] = useState<string>();
+  const language = farmerLanguage ?? locale;
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [pending, setPending] = useState(false);
+  const [hasMic, setHasMic] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [error, setError] = useState<"chatSendError" | "chatOffline" | "chatMicError">();
+  const log = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const recognition = useRef<BrowserRecognition>(null);
+  const sending = useRef(false);
+
+  useEffect(() => {
+    setHasMic(Boolean(recognitionClass()));
+    let active = true;
+    apiJson.get<{ language: string }>("/v1/farmer/me")
+      .then(({ language }) => { if (active) setFarmerLanguage(language); })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (recognition.current) {
+        recognition.current.onerror = null;
+        recognition.current.onend = null;
+        recognition.current.onresult = null;
+        recognition.current.abort();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messages, pending]);
+
+  function toggleMic() {
+    if (recognition.current) {
+      recognition.current.stop();
+      return;
+    }
+    const Recognition = recognitionClass();
+    if (!Recognition) return;
+    const instance = new Recognition();
+    instance.lang = language === "en" ? "en-IN" : language;
+    instance.onresult = (event) => {
+      const spoken = event.results[0]?.[0]?.transcript;
+      if (spoken) setDraft((value) => (value.trim() ? value.trimEnd() + " " + spoken : spoken).slice(0, 1000));
+    };
+    instance.onerror = () => setError("chatMicError");
+    instance.onend = () => {
+      recognition.current = null;
+      setListening(false);
+      composer.current?.focus();
+    };
+    try {
+      instance.start();
+      recognition.current = instance;
+      setListening(true);
+      setError(undefined);
+    } catch {
+      setError("chatMicError");
+    }
+  }
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = draft.trim();
+    if (!message || sending.current || listening) return;
+    const history = messages.slice(-8).map(({ role, text }) => ({ role, text }));
+    const request: FarmerChatRequest = { message, language, history };
+    const thread: ChatMessage[] = [...messages, { role: "user", text: message }];
+    sending.current = true;
+    setMessages(thread);
+    setError(undefined);
+    setDraft("");
+    setPending(true);
+    try {
+      const answer = await apiJson.post<FarmerChatResponse>(FARMER_CHAT_PATH, request);
+      setMessages([...thread, {
+        role: "assistant", text: answer.reply, sources: answer.sources, audio_url: answer.audio_url,
+      }]);
+    } catch {
+      setMessages(messages);
+      setDraft(message);
+      setError(navigator.onLine ? "chatSendError" : "chatOffline");
+    } finally {
+      sending.current = false;
+      setPending(false);
+    }
+  }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-8 text-center">
-      <MessageCircle className="mx-auto mb-4 h-12 w-12 text-emerald-600 dark:text-emerald-400" />
-      <h1 className="text-xl font-semibold">{t("kisanMitraTitle")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("kisanMitraBody")}
-      </p>
-      <Card className="mt-6 p-6 text-muted-foreground text-sm">
-        Coming soon — Kisan Mitra AI chat will be available here.
-      </Card>
-    </div>
+    <section className="space-y-3">
+      <header>
+        <h1 className="text-xl font-semibold text-text">{t("kisanMitraTitle")}</h1>
+        <p className="mt-1 text-sm text-muted">{t("kisanMitraBody")}</p>
+      </header>
+      <div
+        aria-label={t("chatMessages")}
+        className="h-[min(49dvh,28rem)] space-y-3 overflow-y-auto rounded-lg border border-border bg-surface p-3"
+        ref={log}
+        role="log"
+      >
+        {messages.length === 0 && <p className="text-sm text-muted">{t("chatHello")}</p>}
+        {messages.map((message, index) => (
+          <div
+            key={index}
+            className={cn(
+              "w-fit max-w-[92%] rounded-lg px-3 py-2 text-sm",
+              message.role === "user" ? "ml-auto bg-primary text-primary-fg" : "bg-bg text-text",
+            )}
+          >
+            <p className="whitespace-pre-wrap break-words">{message.text}</p>
+            {!!message.sources?.length && (
+              <ul className="mt-2 space-y-1">
+                {message.sources.map((source, sourceIndex) => (
+                  <li key={sourceIndex}>
+                    <a
+                      className="break-words text-primary underline"
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {source.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {message.audio_url && (
+              <audio aria-label={t("chatAudio")} controls preload="none" src={message.audio_url} className="mt-2 w-full" />
+            )}
+          </div>
+        ))}
+        {pending && <p className="text-sm text-muted">{t("chatThinking")}</p>}
+      </div>
+
+      <form className="space-y-2" onSubmit={send}>
+        <div className="flex items-end gap-2">
+          <textarea
+            aria-label={t("chatInput")}
+            className="min-h-12 min-w-0 flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-muted"
+            disabled={pending}
+            maxLength={1000}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t("chatInput")}
+            ref={composer}
+            rows={2}
+            value={draft}
+          />
+          {hasMic && (
+            <Button
+              aria-label={t(listening ? "chatStopMic" : "chatMic")}
+              aria-pressed={listening}
+              className="h-12 w-12 shrink-0 px-0"
+              disabled={pending}
+              onClick={toggleMic}
+              type="button"
+              variant="outline"
+            >
+              {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </Button>
+          )}
+          <Button
+            aria-label={t("chatSend")}
+            className="h-12 w-12 shrink-0 px-0"
+            disabled={pending || listening || !draft.trim()}
+            type="submit"
+          >
+            <Send className="h-5 w-5" />
+          </Button>
+        </div>
+        {listening && <p className="text-sm text-muted" role="status">{t("chatListening")}</p>}
+        {error && <p className="text-sm text-danger" role="alert">{t(error)}</p>}
+      </form>
+    </section>
   );
 }

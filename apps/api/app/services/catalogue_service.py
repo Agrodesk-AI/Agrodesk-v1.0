@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from uuid import UUID
@@ -9,6 +10,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.data.tractor_catalogue import CATALOGUE
 from app.models import DealerModel, TractorCatalogue
 
 
@@ -85,3 +87,36 @@ async def upsert_dealer_overlay(
     session.add(row)
     await session.flush()
     return row
+
+
+async def find_shared_models(
+    session: AsyncSession, question: str
+) -> list[tuple[str, str, int | None]]:
+    words = set(re.findall(r"[^\W_]+", question.casefold()))
+    horsepower = {
+        int(value) for value in re.findall(r"(\d{2})\s*(?:hp|एचपी)\b", question.casefold())
+    }
+    if not words:
+        return []
+    rows = await session.execute(
+        select(TractorCatalogue.brand, TractorCatalogue.model, TractorCatalogue.hp)
+    )
+    candidates: dict[tuple[str, str], tuple[str, str, int | None]] = {
+        (brand.casefold(), model.casefold()): (brand, model, hp)
+        for brand, model, hp, _specs in CATALOGUE
+    }
+    candidates.update(
+        {(brand.casefold(), model.casefold()): (brand, model, hp) for brand, model, hp in rows}
+    )
+    matches = []
+    for brand, model, hp in candidates.values():
+        brand_words = set(re.findall(r"[^\W_]+", brand.casefold()))
+        model_words = set(re.findall(r"[^\W_]+", model.casefold()))
+        model_match = any(word.isdigit() for word in (model_words & words))
+        brand_match = brand_words <= words
+        hp_match = hp in horsepower
+        score = 4 * model_match + 2 * brand_match + hp_match
+        if score and (not horsepower or hp_match or model_match):
+            matches.append((score, brand, model, hp))
+    matches.sort(key=lambda row: (-row[0], row[1], row[2]))
+    return [(brand, model, hp) for _, brand, model, hp in matches[:4]]

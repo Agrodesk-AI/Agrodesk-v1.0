@@ -125,7 +125,9 @@ async def upload_document(
     return doc, len(chunks)
 
 
-async def search(session: AsyncSession, *, query: str, k: int = 5) -> list[dict]:
+async def search(
+    session: AsyncSession, *, query: str, k: int = 5, shared_only: bool = False
+) -> list[dict]:
     """Hybrid: 0.7*(1 - cosine_distance) + 0.3*keyword_boost via pgvector's
     `<=>` operator. RLS enforces tenant scoping; shared rows (dealer_id IS NULL)
     are visible to every tenant."""
@@ -143,11 +145,14 @@ async def search(session: AsyncSession, *, query: str, k: int = 5) -> list[dict]
                CASE WHEN c.text ILIKE :like THEN 1.0 ELSE 0.0 END AS kw
         FROM kb_chunks c
         JOIN kb_documents d ON d.id = c.document_id
+        WHERE NOT :shared_only OR (c.dealer_id IS NULL AND d.dealer_id IS NULL)
         ORDER BY (0.7 * (1 - (c.embedding <=> CAST(:vec AS vector)))
                  + 0.3 * (CASE WHEN c.text ILIKE :like THEN 1.0 ELSE 0.0 END)) DESC
         LIMIT :k
     """)
-    result = await session.execute(sql, {"vec": vec_literal, "like": like, "k": k})
+    result = await session.execute(
+        sql, {"vec": vec_literal, "like": like, "k": k, "shared_only": shared_only}
+    )
     rows = result.mappings().all()
     return [
         {
