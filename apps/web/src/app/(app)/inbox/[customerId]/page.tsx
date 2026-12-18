@@ -116,7 +116,7 @@ function Bubble({ item }: { item: InboxItem }) {
           className={cn(
             "inline-block whitespace-pre-wrap rounded-2xl px-3 py-2 text-left text-sm",
             !mine && "rounded-bl-sm bg-surface border border-border",
-            item.author === "mitra" && "rounded-br-sm bg-primary/10",
+            item.author === "riva" && "rounded-br-sm bg-primary/10",
             item.author === "staff" && "rounded-br-sm bg-secondary/25",
             item.author === "system" && "rounded-br-sm bg-black/5 text-muted",
           )}
@@ -304,7 +304,7 @@ export default function InboxThreadPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/5 p-2">
           <p className="flex items-center gap-1.5 text-sm" data-testid="owner-state">
             {th.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <Bot className="h-4 w-4 text-primary" />}
-            {!th.agent_enabled ? t("agentOff") : th.needs_human ? t("youOwn") : t("mitraOwns")}
+            {!th.agent_enabled ? t("agentOff") : th.needs_human ? t("youOwn") : t("rivaOwns")}
           </p>
           {th.lead_id && th.agent_enabled && (
             th.needs_human ? (

@@ -444,7 +444,7 @@ async def test_cross_tenant_agent_runs_isolated(client):
 
 
 @pytest.mark.asyncio
-async def test_mitra_appends_stock_suggestions(client):
+async def test_riva_appends_stock_suggestions(client):
     dealer_id = await _setup()
     llm_reply = {**GOOD, "model_interest": "Mahindra 575 DI", "buying_timeline": "now"}
     get_llm_provider().script(llm_reply)

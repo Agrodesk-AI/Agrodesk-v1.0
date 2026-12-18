@@ -1,6 +1,6 @@
 """Used stock <-> leads: deterministic matching, WhatsApp share, public listing links.
 
-Matching is a rule, not a model opinion (same stance as Mitra's lead scoring):
+Matching is a rule, not a model opinion (same stance as Riva's lead scoring):
 - HP: lead.hp_wanted, else the first "<n> HP" in model_interest. Both known and > 10 HP
   apart excludes the item; <= 5 apart scores higher than <= 10.
 - Budget: lead.budget_max. Asking price above budget + 10 % excludes the item.

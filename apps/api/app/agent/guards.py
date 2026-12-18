@@ -1,10 +1,11 @@
-"""Mitra guards. Code, not prompt text: they run whether or not the LLM behaves."""
+"""Riva guards. Code, not prompt text: they run whether or not the LLM behaves."""
 
 from __future__ import annotations
 
 import re
 
-# Topics a human must handle: price, discount, delivery, complaint, subsidy.
+# Topics a human must handle: price, discount, delivery, complaint.
+# Subsidy: escalate in dealer agent (Riva); Kisan Mitra uses subsidy_service directly.
 # First-pass Marathi/Hindi terms — need native-speaker review before pilot.
 # Latin patterns expanded with indirect phrasings (e.g. "on-road price", "loan eligibility")
 _ESCALATE_LATIN = re.compile(
@@ -44,7 +45,7 @@ _INJECTION = re.compile(
     re.IGNORECASE,
 )
 
-# Output: things Mitra must never say.
+# Output: things Riva must never say.
 _OUTPUT_RULES: list[tuple[str, re.Pattern[str]]] = [
     (
         "price_promise",

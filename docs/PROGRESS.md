@@ -2,7 +2,7 @@
 
 Short status for anyone (human or agent) opening the repo. History lives in `docs/worklog/`; the full checklist lives in `docs/ROADMAP.md`. Update this file only when Now, Next or Blockers change.
 
-**Last updated:** 2026-12-18 by Codex (REPO-01 integration)
+**Last updated:** 2026-12-18 by Codex (S2 integration)
 **Current sprint:** S0 Stabilise (21 Dec 2026 – 1 Jan 2027)
 **Target:** production about 29 Mar 2027; early access to 23 Apr 2027; then open sign-up across India.
 
@@ -10,6 +10,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 - Most dealer features (leads, tasks, inbox, dashboard, service, dues, used stock) and farmer features (profiles, rentals, community, trust, routing) exist as code.
 - Fake providers remain the dev defaults. The REPO-01 integration includes real provider adapters pending live validation and vendor selection.
+- FARM-01–06 are included in the S2 integration.
 - Auth is still our own phone OTP; moving to **Clerk (Google, email and phone OTP)** with a Farmer or Dealer choice at sign-up.
 - Android app: design only, no code yet.
 - No AWS environment yet; local Docker Compose only.

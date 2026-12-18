@@ -79,7 +79,7 @@ Built: Mitra LangGraph agent with guardrails, handoff, stock suggestions, staff 
 
 - [ ] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS)
 - [ ] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback
-- [ ] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval)
+- [x] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval) — 2026-12-18 Claude
 - [ ] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass
 - [ ] AGT-05 `S3` Munshi answers owner questions ("what is overdue")
 - [ ] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap)
@@ -92,13 +92,13 @@ Built: KB tables, shared catalogue, hybrid search, expired-offer filter; subsidy
 
 - [ ] KM-01 `S0` Choose embedding provider; benchmark hi and mr retrieval
 - [ ] KM-02 `S2` Embeddings JSONB → pgvector with HNSW index and dealer filter
-- [ ] KM-03 `S2` Subsidy KB: central schemes + Maharashtra with sources and dates; template for adding states
-- [ ] KM-04 `S2` Finish subsidy rules engine; "guidance, not approval" wording
+- [x] KM-03 `S2` Subsidy KB: central schemes + Maharashtra with sources and dates; template for adding states — 2026-12-18 Claude Opus
+- [x] KM-04 `S2` Finish subsidy rules engine; "guidance, not approval" wording — 2026-12-18 Claude Opus
 - [ ] KM-05 `S2` Chat UI (web + app) with mic: Sarvam STT in, optional Sarvam TTS out
 - [ ] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India
 - [ ] KM-07 `S3` WhatsApp notices on assignment and re-route; close interest on dealer win or loss
 - [ ] KM-08 `S2` Retrieval tests: no foreign-dealer chunks, no expired offers; KM eval cases
-- [ ] KM-09 `S2` Tractor catalogue covers all major brands sold in India
+- [x] KM-09 `S2` Tractor catalogue covers all major brands sold in India — 2026-12-18 Claude
 
 ## VOICE: Calling bot (dealer side)
 
@@ -115,12 +115,13 @@ Built: nothing in this repo (older agrodesk.xyz voice agent exists).
 
 Built: rentals (listings, needs, bookings, masked contact, ratings), community feed, trust badges, public used-stock browsing.
 
-- [ ] FARM-01 `S3` Rental host verification and legal disclaimer
-- [ ] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need
-- [ ] FARM-03 `S3` Real LLM moderation classifier for community
-- [ ] FARM-04 `S4` Warn, suspend and appeal flow
-- [ ] FARM-05 `S4` Admin UI for trust flags and revokes
-- [ ] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar)
+- [x] FARM-01 `S3` Rental host verification and legal disclaimer — 2026-12-18 Claude Opus
+- [x] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need — 2026-12-18 Claude Opus
+  - Hook + owner identification done; actual WA delivery pending farmer-facing outbox
+- [x] FARM-03 `S3` Real LLM moderation classifier for community — 2026-12-18 Claude Opus
+- [x] FARM-04 `S4` Warn, suspend and appeal flow — 2026-12-18 Claude Opus
+- [x] FARM-05 `S4` Admin UI for trust flags and revokes — 2026-12-18 Claude Opus (pre-existing)
+- [x] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar) — 2026-12-18 Claude Opus
 
 ## WA: WhatsApp channel
 

@@ -1,4 +1,4 @@
-PROMPT_VERSION = "mitra-v3"
+PROMPT_VERSION = "riva-v2"
 
 DRAFT_SCHEMA = {
     "type": "object",
@@ -33,7 +33,7 @@ def system_prompt(
 ) -> str:
     kb = "\n---\n".join(kb_snippets) if kb_snippets else "(no relevant knowledge found)"
     earlier = f"\nCONVERSATION SO FAR (older messages, summarised):\n{summary}\n" if summary else ""
-    return f"""You are Mitra, the WhatsApp assistant for {dealer_name}, a tractor dealer in India.
+    return f"""You are Riva, the WhatsApp assistant for {dealer_name}, a tractor dealer in India.
 Reply in the customer's language (default {language}), in 1-3 short sentences, friendly and plain.
 Goal: answer product questions from the KNOWLEDGE below and learn which model the customer wants,
 when they plan to buy, and whether they want to visit the showroom. Ask at most one question.

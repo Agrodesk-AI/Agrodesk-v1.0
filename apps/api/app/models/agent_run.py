@@ -9,7 +9,7 @@ from app.models.base import Base, TimestampMixin, UUIDPKMixin
 
 
 class AgentRun(UUIDPKMixin, TimestampMixin, Base):
-    """One Mitra run per inbound message. Unique on trigger_message_id = idempotent."""
+    """One Riva run per inbound message. Unique on trigger_message_id = idempotent."""
 
     __tablename__ = "agent_runs"
 

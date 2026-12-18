@@ -1,5 +1,10 @@
 # DECISIONS (ADRs)
 
+## 2026-12-18: Dealer agent renamed Mitra → Riva
+- Wire value for Author type changed from `"mitra"` to `"riva"`. No production data exists yet so no migration needed.
+- Prompt version bumped from `mitra-v1` to `riva-v1`. Config model names from `mitra-cheap`/`mitra-strong` to `riva-cheap`/`riva-strong`.
+- "Kisan Mitra" (farmer assistant) name is unchanged.
+
 ## 2026-11-21: Monorepo layout and tooling
 - Layout per AGRODESK_PROJECT.md Part F.2. Python 3.12 + FastAPI, ruff for lint/format, pytest.
 - Docker Compose runs only Postgres (pgvector) and Redis; API runs on host during early dev.

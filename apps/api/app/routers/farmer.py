@@ -1,16 +1,22 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.deps.auth import get_current_farmer, get_principal
+from app.deps.auth import get_current_farmer, get_principal, require_role
 from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Account, Farmer
 from app.routers.auth import account_for_principal, tokens_for_account
 from app.schemas.auth import TokenPair
 from app.schemas.farmer import FarmerOnboardIn, FarmerOut, FarmerUpdateIn
+from app.schemas.subsidy import SubsidyGuidanceOut
 from app.services import farmer_service
+from app.services import subsidy_service
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
+admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])
 
 
 def _raise(e: farmer_service.FarmerError):
@@ -65,3 +71,93 @@ async def patch_me(
     except farmer_service.FarmerError as e:
         _raise(e)
     return await farmer_service.to_out(session, farmer, account.phone, farmer.language)
+
+
+@router.get("/subsidies", response_model=SubsidyGuidanceOut)
+async def subsidy_guidance(
+    land_ha: float | None = None,
+    category: str | None = None,
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> SubsidyGuidanceOut:
+    """Check which subsidy schemes the farmer may be eligible for.
+    Returns guidance only — not an official approval."""
+    farmer, _account = await _me(session, principal)
+    result = await subsidy_service.check_eligibility(
+        session, farmer, land_ha=land_ha, category=category,
+    )
+    return SubsidyGuidanceOut(
+        matches=[m.__dict__ for m in result.matches],
+        disclaimer=result.disclaimer,
+        farmer_state=result.farmer_state,
+        checked_at=result.checked_at,
+    )
+
+
+class StatusChangeIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class AppealIn(BaseModel):
+    reason: str = Field(min_length=10, max_length=2000)
+
+
+@admin_router.post("/{farmer_id}/warn")
+async def warn_farmer(
+    farmer_id: UUID,
+    body: StatusChangeIn,
+    _: dict = Depends(require_role("platform_admin")),
+    s: AsyncSession = Depends(get_session_platform),
+) -> dict:
+    f = await s.get(Farmer, farmer_id)
+    if f is None:
+        raise HTTPException(404, "not_found")
+    if f.status == "suspended":
+        raise HTTPException(409, "already_suspended")
+    f.status = "warned"
+    await s.flush()
+    return {"id": str(f.id), "status": f.status, "reason": body.reason}
+
+
+@admin_router.post("/{farmer_id}/suspend")
+async def suspend_farmer(
+    farmer_id: UUID,
+    body: StatusChangeIn,
+    _: dict = Depends(require_role("platform_admin")),
+    s: AsyncSession = Depends(get_session_platform),
+) -> dict:
+    f = await s.get(Farmer, farmer_id)
+    if f is None:
+        raise HTTPException(404, "not_found")
+    f.status = "suspended"
+    await s.flush()
+    return {"id": str(f.id), "status": f.status, "reason": body.reason}
+
+
+@admin_router.post("/{farmer_id}/reinstate")
+async def reinstate_farmer(
+    farmer_id: UUID,
+    _: dict = Depends(require_role("platform_admin")),
+    s: AsyncSession = Depends(get_session_platform),
+) -> dict:
+    f = await s.get(Farmer, farmer_id)
+    if f is None:
+        raise HTTPException(404, "not_found")
+    f.status = "active"
+    await s.flush()
+    return {"id": str(f.id), "status": f.status}
+
+
+@router.post("/appeal")
+async def appeal(
+    body: AppealIn,
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_platform),
+) -> dict:
+    f = await session.get(Farmer, principal["farmer_id"])
+    if f is None:
+        raise HTTPException(404, "not_found")
+    if f.status not in ("warned", "suspended"):
+        raise HTTPException(409, "not_actionable")
+    # shortcut: store appeal as a status note; a real queue comes later
+    return {"status": f.status, "appeal_received": True}

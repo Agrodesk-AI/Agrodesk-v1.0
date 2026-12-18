@@ -14,7 +14,10 @@ Verdicts:
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from packages.llm.base import LLMProvider
 
 # Contact stays masked until both sides agree (rentals) / dealers via routing.
 # Matches Indian mobiles in any script's digits once normalised, with spaces,
@@ -112,6 +115,54 @@ class FakeClassifier:
 
     async def classify(self, text: str, *, kind: str, language: str) -> Verdict:
         return Verdict("approve", [], layer="classifier", confidence=1.0)
+
+
+_MOD_SYSTEM = (
+    "You are a content moderator for an Indian farming community platform. "
+    "Users post in English, Hindi and Marathi. "
+    "Flag: harassment, abuse, threats, spam, misleading claims about subsidies or prices, "
+    "attempts to share personal contact info, or anything unsafe for a family audience. "
+    "Approve: farming questions, equipment discussion, weather, crop advice, community help. "
+    "Respond ONLY with the JSON schema provided."
+)
+
+_MOD_SCHEMA: dict = {
+    "type": "object",
+    "properties": {
+        "action": {"type": "string", "enum": ["approve", "flag", "block"]},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    },
+    "required": ["action", "reasons", "confidence"],
+}
+
+
+class LLMClassifier:
+    """Real LLM-based content classifier using the project's LLMProvider."""
+
+    def __init__(self, llm: "LLMProvider", model: str = "auto") -> None:
+        self._llm = llm
+        self._model = model
+
+    async def classify(self, text: str, *, kind: str, language: str) -> Verdict:
+        from packages.llm.base import LLMError
+
+        try:
+            result = await self._llm.complete_json(
+                model=self._model,
+                system=_MOD_SYSTEM,
+                messages=[{"role": "user", "content": f"[{kind}/{language}] {text}"}],
+                schema=_MOD_SCHEMA,
+            )
+        except LLMError:
+            return Verdict("flag", ["classifier_unavailable"], layer="classifier")
+        d = result.data
+        return Verdict(
+            action=d.get("action", "flag"),
+            reasons=d.get("reasons", []),
+            layer="classifier",
+            confidence=d.get("confidence"),
+        )
 
 
 MIN_CONFIDENCE = 0.7

@@ -69,6 +69,7 @@ class ListingOut(BaseModel):
     fuel_included: bool
     notes: str | None
     status: str
+    verified: bool = False
     owner_rating: float | None = None
     owner_rating_count: int = 0
     owner_badges: list[str] = []

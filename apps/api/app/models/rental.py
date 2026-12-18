@@ -41,6 +41,7 @@ class EquipmentListing(UUIDPKMixin, TimestampMixin, Base):
     fuel_included: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="active")
+    verified_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
 
 
 class RentalNeed(UUIDPKMixin, TimestampMixin, Base):

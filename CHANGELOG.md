@@ -5,6 +5,17 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.
+- Rental host verification: admin can verify equipment listings, verified badge shown to renters.
+- Legal disclaimer on the rental browse page (en/hi/mr).
+- Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
+- Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
+- Dealer agent renamed from Mitra to Riva across code, prompts, UI, i18n (en/hi/mr), and tests. Prompt version bumped to riva-v1.
+- Tractor catalogue seed data: 96 models across 19 major Indian brands (Mahindra, Massey Ferguson, Sonalika, Swaraj, John Deere, New Holland, Escorts Kubota, Eicher, VST, Preet, Captain, Indo Farm, Force, ACE, Same Deutz-Fahr, Digitrac, Kartar, Standard, Kubota).
+- WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
+- Kisan Mitra chat placeholder page at /farm/chat.
+- Subsidy KB: 5 central schemes + 4 Maharashtra state schemes with sources and dates. Template for adding states.
+- Subsidy rules engine with "guidance, not approval" wording. API endpoint at GET /v1/farmer/subsidies.
 - Team and agent workflow: AGENTS.md, docs/ROADMAP.md, docs/PROGRESS.md, docs/DECISIONS.md, docs/worklog/.
 
 - Dealer workspace updates for inbox, stock, reporting, onboarding, and provider configuration.

@@ -56,7 +56,7 @@ async def test_send_session_happy_path(client):
             customer_id=lead["customer_id"],
             lead_id=lead["id"],
             kind="wa_session",
-            payload={"body": "Hi Ramesh, this is Mitra."},
+            payload={"body": "Hi Ramesh, this is Riva."},
             idempotency_key=key,
         )
 

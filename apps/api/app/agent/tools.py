@@ -1,4 +1,4 @@
-"""Mitra's tool allow-list. The graph gets a Toolbox, nothing else.
+"""Riva's tool allow-list. The graph gets a Toolbox, nothing else.
 
 `dealer_id` is fixed when the Toolbox is built (from the inbound message row), so the LLM can
 never choose or change the tenant. Every query additionally runs under that dealer's RLS context.
@@ -95,7 +95,7 @@ class Toolbox:
                 dealer_id=self.dealer_id,
                 lead_id=lead.id,
                 type="created",
-                payload={"via": "mitra", "customer_id": str(self._customer.id)},
+                payload={"via": "riva", "customer_id": str(self._customer.id)},
                 actor_type="agent",
                 occurred_at=now,
             )
