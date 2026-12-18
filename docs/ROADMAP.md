@@ -94,7 +94,7 @@ Built: KB tables, shared catalogue, hybrid search, expired-offer filter; subsidy
 - [ ] KM-02 `S2` Embeddings JSONB → pgvector with HNSW index and dealer filter
 - [x] KM-03 `S2` Subsidy KB: central schemes + Maharashtra with sources and dates; template for adding states — 2026-12-18 Claude Opus
 - [x] KM-04 `S2` Finish subsidy rules engine; "guidance, not approval" wording — 2026-12-18 Claude Opus
-- [ ] KM-05 `S2` Chat UI (web + app) with mic: Sarvam STT in, optional Sarvam TTS out
+- [ ] KM-05 `S2` Chat UI (web + app) with mic: Sarvam STT in, optional Sarvam TTS out (in progress: Codex)
 - [ ] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India
 - [ ] KM-07 `S3` WhatsApp notices on assignment and re-route; close interest on dealer win or loss
 - [ ] KM-08 `S2` Retrieval tests: no foreign-dealer chunks, no expired offers; KM eval cases
