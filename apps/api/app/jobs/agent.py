@@ -18,3 +18,13 @@ def run_agent(message_id: str) -> dict:
 @celery_app.task(name="app.jobs.agent.sweep_unprocessed")
 def sweep_unprocessed() -> dict:
     return asyncio.run(agent_service.sweep_unprocessed())
+
+
+@celery_app.task(
+    name="app.jobs.agent.reset_monthly_token_usage",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=3,
+)
+def reset_monthly_token_usage() -> None:
+    asyncio.run(agent_service.reset_monthly_token_usage())

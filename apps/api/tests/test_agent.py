@@ -1,4 +1,6 @@
+import asyncio
 import json
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -15,6 +17,7 @@ from app.models import (
     AgentRun,
     Conversation,
     Customer,
+    Dealer,
     Lead,
     LeadEvent,
     Message,
@@ -475,3 +478,57 @@ async def test_riva_appends_stock_suggestions(client):
     assert "Mahindra" in body and "575 DI" in body
     assert "₹4,25,000" in body
     assert "📋" in body
+
+
+@pytest.mark.asyncio
+async def test_monthly_budget_is_dealer_scoped_and_reset_is_idempotent(client, monkeypatch):
+    monkeypatch.setattr(agent_service, "_usage_month", lambda: date(2026, 12, 1))
+    dealer_a = await _setup()
+    dealer_b = await _setup("B", "9006000002", "+919100000002")
+    async with SessionLocal() as s, s.begin():
+        await _admin(s)
+        dealer = await s.get(Dealer, dealer_a)
+        assert dealer is not None
+        dealer.token_budget_monthly = 1
+
+    async def inbound(key, number=WA):
+        return await _inbound(client, "Interested in 50 HP", msg_id=key, to=number, consent=True)
+
+    provider = get_llm_provider()
+    provider.script(GOOD, GOOD, GOOD)
+    first = await inbound("budget-first")
+    assert (await agent_service.run_for_message(first))["outcome"] == "replied"
+    [first_run] = await _fetch(AgentRun, trigger_message_id=first)
+    [dealer] = await _fetch(Dealer, id=dealer_a)
+    assert dealer.tokens_used_this_month == first_run.tokens_in + first_run.tokens_out > 0
+
+    blocked = await inbound("budget-blocked")
+    calls_before_block = len(provider.calls)
+    assert (await agent_service.run_for_message(blocked))["outcome"] == "budget_exceeded"
+    assert len(provider.calls) == calls_before_block
+    [blocked_run] = await _fetch(AgentRun, trigger_message_id=blocked)
+    assert blocked_run.tokens_in == blocked_run.tokens_out == 0
+    assert (await agent_service.run_for_message(blocked))["outcome"] == "duplicate"
+
+    other = await inbound("budget-other", "+919100000002")
+    assert (await agent_service.run_for_message(other))["outcome"] == "replied"
+    [dealer] = await _fetch(Dealer, id=dealer_b)
+    assert dealer.tokens_used_this_month > 0
+
+    monkeypatch.setattr(agent_service, "_usage_month", lambda: date(2027, 1, 1))
+    reopened = await inbound("budget-reopened")
+    competing = await _inbound(
+        client, "Interested in 50 HP", msg_id="budget-competing", frm="9876000002", consent=True
+    )
+    outcomes = await asyncio.gather(
+        agent_service.run_for_message(reopened),
+        agent_service.run_for_message(competing),
+    )
+    assert sorted(result["outcome"] for result in outcomes) == ["budget_exceeded", "replied"]
+    await agent_service.reset_monthly_token_usage()
+    await agent_service.reset_monthly_token_usage()
+    [dealer] = await _fetch(Dealer, id=dealer_a)
+    assert dealer.tokens_used_this_month > 0
+    [dealer] = await _fetch(Dealer, id=dealer_b)
+    assert dealer.tokens_used_this_month == 0
+    assert dealer.token_usage_month == date(2027, 1, 1)

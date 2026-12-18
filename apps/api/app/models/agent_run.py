@@ -25,7 +25,7 @@ class AgentRun(UUIDPKMixin, TimestampMixin, Base):
     trigger_message_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("messages.id", ondelete="CASCADE"), nullable=False
     )
-    # replied | handoff | opted_out | skipped | disabled | superseded
+    # replied | handoff | opted_out | skipped | disabled | superseded | budget_exceeded
     outcome: Mapped[str] = mapped_column(String(20), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text)
     intent: Mapped[str | None] = mapped_column(String(40))

@@ -1056,7 +1056,8 @@
       "skipped": "Riva stayed silent",
       "opted_out": "Opted out, no reply",
       "disabled": "Riva off",
-      "superseded": "Answered with the next message"
+      "superseded": "Answered with the next message",
+      "budget_exceeded": "Monthly token budget reached"
     },
     "err": {
       "outside_session_window": "The 24-hour window is closed. Call the customer instead.",

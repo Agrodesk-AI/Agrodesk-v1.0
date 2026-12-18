@@ -4,12 +4,11 @@ changes and the outbox reply commit together or not at all."""
 from __future__ import annotations
 
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from packages.llm import get_llm_provider
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.graph import PROMPT_VERSION, build_graph
@@ -18,6 +17,21 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AgentRun, Conversation, Customer, Dealer, Message
 from app.security.tenant import set_tenant_context
+
+
+def _usage_month() -> date:
+    return datetime.now(UTC).date().replace(day=1)
+
+
+async def reset_monthly_token_usage() -> None:
+    month = _usage_month()
+    async with SessionLocal() as session, session.begin():
+        await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
+        await session.execute(
+            update(Dealer)
+            .where(or_(Dealer.token_usage_month.is_(None), Dealer.token_usage_month < month))
+            .values(tokens_used_this_month=0, token_usage_month=month)
+        )
 
 
 async def _record(session: AsyncSession, msg: Message, outcome: str, **fields) -> AgentRun:
@@ -34,12 +48,8 @@ async def _record(session: AsyncSession, msg: Message, outcome: str, **fields) -
 
 
 async def run_for_message(message_id: UUID) -> dict:
-    try:
-        async with SessionLocal() as s, s.begin():
-            return await _run(s, message_id)
-    except IntegrityError:
-        # Another worker claimed this message (unique trigger_message_id).
-        return {"outcome": "duplicate"}
+    async with SessionLocal() as s, s.begin():
+        return await _run(s, message_id)
 
 
 async def _run(s: AsyncSession, message_id: UUID) -> dict:
@@ -47,14 +57,20 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
     msg = await s.scalar(select(Message).where(Message.id == message_id))
     if msg is None or msg.direction != "inbound":
         return {"outcome": "missing"}
+    # Serialize budget checks and charges for this dealer. Dealer writes use platform RLS.
+    dealer = (
+        await s.scalars(
+            select(Dealer).where(Dealer.id == msg.dealer_id).with_for_update(key_share=True)
+        )
+    ).one()
+    await set_tenant_context(s, dealer_id=str(msg.dealer_id), is_platform_admin=False)
     if await s.scalar(select(AgentRun.id).where(AgentRun.trigger_message_id == message_id)):
         return {"outcome": "duplicate"}
 
-    # From here on, everything runs under the dealer's RLS context.
-    await set_tenant_context(s, dealer_id=str(msg.dealer_id), is_platform_admin=False)
-    dealer = await s.scalar(select(Dealer).where(Dealer.id == msg.dealer_id))
-    conv = await s.scalar(select(Conversation).where(Conversation.id == msg.conversation_id))
-    customer = await s.scalar(select(Customer).where(Customer.id == conv.customer_id))
+    conv = (
+        await s.scalars(select(Conversation).where(Conversation.id == msg.conversation_id))
+    ).one()
+    customer = (await s.scalars(select(Customer).where(Customer.id == conv.customer_id))).one()
 
     base = {"customer_id": customer.id}
     if not settings.agent_enabled or not dealer.agent_enabled:
@@ -74,6 +90,12 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         await _record(s, msg, "superseded", reason="newer_inbound", **base)
         return {"outcome": "superseded"}
 
+    month = _usage_month()
+    used = dealer.tokens_used_this_month if dealer.token_usage_month == month else 0
+    if dealer.token_budget_monthly is not None and used >= dealer.token_budget_monthly:
+        await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        return {"outcome": "budget_exceeded"}
+
     started = time.monotonic()
     toolbox = Toolbox(s, dealer=dealer, customer=customer)
     graph = build_graph(
@@ -91,7 +113,7 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
             "trace": [],
         }
     )
-    await _record(
+    run = await _record(
         s,
         msg,
         state.get("outcome") or "skipped",
@@ -107,6 +129,11 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         summary_updated=state.get("summary_updated", False),
         **base,
     )
+    tokens = run.tokens_in + run.tokens_out
+    if tokens:
+        await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
+        dealer.tokens_used_this_month = used + tokens
+        dealer.token_usage_month = month
     return {"outcome": state.get("outcome"), "reason": state.get("reason")}
 
 

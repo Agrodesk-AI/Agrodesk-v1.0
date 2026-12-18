@@ -103,7 +103,7 @@ async def test_good_reply_passes_and_records_usage():
     assert result.outcome == "replied" and result.intent == "product_question"
     assert result.reply == GOOD["reply"]
     assert result.tokens_in == 100 and result.tokens_out == 40
-    assert result.model == "mitra-strong"  # no KB snippets -> the strong model, same as the graph
+    assert result.model == "riva-strong"  # no KB snippets -> the strong model, same as the graph
 
 
 @pytest.mark.asyncio

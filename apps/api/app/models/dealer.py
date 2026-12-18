@@ -1,7 +1,7 @@
-from datetime import datetime, time
+from datetime import date, datetime, time
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, Boolean, Integer, String, Text, Time
+from sqlalchemy import TIMESTAMP, Boolean, Date, Integer, String, Text, Time, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -29,6 +29,11 @@ class Dealer(UUIDPKMixin, TimestampMixin, Base):
     brief_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     brief_time: Mapped[time] = mapped_column(Time, nullable=False, default=time(8, 30))
     agent_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    token_budget_monthly: Mapped[int | None] = mapped_column(Integer)
+    tokens_used_this_month: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    token_usage_month: Mapped[date | None] = mapped_column(Date)
     # Onboarding + billing (design §3, §6)
     business_type: Mapped[str | None] = mapped_column(String(30), default="authorized")
     gst_number: Mapped[str | None] = mapped_column(String(15))

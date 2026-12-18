@@ -70,6 +70,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.jobs.outbox.process_pending",
         "schedule": 60.0,  # seconds
     },
+    "agent-token-usage-reset-monthly": {
+        "task": "app.jobs.agent.reset_monthly_token_usage",
+        "schedule": crontab(minute=0, hour=0, day_of_month=1),
+    },
     "agent-sweep-every-minute": {
         "task": "app.jobs.agent.sweep_unprocessed",
         "schedule": 60.0,

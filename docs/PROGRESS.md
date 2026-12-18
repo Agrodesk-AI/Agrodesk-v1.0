@@ -25,6 +25,11 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - INFRA-01 AWS account setup
 - MOB-01 Expo scaffold
 
+## S2 sprint branch
+
+- AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
+- DWEB-06 is next and requires migration, tenancy, and billing approval.
+
 ## Next (S1)
 
 - AUTH-03..10 Clerk across API and web

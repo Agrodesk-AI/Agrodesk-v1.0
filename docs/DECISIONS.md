@@ -370,3 +370,11 @@
 - The fake providers remain the development defaults. Meta Cloud API supports configured business-number mappings and the existing single-sender setting. It requires the Meta app secret, and Gupshup inbound requests require its configured signing secret. Vendor selection stays in AGT-01, KM-01, and WA-01.
 - The agent can notify staff on handoff and send a localized acknowledgement to customers with recorded WhatsApp consent. Attachment types appear in the inbox. Media download waits for an authenticated implementation.
 - The partial Clerk implementation and overdue reminder are preserved in the stash for their roadmap tasks. The Clerk integration must verify Clerk sessions through JWKS and derive role and tenancy from the application database.
+
+
+## 2026-12-18 — AGT-08 migration history and token accounting
+
+- The sprint branch stacks on the draft REPO-01 integration. It keeps dealer revisions 0020–0025 and appends the farmer schema as 0026 and 0027, followed by AGT-08 as 0028. A database that previously ran the farmer branch’s 0020/0021 needs its schema checked and its revision mapped before an upgrade. The revision number alone cannot identify which schema it has.
+- Riva checks its existing global and dealer switches first. It serializes budget decisions for each dealer and records actual provider-reported tokens in the same transaction as the run. One admitted run can take usage over the cap. Further runs are blocked once the cap is met. All graph and customer operations remain in dealer scope.
+- Usage follows UTC calendar months, consistent with the existing usage service. The month marker makes rollover safe if the scheduled reset runs late or more than once.
+- The merged Riva prompt is versioned as `riva-v2` because it retains REPO-01’s conversation summary. The fake-provider eval matched the REPO-01 baseline at 21/35 cases and passed all 21 cases tagged guard. Live-provider scoring is pending.

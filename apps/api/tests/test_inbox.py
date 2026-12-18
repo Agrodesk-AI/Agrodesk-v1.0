@@ -80,7 +80,7 @@ async def test_voice_note_shows_as_a_chip_and_gets_one_request_for_text(client):
 
     # Mitra asked for text; that reply is one queued message, not a silent handoff.
     [ack] = [i for i in th["items"] if i["kind"] == "outbox"]
-    assert ack["author"] == "mitra"
+    assert ack["author"] == "riva"
     assert (await outbox_service.process_pending())["sent"] == 1
 
 
@@ -108,7 +108,7 @@ async def test_handoff_shows_in_inbox_with_why(client):
     assert "guard_input:escalation_keyword" in msg["run"]["trace"]
     # The customer already got one line from Mitra, so the thread is not silent.
     [ack] = [i for i in th["items"] if i["kind"] == "outbox"]
-    assert ack["author"] == "mitra" and ack["status"] == "queued"
+    assert ack["author"] == "riva" and ack["status"] == "queued"
 
     # Lead API exposes the flag for the lead page banner.
     r = await client.get(f"/v1/leads/{lead.id}", headers=w["h"])
