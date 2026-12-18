@@ -48,6 +48,8 @@ async def create_from_json(
         )
     except kb_service.EmptyContent:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "empty_content") from None
+    except kb_service.StorageLimitExceeded as e:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(e)) from None
     except kb_service.KbError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
     return UploadResult(document=_doc_out(doc), chunks=chunks)
@@ -84,6 +86,8 @@ async def upload_pdf(
         )
     except kb_service.PdfScanned:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "pdf_scanned") from None
+    except kb_service.StorageLimitExceeded as e:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(e)) from None
     except kb_service.KbError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
     return UploadResult(document=_doc_out(doc), chunks=chunks)

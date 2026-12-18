@@ -408,6 +408,9 @@ export default function DashboardPage() {
   if (error) return <p className="text-danger">{error}</p>;
   if (!data) return null;
   const { totals, guide } = data;
+  const usageWarnings = Object.entries(data.usage ?? {}).filter(
+    ([, metric]) => metric.soft_limit_reached || metric.hard_limit_reached,
+  );
 
   return (
     <div className="space-y-4 pb-4">
@@ -422,6 +425,21 @@ export default function DashboardPage() {
           <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
         </Button>
       </header>
+
+      {usageWarnings.length > 0 && (
+        <Card className="p-3" data-testid="usage-warnings">
+          <ul className="space-y-2 text-sm">
+            {usageWarnings.map(([metric, status]) => (
+              <li className="flex items-start gap-2" key={metric}>
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {t(status.hard_limit_reached ? "usageHard" : "usageSoft", {
+                  metric: t(`usageMetric.${metric}`),
+                })}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile

@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Dealer dashboards warn when Riva, WhatsApp, or knowledge-base usage reaches a configured threshold. Hard limits block further usage.
 - Riva respects each dealer’s monthly token budget and shows when the budget has been reached in the inbox.
 - Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.
 - Rental host verification: admin can verify equipment listings, verified badge shown to renters.

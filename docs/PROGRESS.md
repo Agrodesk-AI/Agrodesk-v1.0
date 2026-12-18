@@ -28,7 +28,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 ## S2 sprint branch
 
 - AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
-- DWEB-06 is next and requires migration, tenancy, and billing approval.
+- DWEB-06 implemented and verified in targeted tests. KM-05 is approved and next.
 
 ## Next (S1)
 

@@ -24,7 +24,7 @@ def test_prompt_asks_for_json_only_and_carries_knowledge():
     prompt = _prompt()
     assert "JSON" in prompt
     assert "KB line" in prompt
-    assert PROMPT_VERSION.startswith("mitra-")
+    assert PROMPT_VERSION.startswith("riva-")
 
 
 def test_prompt_carries_older_turn_summary():

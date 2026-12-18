@@ -516,6 +516,13 @@
     "myRating": "Your rental rating: {avg} from {n} ratings (only you see this number)"
   },
   "dashboard": {
+    "usageSoft": "{metric} has reached its warning threshold.",
+    "usageHard": "{metric} has reached its monthly limit.",
+    "usageMetric": {
+      "agent_tokens": "Riva token usage",
+      "wa_messages": "WhatsApp message usage",
+      "kb_storage": "Knowledge base storage"
+    },
     "updated": "Updated {time}",
     "refresh": "Refresh",
     "ownerOnly": "Only the owner can see the dashboard.",

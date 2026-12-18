@@ -22,7 +22,7 @@ from app.schemas.dashboard import (
     SourceBreakdownOut,
 )
 from app.security.phone import normalize_phone
-from app.services import audit_service, brief_service, dashboard_service
+from app.services import audit_service, brief_service, dashboard_service, usage_ledger
 
 router = APIRouter(prefix="/v1/dealer", tags=["dealer"])
 owner_only = require_role("owner")
@@ -46,7 +46,10 @@ async def dashboard(
     principal: dict = Depends(owner_only),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> DashboardOut:
-    return await dashboard_service.build(session, UUID(principal["dealer_id"]))
+    dealer_id = UUID(principal["dealer_id"])
+    dashboard = await dashboard_service.build(session, dealer_id)
+    dashboard.usage = await usage_ledger.get_usage_summary(session, dealer_id)
+    return dashboard
 
 
 @router.get("/analytics/funnel", response_model=ConversionFunnelOut)

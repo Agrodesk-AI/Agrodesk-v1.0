@@ -23,6 +23,7 @@ from app.models import (
     Message,
     OutboxItem,
     Task,
+    UsageLedger,
     UsedStock,
     User,
 )
@@ -532,3 +533,23 @@ async def test_monthly_budget_is_dealer_scoped_and_reset_is_idempotent(client, m
     [dealer] = await _fetch(Dealer, id=dealer_b)
     assert dealer.tokens_used_this_month == 0
     assert dealer.token_usage_month == date(2027, 1, 1)
+
+
+@pytest.mark.asyncio
+async def test_ledger_hard_limit_blocks_riva_before_the_provider(client):
+    dealer = await _setup()
+    async with SessionLocal() as s, s.begin():
+        await _admin(s)
+        s.add(
+            UsageLedger(
+                dealer_id=UUID(dealer),
+                month=agent_service._usage_month(),
+                type="agent_tokens",
+                quantity=0,
+                limit_hard=0,
+            )
+        )
+    message = await _inbound(client, "Interested in 50 HP", msg_id="ledger-agent", consent=True)
+    provider = get_llm_provider()
+    assert (await agent_service.run_for_message(message))["outcome"] == "budget_exceeded"
+    assert not provider.calls

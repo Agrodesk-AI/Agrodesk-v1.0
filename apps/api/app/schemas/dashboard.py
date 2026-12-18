@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.usage import LedgerMetricOut
+
 
 class Totals(BaseModel):
     open_leads: int
@@ -81,6 +83,7 @@ class DashboardOut(BaseModel):
     guide_leads: list[GuideLeadOut]
     staff: list[StaffRow]
     attention: AttentionOut | None = None
+    usage: dict[str, LedgerMetricOut] = Field(default_factory=dict)
 
 
 class FunnelStage(BaseModel):

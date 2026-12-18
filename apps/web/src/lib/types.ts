@@ -192,6 +192,13 @@ export interface ConsentText {
 
 // ---- owner dashboard (apps/api/app/schemas/dashboard.py) ----
 export interface Dashboard {
+  usage?: Record<string, {
+    quantity: number;
+    limit_soft: number | null;
+    limit_hard: number | null;
+    soft_limit_reached: boolean;
+    hard_limit_reached: boolean;
+  }>;
   dealer_name: string;
   day: string;
   generated_at: string;

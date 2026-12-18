@@ -7,11 +7,12 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from packages.channels.embeddings import get_embedding_provider
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models import KbChunk, KbDocument
+from app.services import usage_ledger
 
 
 class KbError(Exception):
@@ -19,6 +20,10 @@ class KbError(Exception):
 
 
 class EmptyContent(KbError):
+    pass
+
+
+class StorageLimitExceeded(KbError):
     pass
 
 
@@ -79,6 +84,18 @@ async def upload_document(
     if not body or not body.strip():
         raise EmptyContent("empty_content")
 
+    chunks = chunk_text(body)
+    if not chunks:
+        raise EmptyContent("no_chunks")
+    storage = None
+    if dealer_id is not None:
+        size = sum(len(chunk.encode("utf-8")) for chunk in chunks)
+        storage, allowed = await usage_ledger.check_usage(
+            session, dealer_id, "kb_storage", amount=size
+        )
+        if not allowed:
+            raise StorageLimitExceeded("kb_storage_hard_limit")
+
     doc = KbDocument(
         dealer_id=dealer_id,
         title=title,
@@ -90,9 +107,6 @@ async def upload_document(
     session.add(doc)
     await session.flush()
 
-    chunks = chunk_text(body)
-    if not chunks:
-        raise EmptyContent("no_chunks")
     provider = get_embedding_provider()
     vectors = await provider.embed(chunks)
     for text_piece, vec in zip(chunks, vectors, strict=True):
@@ -105,6 +119,8 @@ async def upload_document(
                 meta={},
             )
         )
+    if storage is not None:
+        usage_ledger.record_usage(storage, size)
     await session.flush()
     return doc, len(chunks)
 
@@ -155,9 +171,17 @@ async def list_documents(session: AsyncSession) -> list[KbDocument]:
 
 
 async def delete_document(session: AsyncSession, doc_id: UUID) -> bool:
-    doc = await session.scalar(select(KbDocument).where(KbDocument.id == doc_id))
+    doc = await session.scalar(select(KbDocument).where(KbDocument.id == doc_id).with_for_update())
     if doc is None:
         return False
+    if doc.dealer_id is not None:
+        storage, _ = await usage_ledger.check_usage(session, doc.dealer_id, "kb_storage", amount=0)
+        size = await session.scalar(
+            select(func.coalesce(func.sum(func.octet_length(KbChunk.text)), 0)).where(
+                KbChunk.document_id == doc.id
+            )
+        )
+        usage_ledger.record_usage(storage, -int(size or 0))
     await session.delete(doc)
     await session.flush()
     return True

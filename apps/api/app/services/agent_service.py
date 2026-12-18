@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AgentRun, Conversation, Customer, Dealer, Message
 from app.security.tenant import set_tenant_context
+from app.services import usage_ledger
 
 
 def _usage_month() -> date:
@@ -96,6 +97,11 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
         return {"outcome": "budget_exceeded"}
 
+    ledger, allowed = await usage_ledger.check_usage(s, dealer.id, "agent_tokens", month=month)
+    if not allowed:
+        await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        return {"outcome": "budget_exceeded"}
+
     started = time.monotonic()
     toolbox = Toolbox(s, dealer=dealer, customer=customer)
     graph = build_graph(
@@ -131,6 +137,8 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
     )
     tokens = run.tokens_in + run.tokens_out
     if tokens:
+        usage_ledger.record_usage(ledger, tokens)
+        await s.flush()
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
         dealer.tokens_used_this_month = used + tokens
         dealer.token_usage_month = month

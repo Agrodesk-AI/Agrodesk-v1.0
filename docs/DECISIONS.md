@@ -378,3 +378,11 @@
 - Riva checks its existing global and dealer switches first. It serializes budget decisions for each dealer and records actual provider-reported tokens in the same transaction as the run. One admitted run can take usage over the cap. Further runs are blocked once the cap is met. All graph and customer operations remain in dealer scope.
 - Usage follows UTC calendar months, consistent with the existing usage service. The month marker makes rollover safe if the scheduled reset runs late or more than once.
 - The merged Riva prompt is versioned as `riva-v2` because it retains REPO-01’s conversation summary. The fake-provider eval matched the REPO-01 baseline at 21/35 cases and passed all 21 cases tagged guard. Live-provider scoring is pending.
+
+
+## 2026-12-18 — DWEB-06 dealer usage ledger
+
+- Revision 0029 keys ledger entries by dealer, UTC calendar month, and metric. A new month carries forward that metric’s configured soft and hard limits. A missing limit is unlimited, with the existing Riva dealer budget and WhatsApp plan cap still applied.
+- The ledger measures provider-reported Riva tokens, successfully sent WhatsApp messages, and UTF-8 bytes of persisted knowledge-base chunk text. KB uploads check their size before embedding, and deletion releases storage. The first row of a month initializes from existing dealer usage.
+- Each action holds only its own quota row lock. WhatsApp processing also locks the outbox row and commits each delivery independently. Riva admits a run at its current balance and accounts for the actual provider tokens once the run finishes.
+- The existing usage endpoint retains its period, counters, and feature fields and adds ledger metrics. The dashboard includes those metrics directly so warnings use its existing API request.

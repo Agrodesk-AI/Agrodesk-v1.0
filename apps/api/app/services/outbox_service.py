@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem, User
 from app.security.tenant import set_tenant_context
+from app.services import usage_ledger
 
 RETRY_DELAYS_SEC = [60, 300, 900, 3600, 14400, 86400]
 
@@ -257,16 +258,40 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
     sent = failed = rejected = retried = 0
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
-        rows = (
+        pending_ids = (
             await s.scalars(
-                select(OutboxItem)
+                select(OutboxItem.id)
                 .where(OutboxItem.status == "pending", OutboxItem.next_attempt_at <= now)
                 .order_by(OutboxItem.next_attempt_at.asc())
                 .limit(limit)
             )
         ).all()
-        for row in rows:
+    # One transaction per delivery keeps each metric lock local to one message.
+    for row_id in pending_ids:
+        async with SessionLocal() as s, s.begin():
+            await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
+            row = await s.scalar(
+                select(OutboxItem)
+                .where(
+                    OutboxItem.id == row_id,
+                    OutboxItem.status == "pending",
+                    OutboxItem.next_attempt_at <= now,
+                )
+                .with_for_update(skip_locked=True)
+            )
+            if row is None:
+                continue
             try:
+                ledger = None
+                if row.kind in ("wa_session", "wa_image", "wa_template"):
+                    ledger, allowed = await usage_ledger.check_usage(
+                        s, row.dealer_id, "wa_messages"
+                    )
+                    if not allowed:
+                        row.status = "rejected"
+                        row.last_error = "whatsapp_usage_hard_limit"
+                        rejected += 1
+                        continue
                 await _dispatch_one(s, row)
             except ProviderError as e:
                 row.attempts += 1
@@ -308,6 +333,8 @@ async def process_pending(now: datetime | None = None, limit: int = 100) -> dict
                 continue
 
             if row.status == "sent":
+                if ledger is not None:
+                    usage_ledger.record_usage(ledger, 1)
                 sent += 1
             elif row.status == "rejected":
                 rejected += 1
