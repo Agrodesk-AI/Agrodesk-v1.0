@@ -30,9 +30,11 @@ class BuyingInterest(UUIDPKMixin, TimestampMixin, Base):
     farmer_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("farmers.id", ondelete="CASCADE"), nullable=False
     )
-    consent_id: Mapped[UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("farmer_consents.id"), nullable=False
+    consent_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("farmer_consents.id")
     )
+    source: Mapped[str] = mapped_column(String(20), server_default="agrodesk_guide")
+    model_hint: Mapped[str | None] = mapped_column(String(100))
     tehsil_id: Mapped[int] = mapped_column(Integer, ForeignKey("tehsils.id"), nullable=False)
     brand_hint: Mapped[str | None] = mapped_column(String(100))
     hp_min: Mapped[int | None] = mapped_column(SmallInteger)

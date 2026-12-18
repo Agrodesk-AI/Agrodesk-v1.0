@@ -78,7 +78,7 @@ export default function LeadsPage() {
                   <p className="truncate font-medium">{l.model_interest ?? t("noModel")}</p>
                   <p className="text-xs text-muted">
                     {sourceT(l.source)} ·{" "}
-                    {l.source === "agrodesk_guide" && l.stage === "new"
+                    {(l.source === "agrodesk_guide" || l.source === "kisan_mitra") && l.stage === "new"
                       ? t("respondBy", { at: fmtDateTime(l.next_action_at) })
                       : t("nextAt", { at: fmtDateTime(l.next_action_at) })}
                   </p>

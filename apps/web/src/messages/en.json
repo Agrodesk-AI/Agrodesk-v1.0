@@ -160,7 +160,8 @@
     "referral": "Referral",
     "oem": "OEM",
     "other": "Other",
-    "agrodesk_guide": "Agrodesk Guide"
+    "agrodesk_guide": "Agrodesk Guide",
+    "kisan_mitra": "Kisan Mitra"
   },
   "score": {
     "hot": "Hot",
@@ -260,6 +261,16 @@
     "community": "Community"
   },
   "farm": {
+    "chatShareTitle": "Share your details with a dealer?",
+    "chatShareModel": "Tractor: {model}",
+    "chatShareAgree": "Share and find a dealer",
+    "chatShareLater": "Not now",
+    "chatSharing": "Sharing…",
+    "chatWaitlist": "No matching dealer is available yet. We saved your request.",
+    "chatSharedWith": "Your request was shared with {dealer}.",
+    "chatRequestSaved": "Your request was saved.",
+    "chatConsentError": "Your request couldn’t be shared. Try again.",
+    "chatConsentChanged": "The consent text changed. Ask again to review it.",
     "chatMessages": "Chat messages",
     "chatHello": "Ask me about tractor models, farming, or subsidy schemes.",
     "chatInput": "Type your question",

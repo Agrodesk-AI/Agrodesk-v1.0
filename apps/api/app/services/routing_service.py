@@ -35,7 +35,7 @@ from app.models import (
     Village,
 )
 from app.schemas.customer import CustomerCreateIn
-from app.schemas.routing import InterestCreateIn
+from app.schemas.routing import InterestConsentIn, InterestCreateIn, Timeline
 from app.security.tenant import set_tenant_context
 from app.services import location_service
 from app.services.customer_service import create_or_get_by_phone
@@ -64,6 +64,7 @@ CONSENT_TEXTS: dict[str, dict[str, str]] = {
     }
 }
 OPEN_STATUSES = ("routing", "assigned")
+ROUTED_SOURCES = ("agrodesk_guide", "kisan_mitra")
 
 
 class RoutingError(Exception):
@@ -180,26 +181,21 @@ async def rank_candidates(
 # ---------------------------------------------------------------- create / assign
 
 
-async def create_interest(
-    session: AsyncSession, *, farmer_id: UUID, data: InterestCreateIn, now: datetime | None = None
-) -> BuyingInterest:
-    now = now or datetime.now(UTC)
-    farmer = await session.get(Farmer, farmer_id)
-    if farmer is None or farmer.status != "active":
-        raise RoutingError("no_such_farmer", 404)
-
+async def _check_routing_limits(
+    session: AsyncSession, farmer_id: UUID, brand: str | None, now: datetime
+) -> None:
     recent = await session.scalar(
         select(func.count())
         .select_from(BuyingInterest)
         .where(
             BuyingInterest.farmer_id == farmer_id,
+            BuyingInterest.consent_id.is_not(None),
             BuyingInterest.created_at >= now - timedelta(hours=24),
         )
     )
     if (recent or 0) >= settings.farmer_interest_daily_limit:
         raise RoutingError("too_many_requests", 429)
 
-    brand = data.brand_hint.strip() if data.brand_hint else None
     dup = await session.scalar(
         select(BuyingInterest.id).where(
             BuyingInterest.farmer_id == farmer_id,
@@ -210,41 +206,142 @@ async def create_interest(
     if dup is not None:
         raise RoutingError("already_open", 409)
 
+
+async def _activate_interest(
+    session: AsyncSession,
+    farmer: Farmer,
+    interest: BuyingInterest,
+    data: InterestCreateIn | InterestConsentIn,
+    *,
+    now: datetime,
+    channel: str,
+) -> BuyingInterest:
     if data.consent_version != CONSENT_VERSION:
         raise RoutingError("stale_consent_text", 409)
-    lang, text = consent_text(data.consent_language or farmer.language)
+    await _check_routing_limits(session, farmer.id, interest.brand_hint, now)
+    lang, shown = consent_text(data.consent_language or farmer.language)
     consent = FarmerConsent(
-        farmer_id=farmer_id,
+        farmer_id=farmer.id,
         purpose=PURPOSE,
         text_version=CONSENT_VERSION,
         language=lang,
-        text_shown=text,
+        text_shown=shown,
         granted=True,
-        channel=data.channel,
+        channel=channel,
         recorded_at=now,
     )
     session.add(consent)
     await session.flush()
 
-    ranked = await rank_candidates(session, tehsil_id=farmer.tehsil_id, brand_hint=brand, now=now)
+    ranked = await rank_candidates(
+        session, tehsil_id=farmer.tehsil_id, brand_hint=interest.brand_hint, now=now
+    )
+    interest.consent_id = consent.id
+    interest.tehsil_id = farmer.tehsil_id
+    interest.status = "routing"
+    interest.candidate_dealer_ids = [dealer.id for dealer, _ in ranked]
+    session.add(interest)
+    await session.flush()
+    await _assign_next(session, interest, farmer, now, {dealer.id: rank for dealer, rank in ranked})
+    return interest
+
+
+async def create_interest(
+    session: AsyncSession, *, farmer_id: UUID, data: InterestCreateIn, now: datetime | None = None
+) -> BuyingInterest:
+    farmer = await session.get(Farmer, farmer_id, with_for_update=True)
+    if farmer is None or farmer.status != "active":
+        raise RoutingError("no_such_farmer", 404)
     interest = BuyingInterest(
-        farmer_id=farmer_id,
-        consent_id=consent.id,
+        farmer_id=farmer.id,
         tehsil_id=farmer.tehsil_id,
-        brand_hint=brand,
+        brand_hint=data.brand_hint.strip() if data.brand_hint else None,
         hp_min=data.hp_min,
         hp_max=data.hp_max,
         timeline=data.timeline,
         notes=data.notes,
-        status="routing",
-        candidate_dealer_ids=[d.id for d, _ in ranked],
-        reroute_count=0,
+        source="agrodesk_guide",
+    )
+    return await _activate_interest(
+        session, farmer, interest, data, now=now or datetime.now(UTC), channel=data.channel
+    )
+
+
+async def draft_chat_interest(
+    session: AsyncSession,
+    farmer_id: UUID,
+    *,
+    brand: str,
+    model: str,
+    hp: int | None,
+    timeline: Timeline,
+) -> BuyingInterest | None:
+    farmer = await session.get(Farmer, farmer_id, with_for_update={"key_share": True})
+    if farmer is None or farmer.status != "active":
+        return None
+    own_drafts = select(BuyingInterest).where(
+        BuyingInterest.farmer_id == farmer.id,
+        BuyingInterest.source == "kisan_mitra",
+        BuyingInterest.status == "draft",
+    )
+    same = await session.scalar(
+        own_drafts.where(
+            BuyingInterest.brand_hint == brand,
+            BuyingInterest.model_hint == model,
+            BuyingInterest.timeline == timeline,
+        ).limit(1)
+    )
+    if same is not None:
+        return same
+    recent = await session.scalar(
+        select(func.count()).select_from(
+            own_drafts.where(
+                BuyingInterest.created_at >= datetime.now(UTC) - timedelta(hours=24)
+            ).subquery()
+        )
+    )
+    if (recent or 0) >= settings.farmer_interest_daily_limit:
+        return None
+    interest = BuyingInterest(
+        farmer_id=farmer.id,
+        tehsil_id=farmer.tehsil_id,
+        source="kisan_mitra",
+        brand_hint=brand,
+        model_hint=model,
+        hp_min=hp,
+        hp_max=hp,
+        timeline=timeline,
+        status="draft",
     )
     session.add(interest)
     await session.flush()
-    reasons = {d.id: r for d, r in ranked}
-    await _assign_next(session, interest, farmer, now, reasons)
     return interest
+
+
+async def consent_chat_interest(
+    session: AsyncSession, *, farmer_id: UUID, interest_id: UUID, data: InterestConsentIn
+) -> BuyingInterest:
+    farmer = await session.get(Farmer, farmer_id, with_for_update=True)
+    if farmer is None or farmer.status != "active":
+        raise RoutingError("no_such_farmer", 404)
+    interest = await session.scalar(
+        select(BuyingInterest)
+        .where(
+            BuyingInterest.id == interest_id,
+            BuyingInterest.farmer_id == farmer.id,
+            BuyingInterest.source == "kisan_mitra",
+        )
+        .with_for_update()
+    )
+    if interest is None:
+        raise RoutingError("not_found", 404)
+    if interest.consent_id is not None and interest.status in ("assigned", "waitlist"):
+        return interest
+    if interest.status != "draft":
+        raise RoutingError("not_open", 409)
+    return await _activate_interest(
+        session, farmer, interest, data, now=datetime.now(UTC), channel="app"
+    )
 
 
 async def _dealer_owner(session: AsyncSession, dealer_id: UUID) -> User | None:
@@ -258,6 +355,8 @@ async def _dealer_owner(session: AsyncSession, dealer_id: UUID) -> User | None:
 
 def _model_interest(i: BuyingInterest) -> str:
     parts = [i.brand_hint or "Any brand"]
+    if i.model_hint:
+        parts.append(i.model_hint)
     if i.hp_min or i.hp_max:
         parts.append(f"{i.hp_min or '?'}-{i.hp_max or '?'} HP")
     return " · ".join(parts)
@@ -270,6 +369,8 @@ async def _assign_next(
     now: datetime,
     reasons: dict[UUID, dict] | None = None,
 ) -> LeadRoute | None:
+    if interest.consent_id is None:
+        raise RoutingError("consent_required", 409)
     tried = set(
         (
             await session.scalars(
@@ -319,7 +420,7 @@ async def _create_route(
     now: datetime,
     reason: dict,
 ) -> LeadRoute:
-    account = await session.get(Account, farmer.account_id)
+    account = (await session.scalars(select(Account).where(Account.id == farmer.account_id))).one()
     village = await session.get(Village, farmer.village_id) if farmer.village_id else None
     customer, _ = await create_or_get_by_phone(
         session,
@@ -342,7 +443,7 @@ async def _create_route(
     lead = Lead(
         dealer_id=dealer.id,
         customer_id=customer.id,
-        source="agrodesk_guide",
+        source=interest.source,
         model_interest=_model_interest(interest)[:200],
         stage="new",
         score="hot" if interest.timeline == "now" else "warm",
@@ -394,7 +495,7 @@ async def _create_route(
 
 async def mark_responded(session: AsyncSession, lead: Lead, now: datetime | None = None) -> None:
     """Called from dealer-side lead actions (dealer RLS context). Stops the SLA clock."""
-    if lead.source != "agrodesk_guide":
+    if lead.source not in ROUTED_SOURCES:
         return
     await session.execute(
         update(LeadRoute)
@@ -466,7 +567,7 @@ async def process_due_routes(now: datetime | None = None, batch: int = 100) -> d
             if interest is None or interest.status not in OPEN_STATUSES:
                 continue
             interest.reroute_count += 1
-            farmer = await s.get(Farmer, interest.farmer_id)
+            farmer = (await s.scalars(select(Farmer).where(Farmer.id == interest.farmer_id))).one()
             nxt = await _assign_next(s, interest, farmer, now)
             if nxt is None:
                 waitlisted += 1
@@ -485,7 +586,7 @@ async def cancel_interest(
     interest = await session.get(BuyingInterest, interest_id, with_for_update=True)
     if interest is None or interest.farmer_id != farmer_id:
         raise RoutingError("not_found", 404)
-    if interest.status not in (*OPEN_STATUSES, "waitlist"):
+    if interest.status not in (*OPEN_STATUSES, "waitlist", "draft"):
         raise RoutingError("not_open", 409)
     routes = (
         await session.scalars(

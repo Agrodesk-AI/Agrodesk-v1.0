@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Timeline = Literal["now", "1_3_months", "3_6_months", "later"]
 
@@ -32,9 +32,25 @@ class InterestCreateIn(BaseModel):
         return self
 
 
+class InterestConsentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consent_granted: Literal[True]
+    consent_version: str = Field(min_length=1, max_length=20)
+    consent_language: str = Field(min_length=2, max_length=10)
+
+    @field_validator("consent_granted", mode="before")
+    @classmethod
+    def _explicit_consent(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("consent must be explicitly granted")
+        return value
+
+
 class InterestOut(BaseModel):
     id: UUID
-    status: str  # routing | assigned | waitlist | cancelled | closed
+    status: str  # draft | routing | assigned | waitlist | cancelled | closed
+    model_hint: str | None = None
     brand_hint: str | None
     hp_min: int | None
     hp_max: int | None

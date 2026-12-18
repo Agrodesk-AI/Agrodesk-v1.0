@@ -394,3 +394,10 @@
 - Catalogue replies use public catalogue data. The scheme path checks current dates and the signed-in farmer’s LGD state, and gives official sources without asserting eligibility. General retrieval takes shared knowledge only and uses the versioned `kisan-mitra-v1` prompt and response guards.
 - The web request and response types are generated from the FastAPI operation. Run `python -m scripts.generate_farmer_chat_types` with `apps/api` on PYTHONPATH after a contract change.
 - Run `python -m scripts.seed_subsidy_schemes` with `apps/api` on PYTHONPATH after importing LGD to load the shipped schemes. Android and Sarvam remain part of the roadmap task.
+
+
+## 2026-12-18 — KM-06 private buying intent and consent
+
+- Detect explicit buying intent, a supported timeline, and an unambiguous public catalogue model before creating a draft under the farmer’s RLS context. A draft contains structured model and timeline fields and does not transfer chat text, contact data, or dealer candidates.
+- A separate idempotent consent action validates the caller’s ownership and the consent text version. It records the presented text and then uses the existing verified-dealer location and brand ranking. Kisan Mitra leads use `kisan_mitra` and follow the existing routed-lead SLA.
+- A request with no match stays on the existing waitlist. Revision 0030’s downgrade explicitly stops if unconsented interests exist because the earlier schema cannot represent them.

@@ -54,7 +54,7 @@ class BadFieldValue(LeadError):
 
 async def _routing_responded(session: AsyncSession, lead: Lead) -> None:
     """A staff action on a routed lead stops its re-route SLA clock."""
-    if lead.source == "agrodesk_guide":
+    if lead.created_via == "routing":
         from app.services.routing_service import mark_responded  # avoid import cycle
 
         await mark_responded(session, lead)

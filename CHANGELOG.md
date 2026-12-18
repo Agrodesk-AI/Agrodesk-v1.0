@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Kisan Mitra can prepare a tractor buying request from a chat. The farmer can review the model, timeline, and consent text before sharing it with a verified dealer.
 - Farmers can chat with Kisan Mitra on the web, dictate a question in supported browsers, and view links to official subsidy information.
 - Dealer dashboards warn when Riva, WhatsApp, or knowledge-base usage reaches a configured threshold. Hard limits block further usage.
 - Riva respects each dealer’s monthly token budget and shows when the budget has been reached in the inbox.

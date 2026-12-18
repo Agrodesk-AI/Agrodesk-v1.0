@@ -9,6 +9,7 @@ TARGET = (
     Path(__file__).resolve().parents[1] / "apps/web/src/lib/generated/farmer-chat.ts"
 )
 PATH = "/v1/farmer/chat"
+CONSENT_PATH = "/v1/farmer/interests/{interest_id}/consent"
 
 
 def render(schema: dict) -> str:
@@ -16,6 +17,8 @@ def render(schema: dict) -> str:
         return schema["$ref"].rsplit("/", 1)[-1]
     if "anyOf" in schema:
         return " | ".join(render(option) for option in schema["anyOf"])
+    if "const" in schema:
+        return json.dumps(schema["const"])
     if "enum" in schema:
         return " | ".join(json.dumps(value) for value in schema["enum"])
     kind = schema["type"]
@@ -44,15 +47,25 @@ def main() -> None:
     response = render(
         operation["responses"]["200"]["content"]["application/json"]["schema"]
     )
+    consent = spec["paths"][CONSENT_PATH]["post"]
+    consent_request = render(
+        consent["requestBody"]["content"]["application/json"]["schema"]
+    )
+    consent_response = render(
+        consent["responses"]["200"]["content"]["application/json"]["schema"]
+    )
     schemas = spec["components"]["schemas"]
     definitions = [
         f"export type {name} = {render(schemas[name])};"
         for name in sorted(schemas)
-        if name.startswith("FarmerChat")
+        if name.startswith("FarmerChat") or name in {consent_request, consent_response}
     ]
     lines = [
         "// Generated from FastAPI OpenAPI by scripts/generate_farmer_chat_types.py.",
         f"export const FARMER_CHAT_PATH = {json.dumps(PATH)};",
+        f"export const FARMER_CHAT_CONSENT_PATH = {json.dumps(CONSENT_PATH)};",
+        f"export type FarmerChatConsentRequest = {consent_request};",
+        f"export type FarmerChatConsentResponse = {consent_response};",
         f"export type FarmerChatRequest = {request};",
         f"export type FarmerChatResponse = {response};",
         *definitions,

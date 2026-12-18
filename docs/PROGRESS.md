@@ -28,7 +28,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 ## S2 sprint branch
 
 - AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
-- DWEB-06 and the KM-05 web chat were verified in targeted tests. KM-06 is approved and next.
+- DWEB-06, KM-05 web chat, and KM-06 consented routing are implemented. DWEB-01 is next.
 
 ## Next (S1)
 

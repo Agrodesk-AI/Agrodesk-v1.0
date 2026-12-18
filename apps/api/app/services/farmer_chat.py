@@ -12,7 +12,7 @@ from app.agent.kisan_mitra_v1 import REPLY_SCHEMA, system_prompt
 from app.core.config import settings
 from app.models import Farmer
 from app.schemas.farmer_chat import FarmerChatIn, FarmerChatOut, FarmerChatSource
-from app.services import catalogue_service, kb_service, subsidy_service
+from app.services import catalogue_service, chat_buying_intent, kb_service, subsidy_service
 
 _SUBSIDY = re.compile(
     r"subsid|yojana|pm[ -]?kisan|pmfby|mahadbt|अनुदान|सब्सिडी|योजना|"
@@ -96,8 +96,11 @@ async def answer(session: AsyncSession, farmer: Farmer, request: FarmerChatIn) -
         return fallback
     if _SUBSIDY.search(request.message):
         return await _scheme_reply(session, farmer, request)
+    buying_interest = await chat_buying_intent.draft_offer(session, farmer.id, request)
     if _COMMERCIAL_TERMS.search(request.message):
-        return FarmerChatOut(reply=_message(language, _DEALER_REFERRAL))
+        return FarmerChatOut(
+            reply=_message(language, _DEALER_REFERRAL), buying_interest=buying_interest
+        )
 
     lookup = request.message
     matches = await catalogue_service.find_shared_models(session, lookup)
@@ -106,7 +109,15 @@ async def answer(session: AsyncSession, farmer: Farmer, request: FarmerChatIn) -
             f"• {brand} {model}" + (f" · {hp} HP" if hp is not None else "")
             for brand, model, hp in matches
         ]
-        return FarmerChatOut(reply="\n".join([_message(language, _CATALOGUE), *models]))
+        return FarmerChatOut(
+            reply="\n".join([_message(language, _CATALOGUE), *models]),
+            buying_interest=buying_interest,
+        )
+    if buying_interest:
+        return FarmerChatOut(
+            reply="\n".join([_message(language, _CATALOGUE), buying_interest.model]),
+            buying_interest=buying_interest,
+        )
 
     prior_question = next(
         (turn.text for turn in reversed(request.history) if turn.role == "user"), ""

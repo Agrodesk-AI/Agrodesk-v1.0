@@ -13,6 +13,7 @@ from app.models import BuyingInterest, Dealer, DealerServiceArea, Tehsil
 from app.schemas.routing import (
     ConsentTextOut,
     DealerVerificationOut,
+    InterestConsentIn,
     InterestCreateIn,
     InterestOut,
     ServiceAreaOut,
@@ -29,6 +30,7 @@ def _out(i: BuyingInterest) -> InterestOut:
     return InterestOut(
         id=i.id,
         status=i.status,
+        model_hint=i.model_hint,
         brand_hint=i.brand_hint,
         hp_min=i.hp_min,
         hp_max=i.hp_max,
@@ -79,9 +81,29 @@ async def list_interests(
     session: AsyncSession = Depends(get_session_tenant),
 ) -> list[InterestOut]:
     rows = await session.scalars(
-        select(BuyingInterest).order_by(BuyingInterest.created_at.desc()).limit(50)
+        select(BuyingInterest)
+        .where(BuyingInterest.consent_id.is_not(None))
+        .order_by(BuyingInterest.created_at.desc())
+        .limit(50)
     )  # RLS: own rows only
     return [_out(i) for i in rows]
+
+
+@farmer_router.post("/{interest_id}/consent", response_model=InterestOut)
+async def consent_interest(
+    interest_id: UUID,
+    body: InterestConsentIn,
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_platform),
+) -> InterestOut:
+    try:
+        interest = await routing_service.consent_chat_interest(
+            session, farmer_id=UUID(principal["farmer_id"]), interest_id=interest_id, data=body
+        )
+    except routing_service.RoutingError as e:
+        _raise(e)
+    await session.refresh(interest)
+    return _out(interest)
 
 
 @farmer_router.post("/{interest_id}/cancel", response_model=InterestOut)

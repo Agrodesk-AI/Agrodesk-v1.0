@@ -96,7 +96,7 @@ Built: KB tables, shared catalogue, hybrid search, expired-offer filter; subsidy
 - [x] KM-04 `S2` Finish subsidy rules engine; "guidance, not approval" wording — 2026-12-18 Claude Opus
 - [ ] KM-05 `S2` Chat UI (web + app) with mic: Sarvam STT in, optional Sarvam TTS out
   - Web chat and API verified — 2026-12-18 Codex. Android and Sarvam STT/TTS integration remain.
-- [ ] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India (in progress: Codex)
+- [x] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India — 2026-12-18 Codex
 - [ ] KM-07 `S3` WhatsApp notices on assignment and re-route; close interest on dealer win or loss
 - [ ] KM-08 `S2` Retrieval tests: no foreign-dealer chunks, no expired offers; KM eval cases
 - [x] KM-09 `S2` Tractor catalogue covers all major brands sold in India — 2026-12-18 Claude

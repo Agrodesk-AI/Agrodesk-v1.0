@@ -160,7 +160,8 @@
     "referral": "रेफ़रल",
     "oem": "कंपनी से",
     "other": "अन्य",
-    "agrodesk_guide": "Agrodesk Guide"
+    "agrodesk_guide": "Agrodesk Guide",
+    "kisan_mitra": "किसान मित्र"
   },
   "score": {
     "hot": "हॉट",
@@ -260,6 +261,16 @@
     "community": "समुदाय"
   },
   "farm": {
+    "chatShareTitle": "अपनी जानकारी डीलर को दें?",
+    "chatShareModel": "ट्रैक्टर: {model}",
+    "chatShareAgree": "जानकारी दें और डीलर खोजें",
+    "chatShareLater": "अभी नहीं",
+    "chatSharing": "साझा कर रहे हैं…",
+    "chatWaitlist": "अभी कोई उपयुक्त डीलर उपलब्ध नहीं है। आपका अनुरोध सहेज लिया गया है।",
+    "chatSharedWith": "आपका अनुरोध {dealer} को भेज दिया गया है।",
+    "chatRequestSaved": "आपका अनुरोध सहेज लिया गया है।",
+    "chatConsentError": "अनुरोध साझा नहीं हो पाया। फिर कोशिश करें।",
+    "chatConsentChanged": "सहमति की शर्तें बदल गई हैं। उन्हें देखने के लिए दोबारा पूछें।",
     "chatMessages": "चैट संदेश",
     "chatHello": "ट्रैक्टर मॉडल, खेती या सब्सिडी योजनाओं के बारे में पूछें।",
     "chatInput": "अपना सवाल लिखें",

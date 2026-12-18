@@ -4,9 +4,13 @@ import { Mic, MicOff, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { apiJson } from "@/lib/api";
+import { ApiError, apiJson } from "@/lib/api";
 import {
+  FARMER_CHAT_CONSENT_PATH,
   FARMER_CHAT_PATH,
+  type FarmerChatConsentRequest,
+  type FarmerChatConsentResponse,
+  type FarmerChatInterest,
   type FarmerChatRequest,
   type FarmerChatResponse,
   type FarmerChatTurn,
@@ -37,15 +41,19 @@ function recognitionClass() {
 
 export default function ChatPage() {
   const t = useTranslations("farm");
+  const buy = useTranslations("buy");
   const locale = useLocale();
   const [farmerLanguage, setFarmerLanguage] = useState<string>();
   const language = farmerLanguage ?? locale;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
+  const [offer, setOffer] = useState<FarmerChatInterest>();
+  const [sharing, setSharing] = useState(false);
+  const [routingResult, setRoutingResult] = useState<FarmerChatConsentResponse>();
   const [hasMic, setHasMic] = useState(false);
   const [listening, setListening] = useState(false);
-  const [error, setError] = useState<"chatSendError" | "chatOffline" | "chatMicError">();
+  const [error, setError] = useState<"chatSendError" | "chatOffline" | "chatMicError" | "chatConsentError" | "chatConsentChanged">();
   const log = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<BrowserRecognition>(null);
@@ -115,6 +123,10 @@ export default function ChatPage() {
     setPending(true);
     try {
       const answer = await apiJson.post<FarmerChatResponse>(FARMER_CHAT_PATH, request);
+      if (answer.buying_interest) {
+        setOffer(answer.buying_interest);
+        setRoutingResult(undefined);
+      }
       setMessages([...thread, {
         role: "assistant", text: answer.reply, sources: answer.sources, audio_url: answer.audio_url,
       }]);
@@ -125,6 +137,32 @@ export default function ChatPage() {
     } finally {
       sending.current = false;
       setPending(false);
+    }
+  }
+
+  async function shareInterest() {
+    if (!offer || sharing) return;
+    setSharing(true);
+    setError(undefined);
+    const url = FARMER_CHAT_CONSENT_PATH.replace("{interest_id}", encodeURIComponent(offer.id));
+    const request: FarmerChatConsentRequest = {
+      consent_granted: true,
+      consent_version: offer.consent_version,
+      consent_language: offer.consent_language,
+    };
+    try {
+      const result = await apiJson.post<FarmerChatConsentResponse>(url, request);
+      setRoutingResult(result);
+      setOffer(undefined);
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.code === "stale_consent_text") {
+        setOffer(undefined);
+        setError("chatConsentChanged");
+      } else {
+        setError("chatConsentError");
+      }
+    } finally {
+      setSharing(false);
     }
   }
 
@@ -174,6 +212,34 @@ export default function ChatPage() {
         {pending && <p className="text-sm text-muted">{t("chatThinking")}</p>}
       </div>
 
+      {offer && (
+        <section
+          aria-labelledby="chat-consent-title"
+          className="space-y-2 rounded-lg border border-border bg-surface p-3"
+          data-testid="chat-buying-consent"
+        >
+          <h2 className="font-semibold" id="chat-consent-title">{t("chatShareTitle")}</h2>
+          <p className="text-sm text-text">{t("chatShareModel", { model: offer.model })} · {buy(`timeline.${offer.timeline}`)}</p>
+          <p className="text-sm text-muted" lang={offer.consent_language}>{offer.consent_text}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={sharing} onClick={shareInterest} type="button" size="lg">
+              {t(sharing ? "chatSharing" : "chatShareAgree")}
+            </Button>
+            <Button disabled={sharing} onClick={() => setOffer(undefined)} type="button" size="lg" variant="outline">
+              {t("chatShareLater")}
+            </Button>
+          </div>
+        </section>
+      )}
+      {routingResult && (
+        <p className="rounded-lg border border-border bg-surface p-3 text-sm" role="status">
+          {routingResult.status === "waitlist"
+            ? t("chatWaitlist")
+            : routingResult.dealer_name
+              ? t("chatSharedWith", { dealer: routingResult.dealer_name })
+              : t("chatRequestSaved")}
+        </p>
+      )}
       <form className="space-y-2" onSubmit={send}>
         <div className="flex items-end gap-2">
           <textarea

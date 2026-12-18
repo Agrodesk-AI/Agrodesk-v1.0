@@ -10,8 +10,8 @@ export type Stage =
   | "negotiation"
   | "won"
   | "lost";
-// agrodesk_guide = routed from a farmer's consented buying interest; never set by hand.
-export type Source = "facebook" | "walk_in" | "referral" | "oem" | "other" | "agrodesk_guide";
+// Routed lead sources are assigned by the server after farmer consent.
+export type Source = "facebook" | "walk_in" | "referral" | "oem" | "other" | "agrodesk_guide" | "kisan_mitra";
 export type Score = "hot" | "warm" | "dead";
 export type TaskStatus = "pending" | "done" | "skipped";
 export type Outcome =
