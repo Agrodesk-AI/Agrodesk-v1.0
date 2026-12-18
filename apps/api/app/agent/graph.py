@@ -1,4 +1,4 @@
-"""Mitra's LangGraph: load_context → guard_input → retrieve → draft → guard_output → respond.
+"""Riva's LangGraph: load_context → guard_input → retrieve → draft → guard_output → respond.
 
 Nodes are plain async functions; the LLM is only called from `draft`. Routing is deterministic.
 Any guard trip, invalid output or low confidence goes to `handoff`, which never stays silent:

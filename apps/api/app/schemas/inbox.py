@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-Author = Literal["customer", "mitra", "staff", "system"]
+Author = Literal["customer", "riva", "staff", "system"]
 
 
 class LastMessage(BaseModel):

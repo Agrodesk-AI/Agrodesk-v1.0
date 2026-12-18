@@ -96,7 +96,7 @@ async def test_happy_path_replies_via_outbox(client):
     assert res["outcome"] == "replied"
 
     [run] = await _fetch(AgentRun, trigger_message_id=mid)
-    assert run.outcome == "replied" and run.prompt_version == "mitra-v1"
+    assert run.outcome == "replied" and run.prompt_version == "riva-v1"
     assert run.tokens_in > 0 and run.trace[0] == "load_context" and run.trace[-1] == "respond"
 
     [row] = await _fetch(OutboxItem)
@@ -277,7 +277,7 @@ async def test_cross_tenant_agent_runs_isolated(client):
 
 
 @pytest.mark.asyncio
-async def test_mitra_appends_stock_suggestions(client):
+async def test_riva_appends_stock_suggestions(client):
     dealer_id = await _setup()
     llm_reply = {**GOOD, "model_interest": "Mahindra 575 DI", "buying_timeline": "now"}
     get_llm_provider().script(llm_reply)

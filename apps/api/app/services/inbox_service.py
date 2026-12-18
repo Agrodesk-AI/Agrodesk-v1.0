@@ -1,12 +1,12 @@
-"""Mitra handoff inbox: WhatsApp threads for staff, human takeover / resume, staff replies.
+"""Riva handoff inbox: WhatsApp threads for staff, human takeover / resume, staff replies.
 
-Ownership lives on the customer's latest open lead (`leads.needs_human`), the same lead Mitra
-reads in `load_context`. While it is true Mitra records `skipped/human_owned` and stays silent.
-Staff replies go through the outbox like Mitra's, so opt-out and the 24 h window are enforced
+Ownership lives on the customer's latest open lead (`leads.needs_human`), the same lead Riva
+reads in `load_context`. While it is true Riva records `skipped/human_owned` and stays silent.
+Staff replies go through the outbox like Riva's, so opt-out and the 24 h window are enforced
 in one place; the API also checks both up front so staff get an immediate, clear error.
 
 Authorship of outbound messages is read from the idempotency key the outbox copies onto the
-message row: `agent:<message_id>` = Mitra, `staff:<user_id>:<client_key>` = a staff member.
+message row: `agent:<message_id>` = Riva, `staff:<user_id>:<client_key>` = a staff member.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def author_of(m: Message) -> tuple[str, UUID | None]:
         return "customer", None
     key = m.idempotency_key or ""
     if key.startswith("agent:"):
-        return "mitra", None
+        return "riva", None
     if key.startswith("staff:"):
         try:
             return "staff", UUID(key.split(":")[1])
@@ -68,7 +68,7 @@ def window(conv: Conversation | None, now: datetime) -> tuple[bool, datetime | N
 
 
 async def open_lead(s: AsyncSession, customer_id: UUID) -> Lead | None:
-    """Same rule as Mitra's `ensure_lead`: the customer's latest open lead."""
+    """Same rule as Riva's `ensure_lead`: the customer's latest open lead."""
     return await s.scalar(
         select(Lead)
         .where(Lead.customer_id == customer_id, Lead.stage.notin_(CLOSED_STAGES))
@@ -328,7 +328,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
             {
                 "id": o.id,
                 "kind": "outbox",
-                "author": "mitra" if o.idempotency_key.startswith("agent:") else "staff",
+                "author": "riva" if o.idempotency_key.startswith("agent:") else "staff",
                 "staff_name": names.get(uid) if uid else None,
                 "text": (o.payload or {}).get("body", ""),
                 "status": "queued" if o.status in ("pending", "failed") else o.status,
@@ -414,7 +414,7 @@ async def reply(
 
     lead = await open_lead(s, customer_id)
     if lead is not None:
-        # A human answering owns the chat: Mitra must not talk over them.
+        # A human answering owns the chat: Riva must not talk over them.
         if not lead.needs_human:
             lead.needs_human = True
             await _event(s, lead, "human_takeover", user_id, now, via="reply")

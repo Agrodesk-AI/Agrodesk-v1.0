@@ -424,8 +424,8 @@ export interface StockSummary {
   sold_value_this_month: string;
 }
 
-// ---- Mitra handoff inbox ----
-export type InboxAuthor = "customer" | "mitra" | "staff" | "system";
+// ---- Riva handoff inbox ----
+export type InboxAuthor = "customer" | "riva" | "staff" | "system";
 
 export interface AgentRunBrief {
   outcome: string;

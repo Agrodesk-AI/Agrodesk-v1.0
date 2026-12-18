@@ -61,7 +61,7 @@ class StaffRow(BaseModel):
 
 
 class AttentionOut(BaseModel):
-    handoffs: int  # WhatsApp chats Mitra handed to staff
+    handoffs: int  # WhatsApp chats Riva handed to staff
     aged_stock: int  # used stock 90+ days
     stock_opens_24h: int  # stock share links opened in the last 24 h
     jobs_ready: int  # workshop jobs ready for pickup

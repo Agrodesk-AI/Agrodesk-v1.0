@@ -1,4 +1,4 @@
-"""Mitra handoff inbox: list, thread + "why this reply", staff reply, take over / resume."""
+"""Riva handoff inbox: list, thread + "why this reply", staff reply, take over / resume."""
 
 import pytest
 from packages.channels.whatsapp.factory import reset_provider
@@ -117,7 +117,7 @@ async def test_staff_reply_queues_closes_task_and_is_idempotent(client):
 
 
 @pytest.mark.asyncio
-async def test_resume_lets_mitra_answer_and_reply_takes_over_again(client):
+async def test_resume_lets_riva_answer_and_reply_takes_over_again(client):
     w = await _world(client)
     lead = await _handoff(client)
 
@@ -131,7 +131,7 @@ async def test_resume_lets_mitra_answer_and_reply_takes_over_again(client):
     m2 = await _inbound(client, "Which 50 HP models do you have?", msg_id="i2")
     assert (await agent_service.run_for_message(m2))["outcome"] == "replied"
 
-    # A staff reply takes the chat back; Mitra goes quiet again.
+    # A staff reply takes the chat back; Riva goes quiet again.
     r = await client.post(
         f"/v1/inbox/{lead.customer_id}/reply",
         headers=w["h"],
@@ -148,7 +148,7 @@ async def test_resume_lets_mitra_answer_and_reply_takes_over_again(client):
 
 
 @pytest.mark.asyncio
-async def test_take_over_silences_mitra(client):
+async def test_take_over_silences_riva(client):
     w = await _world(client)
     get_llm_provider().script(GOOD)
     m1 = await _inbound(client, "Tell me about the 50 HP", msg_id="i4")

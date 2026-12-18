@@ -1,4 +1,4 @@
-"""Runs Mitra for one inbound message. One transaction: the AgentRun row, any lead/task
+"""Runs Riva for one inbound message. One transaction: the AgentRun row, any lead/task
 changes and the outbox reply commit together or not at all."""
 
 from __future__ import annotations

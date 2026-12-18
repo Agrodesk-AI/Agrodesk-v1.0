@@ -1,4 +1,4 @@
-"""Mitra agent: agent_runs, leads.needs_human, dealers.agent_enabled
+"""Riva agent: agent_runs, leads.needs_human, dealers.agent_enabled
 
 Revision ID: 0015
 Revises: 0014

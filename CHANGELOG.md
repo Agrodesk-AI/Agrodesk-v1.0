@@ -10,6 +10,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Legal disclaimer on the rental browse page (en/hi/mr).
 - Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
 - Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
+- Dealer agent renamed from Mitra to Riva across code, prompts, UI, i18n (en/hi/mr), and tests. Prompt version bumped to riva-v1.
 - WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
 - Kisan Mitra chat placeholder page at /farm/chat.
 - Subsidy KB: 5 central schemes + 4 Maharashtra state schemes with sources and dates. Template for adding states.

@@ -1,4 +1,4 @@
-"""Mitra guards. Code, not prompt text: they run whether or not the LLM behaves."""
+"""Riva guards. Code, not prompt text: they run whether or not the LLM behaves."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ _INJECTION = re.compile(
     re.IGNORECASE,
 )
 
-# Output: things Mitra must never say.
+# Output: things Riva must never say.
 _OUTPUT_RULES: list[tuple[str, re.Pattern[str]]] = [
     (
         "price_promise",

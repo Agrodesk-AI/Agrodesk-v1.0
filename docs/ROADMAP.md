@@ -76,7 +76,7 @@ Built: Mitra LangGraph agent with guardrails, handoff, stock suggestions, staff 
 
 - [ ] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS)
 - [ ] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback
-- [ ] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval)
+- [x] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval) — 2026-12-18 Claude
 - [ ] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass
 - [ ] AGT-05 `S3` Munshi answers owner questions ("what is overdue")
 - [ ] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap)
