@@ -155,6 +155,8 @@ export default function RentPage() {
           loadBookings();
         }}
       />
+
+      <p className="text-xs text-muted-foreground leading-relaxed">{t("disclaimer")}</p>
     </div>
   );
 }

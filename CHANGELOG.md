@@ -5,6 +5,13 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.
+- Rental host verification: admin can verify equipment listings, verified badge shown to renters.
+- Legal disclaimer on the rental browse page (en/hi/mr).
+- Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
+- Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
+- WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
+- Kisan Mitra chat placeholder page at /farm/chat.
 - Team and agent workflow: AGENTS.md, docs/ROADMAP.md, docs/PROGRESS.md, docs/DECISIONS.md, docs/worklog/.
 
 ### Changed

@@ -1,6 +1,6 @@
 """Rental exchange endpoints (farmer-only, plus admin dispute resolution)."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -322,6 +322,20 @@ async def admin_bookings(
             }
         )
     return out
+
+
+@admin_router.post("/listings/{listing_id}/verify")
+async def verify_listing(
+    listing_id: UUID,
+    _: dict = Depends(require_role("platform_admin")),
+    s: AsyncSession = Depends(get_session_platform),
+) -> dict:
+    row = await s.get(EquipmentListing, listing_id)
+    if row is None:
+        raise HTTPException(404, "not_found")
+    row.verified_at = row.verified_at or datetime.now(UTC)
+    await s.flush()
+    return {"id": str(row.id), "verified_at": row.verified_at.isoformat()}
 
 
 @admin_router.post("/bookings/{booking_id}/resolve")

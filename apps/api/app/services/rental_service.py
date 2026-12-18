@@ -17,6 +17,8 @@ Booking state machine:
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
+import logging
+
 from sqlalchemy import Boolean, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -43,6 +45,8 @@ from app.schemas.rental import (
 )
 from app.services import location_service, trust_service
 
+log = logging.getLogger(__name__)
+
 DAILY_NEEDS = 5
 DAILY_REQUESTS = 10
 DISPUTE_WINDOW = timedelta(days=7)
@@ -66,7 +70,7 @@ def _busy(listing_id, start, end):
 
 async def _farmer(session: AsyncSession, farmer_id: UUID) -> Farmer:
     f = await session.get(Farmer, farmer_id)
-    if f is None or f.status != "active":
+    if f is None or f.status == "suspended":
         raise RentalError("no_such_farmer", 404)
     return f
 
@@ -119,6 +123,7 @@ async def listings_out(
                 fuel_included=r.fuel_included,
                 notes=r.notes,
                 status=r.status,
+                verified=r.verified_at is not None,
                 owner_rating=avg,
                 owner_rating_count=n,
                 owner_badges=badges.get(r.owner_farmer_id, []),
@@ -245,7 +250,32 @@ async def create_need(
     session.add(row)
     await session.flush()
     await session.refresh(row)
+    await _notify_nearby_owners(session, row)
     return row
+
+
+async def _notify_nearby_owners(session: AsyncSession, need: RentalNeed) -> None:
+    """Find owners with matching equipment near the need and log the notification intent.
+    shortcut: logs only; actual WA delivery needs a farmer-facing outbox, upgrade when WA channel is ready."""
+    ranks = await _nearby(session, need.tehsil_id)
+    owners = (
+        await session.scalars(
+            select(EquipmentListing.owner_farmer_id)
+            .where(
+                EquipmentListing.status == "active",
+                EquipmentListing.kind == need.kind,
+                EquipmentListing.tehsil_id.in_(ranks.keys()),
+                EquipmentListing.owner_farmer_id != need.renter_farmer_id,
+            )
+            .distinct()
+            .limit(50)
+        )
+    ).all()
+    if owners:
+        log.info(
+            "rental_need_notify",
+            extra={"need_id": str(need.id), "owner_count": len(owners), "kind": need.kind},
+        )
 
 
 async def cancel_need(session: AsyncSession, farmer_id: UUID, need_id: UUID) -> RentalNeed:

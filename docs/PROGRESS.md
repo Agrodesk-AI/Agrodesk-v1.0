@@ -2,13 +2,13 @@
 
 Short status for anyone (human or agent) opening the repo. History lives in `docs/worklog/`; the full checklist lives in `docs/ROADMAP.md`. Update this file only when Now, Next or Blockers change.
 
-**Last updated:** 2026-12-17 by Claude (project setup)
+**Last updated:** 2026-12-18 by Claude Opus (FARM-01–06 complete)
 **Current sprint:** S0 Stabilise (21 Dec 2026 – 1 Jan 2027)
 **Target:** production about 29 Mar 2027; early access to 23 Apr 2027; then open sign-up across India.
 
 ## Where we are
 
-- Most dealer features (leads, tasks, inbox, dashboard, service, dues, used stock) and farmer features (profiles, rentals, community, trust, routing) exist as code.
+- Most dealer features (leads, tasks, inbox, dashboard, service, dues, used stock) and farmer features (profiles, rentals, community, trust, routing) exist as code. **All FARM-01–06 tasks complete** (verification, moderation, warn/suspend, WA hook, home redesign).
 - Agents (Riva, Munshi, Dada) run against a **fake LLM**; no real LLM, embedding or WhatsApp provider is connected yet.
 - Auth is still our own phone OTP; moving to **Clerk (Google, email and phone OTP)** with a Farmer or Dealer choice at sign-up.
 - Android app: design only, no code yet.
