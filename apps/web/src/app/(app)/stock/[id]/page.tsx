@@ -194,7 +194,7 @@ export default function StockDetail() {
       </Link>
 
       <Card className="space-y-2 p-2">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/5">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-subtle">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mediaUrl(photo.url)} alt="" className="h-full w-full object-contain" data-testid="main-photo" />

@@ -85,7 +85,7 @@ export function AreasSection() {
         </div>
 
         {areas.length === 0 ? (
-          <p className="rounded-xl bg-black/5 p-2 text-sm">{t("noAreas")}</p>
+          <p className="rounded-xl bg-subtle p-2 text-sm">{t("noAreas")}</p>
         ) : (
           <ul className="divide-y divide-border" data-testid="area-list">
             {areas.map((a) => (

@@ -401,3 +401,8 @@
 - Detect explicit buying intent, a supported timeline, and an unambiguous public catalogue model before creating a draft under the farmer’s RLS context. A draft contains structured model and timeline fields and does not transfer chat text, contact data, or dealer candidates.
 - A separate idempotent consent action validates the caller’s ownership and the consent text version. It records the presented text and then uses the existing verified-dealer location and brand ranking. Kisan Mitra leads use `kisan_mitra` and follow the existing routed-lead SLA.
 - A request with no match stays on the existing waitlist. Revision 0030’s downgrade explicitly stops if unconsented interests exist because the earlier schema cannot represent them.
+
+
+## 2026-12-18 — DWEB-01 dealer appearance
+
+The dealer shell owns a dark-default appearance backed by semantic CSS variables. The browser stores the dealer appearance choice. The public and farmer surfaces use the base palette, and workshop print output uses the light palette.

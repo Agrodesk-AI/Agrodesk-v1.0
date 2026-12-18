@@ -1,20 +1,33 @@
 import type { Config } from "tailwindcss";
 
+const color = (token: string) => `rgb(var(--${token}) / <alpha-value>)`;
+const tone = (token: string) => ({
+  DEFAULT: color(token),
+  fg: color(`${token}-foreground`),
+  foreground: color(`${token}-foreground`),
+});
+
 const config: Config = {
   darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#FAFAF7",
-        surface: "#FFFFFF",
-        text: "#1A1A1A",
-        muted: "#6B7280",
-        border: "#E5E7EB",
-        primary: { DEFAULT: "#1F4D2B", fg: "#FFFFFF" },
-        secondary: { DEFAULT: "#97BC62", fg: "#1A1A1A" },
-        accent: { DEFAULT: "#F2A900", fg: "#1A1A1A" },
-        danger: { DEFAULT: "#C0392B", fg: "#FFFFFF" },
+        background: color("background"),
+        foreground: color("foreground"),
+        card: color("card"),
+        bg: color("background"),
+        surface: color("card"),
+        text: color("foreground"),
+        muted: color("muted-foreground"),
+        subtle: color("muted"),
+        border: color("border"),
+        overlay: color("overlay"),
+        primary: tone("primary"),
+        secondary: tone("secondary"),
+        accent: tone("accent"),
+        destructive: tone("destructive"),
+        danger: tone("destructive"),
       },
       fontFamily: {
         sans: ["var(--font-noto)", "system-ui", "sans-serif"],

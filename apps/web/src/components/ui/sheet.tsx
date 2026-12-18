@@ -23,7 +23,7 @@ export function Sheet({ open, onOpenChange, title, children }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center">
       <div
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-overlay/55"
         onClick={() => onOpenChange(false)}
         aria-hidden
       />
@@ -32,7 +32,7 @@ export function Sheet({ open, onOpenChange, title, children }: Props) {
           <h3 className="text-lg font-semibold">{title}</h3>
           <button
             onClick={() => onOpenChange(false)}
-            className="rounded-full p-2 hover:bg-black/5"
+            className="rounded-full p-2 hover:bg-subtle"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

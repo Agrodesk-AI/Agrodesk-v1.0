@@ -90,7 +90,7 @@ function DeliverSheet({
         <label className="block space-y-1">
           <span className="text-xs text-muted">{t("finalBill")}</span>
           <Input inputMode="decimal" value={bill} data-testid="deliver-bill" readOnly={fromLines}
-            className={fromLines ? "bg-black/5" : undefined}
+            className={fromLines ? "bg-subtle" : undefined}
             onChange={(e) => setBill(e.target.value.replace(/[^\d.]/g, ""))} />
           {fromLines && <span className="text-xs text-muted">{jc("billFromLines")}</span>}
         </label>
@@ -219,7 +219,7 @@ export default function JobDetail() {
             <Button variant="outline" size="sm"><Phone className="h-4 w-4" /> {t("call")}</Button>
           </a>
         </div>
-        <p className="rounded-xl bg-black/5 p-3 text-sm">{job.complaint}</p>
+        <p className="rounded-xl bg-subtle p-3 text-sm">{job.complaint}</p>
         {job.work_done && <p className="text-sm"><span className="text-muted">{t("workDone")}: </span>{job.work_done}</p>}
       </Card>
 

@@ -269,7 +269,7 @@ export function LeadStockFits({ lead, onLeadChange }: { lead: Lead; onLeadChange
         {rows.map((r) => (
           <Card key={r.stock_id} className="space-y-2 p-3" data-testid="fit-row">
             <Link href={`/stock/${r.stock_id}`} className="flex gap-3">
-              <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-black/5">
+              <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-subtle">
                 {r.cover_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={mediaUrl(r.cover_url)} alt="" className="h-full w-full object-cover" loading="lazy" />

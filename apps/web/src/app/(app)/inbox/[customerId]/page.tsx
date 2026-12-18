@@ -36,7 +36,7 @@ function RunNote({ run }: { run: AgentRunDetail }) {
         <div className="mt-1 space-y-1 rounded-lg border border-border bg-surface p-2" data-testid="run-detail">
           <ol className="flex flex-wrap gap-1">
             {run.trace.map((step, i) => (
-              <li key={i} className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[11px]">{step}</li>
+              <li key={i} className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[11px]">{step}</li>
             ))}
           </ol>
           <p>
@@ -118,7 +118,7 @@ function Bubble({ item }: { item: InboxItem }) {
             !mine && "rounded-bl-sm bg-surface border border-border",
             item.author === "riva" && "rounded-br-sm bg-primary/10",
             item.author === "staff" && "rounded-br-sm bg-secondary/25",
-            item.author === "system" && "rounded-br-sm bg-black/5 text-muted",
+            item.author === "system" && "rounded-br-sm bg-subtle text-muted",
           )}
         >
           <MediaBlock item={item} />
@@ -301,7 +301,7 @@ export default function InboxThreadPage() {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/5 p-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-subtle p-2">
           <p className="flex items-center gap-1.5 text-sm" data-testid="owner-state">
             {th.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <Bot className="h-4 w-4 text-primary" />}
             {!th.agent_enabled ? t("agentOff") : th.needs_human ? t("youOwn") : t("rivaOwns")}
@@ -340,7 +340,7 @@ export default function InboxThreadPage() {
                     .filter((u) => u.active && (u.role === "owner" || u.role === "sales"))
                     .map((u) => (
                       <button key={u.id} type="button"
-                        className="w-full rounded-lg px-3 py-1.5 text-left text-sm hover:bg-black/5"
+                        className="w-full rounded-lg px-3 py-1.5 text-left text-sm hover:bg-subtle"
                         onClick={() => assignTo(u.id)}>
                         {u.name}
                         <span className="ml-1 text-xs text-muted">({u.role})</span>

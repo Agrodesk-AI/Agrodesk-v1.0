@@ -3,6 +3,7 @@
     "name": "Agrodesk"
   },
   "nav": {
+    "darkMode": "Dark mode",
     "today": "Today",
     "leads": "Leads",
     "add": "Add",

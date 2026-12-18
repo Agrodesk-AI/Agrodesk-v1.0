@@ -10,14 +10,17 @@ import {
   LayoutDashboard,
   List,
   MessagesSquare,
+  Moon,
   Package,
   Plus,
   Settings,
+  Sun,
   Tractor,
   User,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { apiJson } from "@/lib/api";
 import { INBOX_CHANGED } from "@/lib/inbox";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
@@ -63,6 +66,8 @@ const allNavItems: NavItem[] = [
 ];
 
 const MOBILE_SLOTS = 5;
+const THEME_KEY = "agrodesk.dealerTheme";
+type DealerTheme = "dark" | "light";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -70,6 +75,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const nav = useTranslations("nav");
   const [principal, setPrincipal] = useState<Principal | null | undefined>(undefined);
   const [handoffs, setHandoffs] = useState(0);
+  const [theme, setTheme] = useState<DealerTheme>("dark");
+
+  useEffect(() => {
+    if (localStorage.getItem(THEME_KEY) === "light") setTheme("light");
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.dealerTheme = theme;
+    return () => { delete document.documentElement.dataset.dealerTheme; };
+  }, [theme]);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    setTheme(next);
+  }
 
   useEffect(() => {
     const p = decodePrincipal(authStore.access);
@@ -106,7 +127,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [role, pathname]);
 
   if (principal === undefined) {
-    return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
+    return <div data-dealer-theme={theme} className="flex h-dvh items-center justify-center bg-background text-muted">…</div>;
   }
 
   const navItems = allNavItems.filter((n) => !n.roles || n.roles.includes(principal?.role ?? ""));
@@ -117,17 +138,34 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const mobileItems =
     navItems.length > MOBILE_SLOTS ? navItems.filter((n) => !n.secondary) : navItems;
 
+  const themeControl = (
+    <Button
+      aria-label={nav("darkMode")}
+      aria-pressed={theme === "dark"}
+      className="h-12 w-12 p-0 md:h-10 md:w-10"
+      onClick={toggleTheme}
+      title={nav("darkMode")}
+      type="button"
+      variant="outline"
+    >
+      {theme === "dark" ? <Sun aria-hidden className="h-5 w-5" /> : <Moon aria-hidden className="h-5 w-5" />}
+    </Button>
+  );
+
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-5xl pb-20 md:flex md:gap-6 md:pb-6">
+    <div data-dealer-theme={theme} className="mx-auto min-h-dvh w-full max-w-5xl bg-background text-foreground pb-20 md:flex md:gap-6 md:pb-6">
       <aside className="hidden md:block md:w-56 md:py-6 print:hidden">
-        <div className="mb-6 px-3 text-lg font-semibold">Agrodesk</div>
+        <div className="mb-6 flex items-center justify-between gap-2 px-3">
+          <span className="text-lg font-semibold">Agrodesk</span>
+          {themeControl}
+        </div>
         <nav className="space-y-1">
           {navItems.map(({ href, key, Icon }) => (
             <Link
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-black/5",
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-subtle",
                 isActive(href) && "bg-primary/10 text-primary",
               )}
             >
@@ -137,7 +175,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 px-4 pt-4 md:px-0 md:pt-6">{children}</main>
+      <main className="min-w-0 flex-1 px-4 pt-4 md:px-0 md:pt-6">
+        <div className="mb-2 flex justify-end md:hidden print:hidden">{themeControl}</div>
+        {children}
+      </main>
       <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden print:hidden">
         {mobileItems.map(({ href, key, Icon, primary }) => {
           const active = isActive(href);
@@ -180,7 +221,7 @@ function CountBadge({ n, className }: { n: number; className?: string }) {
     <span
       data-testid="inbox-badge"
       className={cn(
-        "min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-5 text-white",
+        "min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-5 text-accent-fg",
         className,
       )}
     >

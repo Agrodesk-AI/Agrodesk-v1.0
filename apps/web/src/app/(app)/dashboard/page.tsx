@@ -55,7 +55,7 @@ function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
           title={`${stage(r.stage)}: ${r.count}`}
         >
           <span className="truncate text-muted">{stage(r.stage)}</span>
-          <span className="h-3 rounded-r bg-black/5">
+          <span className="h-3 rounded-r bg-subtle">
             <span
               className="block h-3 rounded-r bg-primary"
               style={{ width: r.count ? `${Math.max(4, (r.count / max) * 100)}%` : 0 }}
@@ -107,7 +107,7 @@ function FunnelCard() {
               <li key={s.stage}
                 className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
                 <span className="truncate text-muted">{stage(s.stage)}</span>
-                <span className="h-3 rounded-r bg-black/5">
+                <span className="h-3 rounded-r bg-subtle">
                   <span className="block h-3 rounded-r bg-primary"
                     style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
                 </span>
@@ -176,7 +176,7 @@ function SourceCard() {
               <li key={s.source}
                 className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
                 <span className="truncate text-muted">{source(s.source)}</span>
-                <span className="h-3 rounded-r bg-black/5">
+                <span className="h-3 rounded-r bg-subtle">
                   <span className="block h-3 rounded-r bg-primary"
                     style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
                 </span>
@@ -339,7 +339,7 @@ function BriefCard() {
       </div>
       {showPreview && preview && (
         <pre
-          className="whitespace-pre-wrap rounded-xl bg-[#dcf8c6] p-3 font-sans text-sm text-black"
+          className="whitespace-pre-wrap rounded-xl bg-primary/15 p-3 font-sans text-sm text-foreground"
           data-testid="brief-preview"
         >
           {preview.text}
@@ -495,7 +495,7 @@ export default function DashboardPage() {
               <li key={g.lead_id}>
                 <Link
                   href={`/leads/${g.lead_id}`}
-                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-subtle"
                 >
                   <span>
                     {g.customer_name}
@@ -522,7 +522,7 @@ export default function DashboardPage() {
               <li key={o.lead_id}>
                 <Link
                   href={`/leads/${o.lead_id}`}
-                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-black/5"
+                  className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-subtle"
                 >
                   <span className="min-w-0">
                     <span className="block truncate">

@@ -114,7 +114,7 @@ export default function LeadDetail() {
 
       <Link href={`/inbox/${lead.customer_id}`} data-testid="lead-chat-link"
         className={`mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm ${
-          lead.needs_human ? "border-accent bg-accent/10" : "border-border hover:bg-black/5"}`}>
+          lead.needs_human ? "border-accent bg-accent/10" : "border-border hover:bg-subtle"}`}>
         <span className="flex items-center gap-2">
           {lead.needs_human ? <Hand className="h-4 w-4 text-accent" /> : <MessagesSquare className="h-4 w-4" />}
           {lead.needs_human ? t("rivaHandedOff") : t("whatsappChat")}

@@ -2,10 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --background: 250 250 247;
+  --foreground: 26 26 26;
+  --card: 255 255 255;
+  --muted: 239 241 235;
+  --muted-foreground: 91 102 95;
+  --border: 210 217 210;
+  --primary: 31 77 43;
+  --primary-foreground: 255 255 255;
+  --secondary: 151 188 98;
+  --secondary-foreground: 26 26 26;
+  --accent: 135 81 0;
+  --accent-foreground: 255 255 255;
+  --destructive: 173 46 37;
+  --destructive-foreground: 255 255 255;
+  --overlay: 0 0 0;
+}
+
+@media screen {
+  [data-dealer-theme="dark"] {
+    color-scheme: dark;
+    --background: 17 24 20;
+    --foreground: 235 242 236;
+    --card: 27 39 32;
+    --muted: 37 52 43;
+    --muted-foreground: 169 185 173;
+    --border: 59 78 66;
+    --primary: 155 209 168;
+    --primary-foreground: 16 43 27;
+    --secondary: 66 105 80;
+    --secondary-foreground: 235 242 236;
+    --accent: 240 190 104;
+    --accent-foreground: 44 29 8;
+    --destructive: 250 159 150;
+    --destructive-foreground: 65 19 17;
+  }
+}
+
+@media print {
+  :root {
+    --background: 255 255 255;
+    --foreground: 0 0 0;
+  }
+}
+
 html,
 body {
-  background: theme(colors.bg);
-  color: theme(colors.text);
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
   -webkit-font-smoothing: antialiased;
 }
 

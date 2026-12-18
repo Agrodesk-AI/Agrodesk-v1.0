@@ -58,9 +58,9 @@ export default function JobCardPage() {
         </div>
       </div>
 
-      <article className="mx-auto max-w-2xl space-y-4 rounded-xl border border-border bg-white p-5 text-sm text-black print:max-w-none print:rounded-none print:border-0 print:p-0"
+      <article className="mx-auto max-w-2xl space-y-4 rounded-xl border border-border bg-card p-5 text-sm text-foreground print:max-w-none print:rounded-none print:border-0 print:p-0"
         data-testid="job-card">
-        <header className="flex items-start justify-between gap-4 border-b border-black/20 pb-3">
+        <header className="flex items-start justify-between gap-4 border-b border-border pb-3">
           <div>
             <h1 className="text-lg font-bold">{card.dealer_name}</h1>
             {card.dealer_city && <p>{card.dealer_city}</p>}
@@ -75,23 +75,23 @@ export default function JobCardPage() {
 
         <section className="grid grid-cols-2 gap-3">
           <div>
-            <p className="text-xs uppercase text-black/60">{t("customer")}</p>
+            <p className="text-xs uppercase text-muted">{t("customer")}</p>
             <p className="font-medium">{j.customer_name}</p>
             <p>{fmtPhone(j.customer_phone)}</p>
           </div>
           <div>
-            <p className="text-xs uppercase text-black/60">{t("tractor")}</p>
+            <p className="text-xs uppercase text-muted">{t("tractor")}</p>
             <p className="font-medium">{j.tractor_model}</p>
             <p>{[j.registration_no, j.hour_meter != null && `${j.hour_meter} h`].filter(Boolean).join(" · ")}</p>
           </div>
         </section>
 
         <section>
-          <p className="text-xs uppercase text-black/60">{st("complaint")}</p>
+          <p className="text-xs uppercase text-muted">{st("complaint")}</p>
           <p>{j.complaint}</p>
           {j.work_done && (
             <>
-              <p className="mt-2 text-xs uppercase text-black/60">{st("workDone")}</p>
+              <p className="mt-2 text-xs uppercase text-muted">{st("workDone")}</p>
               <p>{j.work_done}</p>
             </>
           )}
@@ -100,7 +100,7 @@ export default function JobCardPage() {
         {lines.length > 0 && (
           <table className="w-full border-collapse" data-testid="card-lines">
             <thead>
-              <tr className="border-y border-black/20 text-left text-xs uppercase text-black/60">
+              <tr className="border-y border-border text-left text-xs uppercase text-muted">
                 <th className="py-1">{t("item")}</th>
                 <th className="py-1 text-right">{t("qty")}</th>
                 <th className="py-1 text-right">{t("unitPrice")}</th>
@@ -109,10 +109,10 @@ export default function JobCardPage() {
             </thead>
             <tbody>
               {lines.map((ln) => (
-                <tr key={ln.id} className="border-b border-black/10 align-top">
+                <tr key={ln.id} className="border-b border-border align-top">
                   <td className="py-1">
                     {ln.description}
-                    <span className="block text-xs text-black/60">
+                    <span className="block text-xs text-muted">
                       {t(`kind.${ln.kind}`)}{ln.part_no ? ` · ${ln.part_no}` : ""}
                     </span>
                   </td>
@@ -134,7 +134,7 @@ export default function JobCardPage() {
               )}
             </>
           )}
-          <p className="flex justify-between border-t border-black/20 pt-1 text-base font-bold">
+          <p className="flex justify-between border-t border-border pt-1 text-base font-bold">
             <span>{j.final_amount ? t("total") : t("estimateTotal")}</span><span className="tabular-nums">{fmtInr(bill)}</span>
           </p>
           {j.final_amount && (
@@ -148,7 +148,7 @@ export default function JobCardPage() {
         </section>
 
         {j.next_service_due_on && (
-          <p className="rounded bg-black/5 p-2 print:bg-transparent print:p-0">
+          <p className="rounded bg-subtle p-2 print:bg-transparent print:p-0">
             {t("nextServiceLine", {
               date: fmtDay(j.next_service_due_on),
               hours: j.next_service_due_hours ? ` / ${j.next_service_due_hours} h` : "",
@@ -156,11 +156,11 @@ export default function JobCardPage() {
           </p>
         )}
 
-        <footer className="grid grid-cols-2 gap-6 pt-8 text-xs text-black/60">
-          <p className="border-t border-black/30 pt-1">{t("customerSign")}</p>
-          <p className="border-t border-black/30 pt-1 text-right">{t("workshopSign")}</p>
+        <footer className="grid grid-cols-2 gap-6 pt-8 text-xs text-muted">
+          <p className="border-t border-border pt-1">{t("customerSign")}</p>
+          <p className="border-t border-border pt-1 text-right">{t("workshopSign")}</p>
         </footer>
-        <p className="text-center text-[10px] text-black/50">{t("notTaxInvoice")}</p>
+        <p className="text-center text-[10px] text-muted">{t("notTaxInvoice")}</p>
       </article>
     </div>
   );

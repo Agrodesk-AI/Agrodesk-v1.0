@@ -186,7 +186,7 @@ export function JobLines({ job, editable, onChange }: { job: ServiceJob; editabl
             </div>
           ))}
           {tot && (
-            <div className="space-y-1 bg-black/[.03] px-3 py-2 text-sm" data-testid="job-totals">
+            <div className="space-y-1 bg-subtle px-3 py-2 text-sm" data-testid="job-totals">
               {[["part", tot.parts], ["labour", tot.labour], ["other", tot.other]]
                 .filter(([, v]) => Number(v) > 0)
                 .map(([k, v]) => (

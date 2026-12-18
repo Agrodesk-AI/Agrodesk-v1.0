@@ -49,7 +49,7 @@ export function ProfileSwitcher() {
             onClick={() => switchTo(p.id)}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm",
-              isActive ? "border-primary bg-primary/10" : "border-border hover:bg-black/5",
+              isActive ? "border-primary bg-primary/10" : "border-border hover:bg-subtle",
             )}
           >
             <Icon className="h-5 w-5 shrink-0" />
@@ -66,7 +66,7 @@ export function ProfileSwitcher() {
       {!hasFarmer && (
         <button
           onClick={() => router.push("/onboarding")}
-          className="w-full rounded-xl border border-dashed border-border px-3 py-2 text-sm text-muted hover:bg-black/5"
+          className="w-full rounded-xl border border-dashed border-border px-3 py-2 text-sm text-muted hover:bg-subtle"
         >
           + {t("addFarmer")}
         </button>
