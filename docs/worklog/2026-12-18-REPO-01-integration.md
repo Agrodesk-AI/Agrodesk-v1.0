@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-18
 - **Who:** Codex
-- **Branch / PR:** `codex/repo-01-integration` / draft against `main`
+- **Branch / PR:** `codex/repo-01-integration` / [draft PR #14](https://github.com/Agrodesk-AI/Agrodesk-v1.0/pull/14)
 - **Status:** partly done
 
 ## What was done
