@@ -43,6 +43,7 @@ from app.models.rental import (
 from app.models.routing import BuyingInterest, FarmerConsent, LeadRoute
 from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLine
 from app.models.stock import LeadStockLink, StockPhoto, UsedStock
+from app.models.subsidy import SubsidyScheme
 from app.models.task import Task
 from app.models.trust import FarmerBadge, TrustFlag
 from app.models.user import User
@@ -96,6 +97,7 @@ __all__ = [
     "OutboxItem",
     "PartsInventory",
     "Task",
+    "SubsidyScheme",
     "TractorCatalogue",
     "User",
 ]

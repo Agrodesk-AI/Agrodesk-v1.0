@@ -264,7 +264,13 @@
     "kisanMitraTitle": "Kisan Mitra",
     "kisanMitraBody": "Ask about tractors, subsidies, or farming help",
     "suspended": "Your account is suspended. Contact support if you think this is a mistake.",
-    "warned": "You have a warning on your account."
+    "warned": "You have a warning on your account.",
+    "subsidyTitle": "Subsidy Guidance",
+    "subsidyDisclaimer": "This is general guidance, not an official approval. Contact your nearest agriculture office for verification.",
+    "likelyEligible": "Likely eligible",
+    "mayBeEligible": "May be eligible",
+    "checkDetails": "Check details",
+    "subsidySource": "Source: {source}"
   },
   "buy": {
     "title": "Buying a tractor",

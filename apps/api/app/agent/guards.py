@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 
-# Topics a human must handle: price, discount, delivery, complaint, subsidy.
+# Topics a human must handle: price, discount, delivery, complaint.
+# Subsidy: escalate in dealer agent (Riva); Kisan Mitra uses subsidy_service directly.
 # First-pass Marathi/Hindi terms — need native-speaker review before pilot.
 _ESCALATE_LATIN = re.compile(
     r"\b(price|prices|rate|rates|cost|discount|offer|emi|delivery|deliver|complaint|"

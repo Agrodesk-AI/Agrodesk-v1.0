@@ -11,7 +11,9 @@ from app.models import Account, Farmer
 from app.routers.auth import account_for_principal, tokens_for_account
 from app.schemas.auth import TokenPair
 from app.schemas.farmer import FarmerOnboardIn, FarmerOut, FarmerUpdateIn
+from app.schemas.subsidy import SubsidyGuidanceOut
 from app.services import farmer_service
+from app.services import subsidy_service
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
 admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])
@@ -69,6 +71,27 @@ async def patch_me(
     except farmer_service.FarmerError as e:
         _raise(e)
     return await farmer_service.to_out(session, farmer, account.phone, farmer.language)
+
+
+@router.get("/subsidies", response_model=SubsidyGuidanceOut)
+async def subsidy_guidance(
+    land_ha: float | None = None,
+    category: str | None = None,
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> SubsidyGuidanceOut:
+    """Check which subsidy schemes the farmer may be eligible for.
+    Returns guidance only — not an official approval."""
+    farmer, _account = await _me(session, principal)
+    result = await subsidy_service.check_eligibility(
+        session, farmer, land_ha=land_ha, category=category,
+    )
+    return SubsidyGuidanceOut(
+        matches=[m.__dict__ for m in result.matches],
+        disclaimer=result.disclaimer,
+        farmer_state=result.farmer_state,
+        checked_at=result.checked_at,
+    )
 
 
 class StatusChangeIn(BaseModel):

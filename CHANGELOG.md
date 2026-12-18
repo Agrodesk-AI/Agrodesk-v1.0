@@ -12,6 +12,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
 - WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
 - Kisan Mitra chat placeholder page at /farm/chat.
+- Subsidy KB: 5 central schemes + 4 Maharashtra state schemes with sources and dates. Template for adding states.
+- Subsidy rules engine with "guidance, not approval" wording. API endpoint at GET /v1/farmer/subsidies.
 - Team and agent workflow: AGENTS.md, docs/ROADMAP.md, docs/PROGRESS.md, docs/DECISIONS.md, docs/worklog/.
 
 ### Changed
