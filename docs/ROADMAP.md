@@ -84,7 +84,7 @@ Built: Mitra LangGraph agent with guardrails, handoff, stock suggestions, staff 
 - [ ] AGT-05 `S3` Munshi answers owner questions ("what is overdue")
 - [ ] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap)
 - [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version
-- [ ] AGT-08 `S2` Per-dealer token budget; global kill switch per agent
+- [ ] AGT-08 `S2` Per-dealer token budget; global kill switch per agent (in progress: Codex)
 
 ## KM: Kisan Mitra (farmer RAG assistant)
 
