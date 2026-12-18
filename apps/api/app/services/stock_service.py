@@ -11,9 +11,11 @@ Agrodesk never handles the money.
 
 from __future__ import annotations
 
+import csv
+import io
 import uuid
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -62,6 +64,7 @@ async def create(
         registration_no=_clean_reg(data.registration_no),
         condition=data.condition,
         description=data.description,
+        remarks=data.remarks,
         asking_price=data.asking_price,
         purchase_price=data.purchase_price,
         acquired_on=data.acquired_on or today_ist(),
@@ -235,10 +238,14 @@ def days_in_stock(stock: UsedStock, today: date) -> int:
 
 
 async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None = None) -> dict:
+    """Stock totals including ageing buckets for open items."""
     today = today_ist(now)
     month_start = datetime.combine(today.replace(day=1), datetime.min.time(), tzinfo=IST)
     aged_cutoff = today - timedelta(days=AGED_DAYS)
     is_open = UsedStock.status.in_(OPEN)
+    cut_30 = today - timedelta(days=30)
+    cut_60 = today - timedelta(days=60)
+    cut_90 = today - timedelta(days=90)
     r = (
         await session.execute(
             select(
@@ -253,6 +260,15 @@ async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None =
                     ),
                     0,
                 ),
+                # ageing buckets (open items only)
+                func.count().filter(is_open, UsedStock.acquired_on > cut_30),
+                func.count().filter(
+                    is_open, UsedStock.acquired_on <= cut_30, UsedStock.acquired_on > cut_60
+                ),
+                func.count().filter(
+                    is_open, UsedStock.acquired_on <= cut_60, UsedStock.acquired_on > cut_90
+                ),
+                func.count().filter(is_open, UsedStock.acquired_on <= cut_90),
             ).where(UsedStock.dealer_id == dealer_id)
         )
     ).one()
@@ -261,6 +277,131 @@ async def summary(session: AsyncSession, dealer_id: UUID, now: datetime | None =
         "reserved": r[1],
         "stock_value": Decimal(r[2]),
         "aged_90": r[3],
+        "ageing": {"fresh": r[6], "mid": r[7], "old": r[8], "critical": r[9]},
         "sold_this_month": r[4],
         "sold_value_this_month": Decimal(r[5]),
     }
+
+
+# ---------------- bulk import ----------------
+
+IMPORT_COLUMNS = [
+    "kind",
+    "brand",
+    "model",
+    "year",
+    "hours",
+    "hp",
+    "registration_no",
+    "condition",
+    "asking_price",
+    "purchase_price",
+    "acquired_on",
+]
+VALID_KINDS = {"tractor", "implement"}
+VALID_CONDITIONS = {"excellent", "good", "fair", "needs_work"}
+MAX_IMPORT_ROWS = 200
+
+
+async def bulk_import(
+    session: AsyncSession,
+    *,
+    dealer_id: UUID,
+    actor_id: UUID,
+    raw_csv: bytes,
+) -> dict:
+    """Parse CSV and create stock items. Returns {created, errors}."""
+    try:
+        text = raw_csv.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return {"created": 0, "errors": [{"row": 0, "error": "invalid_encoding"}]}
+
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        return {"created": 0, "errors": [{"row": 0, "error": "empty_csv"}]}
+
+    # normalise headers: lowercase + strip
+    header_map = {h.strip().lower(): h for h in reader.fieldnames}
+    missing = {"brand", "model", "asking_price"} - set(header_map)
+    if missing:
+        cols = ",".join(sorted(missing))
+        return {"created": 0, "errors": [{"row": 0, "error": f"missing_columns:{cols}"}]}
+
+    created = 0
+    errors: list[dict] = []
+    for i, raw_row in enumerate(reader, start=2):
+        if i - 1 > MAX_IMPORT_ROWS:
+            errors.append({"row": i, "error": f"max_{MAX_IMPORT_ROWS}_rows"})
+            break
+        row = {k.strip().lower(): (v.strip() if v else "") for k, v in raw_row.items()}
+        err = _validate_import_row(row)
+        if err:
+            errors.append({"row": i, "error": err})
+            continue
+        try:
+            data = _parse_import_row(row)
+            await create(session, dealer_id=dealer_id, actor_id=actor_id, data=data)
+            created += 1
+        except ServiceError as e:
+            errors.append({"row": i, "error": str(e)})
+        except Exception as e:
+            errors.append({"row": i, "error": f"error:{type(e).__name__}"})
+    return {"created": created, "errors": errors}
+
+
+def _validate_import_row(row: dict) -> str | None:
+    """Quick validation before parsing into StockCreateIn."""
+    brand = row.get("brand", "")
+    model = row.get("model", "")
+    price = row.get("asking_price", "")
+    if not brand:
+        return "brand_required"
+    if not model:
+        return "model_required"
+    if not price:
+        return "asking_price_required"
+    try:
+        p = Decimal(price)
+        if p <= 0:
+            return "asking_price_positive"
+    except InvalidOperation:
+        return "asking_price_invalid"
+    kind = row.get("kind", "").lower()
+    if kind and kind not in VALID_KINDS:
+        return f"invalid_kind:{kind}"
+    cond = row.get("condition", "").lower()
+    if cond and cond not in VALID_CONDITIONS:
+        return f"invalid_condition:{cond}"
+    return None
+
+
+def _parse_import_row(row: dict) -> StockCreateIn:
+    """Build a StockCreateIn from a validated CSV row dict."""
+
+    def _int(key: str) -> int | None:
+        v = row.get(key, "")
+        return int(v) if v else None
+
+    def _dec(key: str) -> Decimal | None:
+        v = row.get(key, "")
+        return Decimal(v) if v else None
+
+    def _date(key: str) -> date | None:
+        v = row.get(key, "")
+        if not v:
+            return None
+        return date.fromisoformat(v)
+
+    return StockCreateIn(
+        kind=row.get("kind", "").lower() or "tractor",
+        brand=row["brand"],
+        model=row["model"],
+        year=_int("year"),
+        hours=_int("hours"),
+        hp=_int("hp"),
+        registration_no=row.get("registration_no") or None,
+        condition=row.get("condition", "").lower() or "good",
+        asking_price=Decimal(row["asking_price"]),
+        purchase_price=_dec("purchase_price"),
+        acquired_on=_date("acquired_on"),
+    )

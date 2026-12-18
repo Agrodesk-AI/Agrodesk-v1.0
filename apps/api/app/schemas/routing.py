@@ -65,6 +65,7 @@ class ServiceAreasIn(BaseModel):
 
 class ServiceAreaOut(BaseModel):
     tehsil_id: int
+    name: str  # localized display name
     name_en: str
     is_home: bool
 

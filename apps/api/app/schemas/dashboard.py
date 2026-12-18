@@ -83,6 +83,28 @@ class DashboardOut(BaseModel):
     attention: AttentionOut | None = None
 
 
+class FunnelStage(BaseModel):
+    stage: str
+    count: int
+
+
+class ConversionFunnelOut(BaseModel):
+    period_days: int | None  # None = all time
+    total: int
+    stages: list[FunnelStage]
+    won: int
+    lost: int
+    win_rate: float | None  # won / (won + lost), None if no closed leads
+    avg_days_to_close: float | None  # avg days from creation to won_at
+
+
+class SourceBreakdownOut(BaseModel):
+    period_days: int | None  # None = all time
+    sources: list[SourceCount]
+    total: int
+    top_source: str | None  # source with highest count, None if no leads
+
+
 class BriefSettingsOut(BaseModel):
     enabled: bool
     time: str  # "HH:MM", IST

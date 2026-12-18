@@ -163,6 +163,24 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
                 idempotency_key=row.idempotency_key,
             )
             content = row.payload["body"]
+            media_url = None
+            template_name = None
+            template_vars = None
+        elif row.kind == "wa_image":
+            # Image message — requires 24h session window
+            if not within_window:
+                row.status = "rejected"
+                row.last_error = "outside_session_window"
+                return
+            res = await provider.send_image(
+                to_phone=to_phone,
+                from_phone=from_phone,
+                image_url=row.payload["image_url"],
+                caption=row.payload.get("caption", ""),
+                idempotency_key=row.idempotency_key,
+            )
+            content = row.payload.get("caption") or None
+            media_url = row.payload["image_url"]
             template_name = None
             template_vars = None
         elif row.kind == "wa_template":
@@ -174,6 +192,7 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
                 idempotency_key=row.idempotency_key,
             )
             content = None
+            media_url = None
             template_name = row.payload["template_name"]
             template_vars = row.payload.get("template_vars", {})
         else:
@@ -208,6 +227,7 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
         conversation_id=conv.id,
         direction="outbound",
         content=content,
+        media_url=media_url,
         template_name=template_name,
         template_vars=template_vars,
         status="sent",

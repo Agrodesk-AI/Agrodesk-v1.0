@@ -78,6 +78,15 @@ class LeadEventCreateIn(BaseModel):
     payload: dict = {}
 
 
+class ScheduleFollowUpIn(BaseModel):
+    date: datetime
+
+
+class ScheduleFollowUpOut(BaseModel):
+    lead: LeadOut
+    task_id: UUID
+
+
 class LeadTransitionOut(BaseModel):
     lead: LeadOut
     event: LeadEventOut

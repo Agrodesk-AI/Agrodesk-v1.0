@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ImageOff, Plus, Tractor, Users } from "lucide-react";
-import { apiJson, ApiError, mediaUrl } from "@/lib/api";
+import { AlertTriangle, ImageOff, Plus, Tractor, Upload, Users } from "lucide-react";
+import { apiJson, apiFormUpload, ApiError, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -16,11 +16,13 @@ import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import { fmtInr } from "@/lib/money";
-import type { StockCondition, StockItem, StockKind, StockSummary } from "@/lib/types";
+import type { AgeingBuckets, StockCondition, StockItem, StockKind, StockSummary } from "@/lib/types";
 
 type View = "open" | "sold" | "withdrawn";
+type AgedFilter = "all" | keyof AgeingBuckets;
 const CONDITIONS: StockCondition[] = ["excellent", "good", "fair", "needs_work"];
 const AGED = 90;
+const BUCKET_KEYS: (keyof AgeingBuckets)[] = ["fresh", "mid", "old", "critical"];
 
 function specLine(s: Pick<StockItem, "year" | "hours" | "hp">, t: (k: string, v?: Record<string, number>) => string) {
   return [
@@ -152,32 +154,55 @@ function AddSheet({ onClose }: { onClose(): void }) {
   );
 }
 
+interface ImportResult { created: number; errors: { row: number; error: string }[] }
+
 export default function StockPage() {
   const t = useTranslations("stock");
   const common = useTranslations("common");
+  const isOwner = decodePrincipal(authStore.access)?.role === "owner";
   const [view, setView] = useState<View>("open");
+  const [aged, setAged] = useState<AgedFilter>("all");
   const [items, setItems] = useState<StockItem[] | null>(null);
   const [summary, setSummary] = useState<StockSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const csvRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setError(null);
     try {
+      const qs = aged !== "all" ? `&aged=${aged}` : "";
       const [s, list] = await Promise.all([
         apiJson.get<StockSummary>("/v1/stock/summary"),
-        apiJson.get<StockItem[]>(`/v1/stock?view=${view}`),
+        apiJson.get<StockItem[]>(`/v1/stock?view=${view}${qs}`),
       ]);
       setSummary(s);
       setItems(list);
     } catch (e) {
       setError(e instanceof ApiError && e.status === 403 ? t("noAccess") : t("loadFailed"));
     }
-  }, [view, t]);
+  }, [view, aged, t]);
   useEffect(() => {
     setItems(null);
     load();
   }, [load]);
+
+  async function importCsv(file: File) {
+    setImportMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await apiFormUpload<ImportResult>("/v1/stock/import", fd);
+      const msg = t("importDone", { n: r.created, e: r.errors.length });
+      setImportMsg(msg);
+      await load();
+    } catch (e) {
+      setImportMsg(e instanceof ApiError ? errText(t, e) : t("loadFailed"));
+    } finally {
+      if (csvRef.current) csvRef.current.value = "";
+    }
+  }
 
   if (error) return <p className="text-danger">{error}</p>;
 
@@ -187,9 +212,20 @@ export default function StockPage() {
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <Tractor className="h-5 w-5" /> {t("title")}
         </h1>
-        <Button size="sm" onClick={() => setAdding(true)} data-testid="add-stock">
-          <Plus className="h-4 w-4" /> {t("add")}
-        </Button>
+        <div className="flex items-center gap-2">
+          {isOwner && (
+            <>
+              <input ref={csvRef} type="file" accept=".csv" className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); }} />
+              <Button size="sm" variant="outline" onClick={() => csvRef.current?.click()} data-testid="import-stock">
+                <Upload className="h-4 w-4" /> {t("import")}
+              </Button>
+            </>
+          )}
+          <Button size="sm" onClick={() => setAdding(true)} data-testid="add-stock">
+            <Plus className="h-4 w-4" /> {t("add")}
+          </Button>
+        </div>
       </header>
 
       {summary && (
@@ -207,6 +243,9 @@ export default function StockPage() {
           ))}
         </div>
       )}
+      {importMsg && (
+        <p className="rounded-xl bg-primary/10 p-2 text-sm text-primary">{importMsg}</p>
+      )}
       {summary && summary.aged_90 > 0 && (
         <p className="flex items-center gap-2 rounded-xl bg-danger/10 p-2 text-sm text-danger">
           <AlertTriangle className="h-4 w-4" /> {t("agedWarn", { n: summary.aged_90 })}
@@ -215,9 +254,21 @@ export default function StockPage() {
 
       <div className="flex gap-2">
         {(["open", "sold", "withdrawn"] as View[]).map((v) => (
-          <Chip key={v} active={view === v} onClick={() => setView(v)}>{t(`view.${v}`)}</Chip>
+          <Chip key={v} active={view === v} onClick={() => { setView(v); setAged("all"); }}>{t(`view.${v}`)}</Chip>
         ))}
       </div>
+
+      {/* Ageing bucket filter — only for open stock */}
+      {view === "open" && summary && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("ageing")}>
+          <Chip active={aged === "all"} onClick={() => setAged("all")}>{t("ageAll")}</Chip>
+          {BUCKET_KEYS.map((k) => (
+            <Chip key={k} active={aged === k} onClick={() => setAged(k)}>
+              {t(`age_${k}`, { n: summary.ageing[k] })}
+            </Chip>
+          ))}
+        </div>
+      )}
 
       {items === null && <p className="text-muted">{common("loading")}</p>}
       {items && items.length === 0 && <Empty title={t("empty")} body={t("emptyBody")} />}

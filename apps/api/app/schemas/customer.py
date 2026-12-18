@@ -28,6 +28,16 @@ class CustomerUpdateIn(BaseModel):
     consent_call: bool | None = None
 
 
+class ActivityItem(BaseModel):
+    kind: str  # lead, job, due, stock
+    title: str
+    subtitle: str | None = None
+    status: str | None = None
+    amount: Decimal | None = None
+    entity_id: UUID
+    at: datetime
+
+
 class CustomerOut(BaseModel):
     id: UUID
     dealer_id: UUID

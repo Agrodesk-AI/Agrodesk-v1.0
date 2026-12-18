@@ -60,10 +60,3 @@ export function blockedReason(code: string): string | null {
   return code.startsWith("blocked:") ? code.slice(8).split(",")[0] : null;
 }
 
-export function ago(iso: string): string {
-  const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return `${mins}m`;
-  const h = Math.round(mins / 60);
-  if (h < 48) return `${h}h`;
-  return `${Math.round(h / 24)}d`;
-}

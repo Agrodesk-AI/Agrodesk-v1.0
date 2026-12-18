@@ -81,6 +81,16 @@ export interface Me {
   active: boolean;
 }
 
+export interface ActivityItem {
+  kind: "lead" | "job" | "due" | "stock";
+  title: string;
+  subtitle: string | null;
+  status: string | null;
+  amount: string | null;
+  entity_id: string;
+  at: string;
+}
+
 export interface Customer {
   id: string;
   dealer_id: string;
@@ -237,6 +247,23 @@ export interface Dashboard {
   } | null;
 }
 
+export interface ConversionFunnel {
+  period_days: number | null;
+  total: number;
+  stages: { stage: string; count: number }[];
+  won: number;
+  lost: number;
+  win_rate: number | null;
+  avg_days_to_close: number | null;
+}
+
+export interface SourceBreakdown {
+  period_days: number | null;
+  sources: { source: string; count: number }[];
+  total: number;
+  top_source: string | null;
+}
+
 export interface BriefSettings {
   enabled: boolean;
   time: string;
@@ -370,6 +397,7 @@ export interface DealerProfile {
 
 export interface ServiceArea {
   tehsil_id: number;
+  name: string;
   name_en: string;
   is_home: boolean;
 }
@@ -397,6 +425,7 @@ export interface StockItem {
   registration_no: string | null;
   condition: StockCondition;
   description: string | null;
+  remarks: string | null;
   asking_price: string;
   purchase_price: string | null;
   acquired_on: string;
@@ -415,11 +444,20 @@ export interface StockItem {
   match_count?: number | null;
 }
 
+/** Count of open stock items per ageing band. */
+export interface AgeingBuckets {
+  fresh: number;  // 0-30 days
+  mid: number;    // 31-60 days
+  old: number;    // 61-90 days
+  critical: number; // 90+ days
+}
+
 export interface StockSummary {
   available: number;
   reserved: number;
   stock_value: string;
   aged_90: number;
+  ageing: AgeingBuckets;
   sold_this_month: number;
   sold_value_this_month: string;
 }
@@ -453,6 +491,7 @@ export interface InboxThreadSummary {
   lead_stage: string | null;
   needs_human: boolean;
   owner_user_id: string | null;
+  owner_user_name: string | null; // assigned staff name
   last_message: { author: InboxAuthor; text: string; at: string } | null;
   last_run: AgentRunBrief | null;
   handoff_reason: string | null;
@@ -466,6 +505,8 @@ export interface InboxItem {
   author: InboxAuthor;
   staff_name: string | null;
   text: string;
+  media_url: string | null;
+  transcript: string | null;
   status: string;
   error: string | null;
   at: string;
@@ -478,10 +519,13 @@ export interface InboxThread {
   phone: string;
   language: string;
   opted_out: boolean;
+  consent_whatsapp: boolean;
   lead_id: string | null;
   lead_stage: string | null;
   needs_human: boolean;
   agent_enabled: boolean;
+  owner_user_id: string | null; // assigned staff member
+  owner_user_name: string | null;
   window_open: boolean;
   window_closes_at: string | null;
   items: InboxItem[];
@@ -496,6 +540,7 @@ export interface StockLink {
   share_count: number;
   view_count: number;
   last_viewed_at: string | null;
+  revoked_at: string | null;
 }
 
 export interface StockLeadMatch {
@@ -546,6 +591,30 @@ export interface PublicListing {
   dealer_name: string;
   dealer_city: string | null;
   dealer_phone: string | null;
+}
+
+// ---- public browse ----
+
+export interface BrowseItem {
+  id: string;
+  kind: StockKind;
+  brand: string;
+  model: string;
+  year: number | null;
+  hours: number | null;
+  hp: number | null;
+  condition: StockCondition;
+  description: string | null;
+  asking_price: string;
+  cover_url: string | null;
+  dealer_name: string;
+  dealer_city: string | null;
+  dealer_phone: string | null;
+}
+
+export interface BrowseResponse {
+  items: BrowseItem[];
+  total: number;
 }
 
 // ---- job card ----

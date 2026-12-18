@@ -203,6 +203,7 @@ async def test_summary_ageing(client):
         "reserved": 0,
         "stock_value": "925000.00",
         "aged_90": 1,
+        "ageing": {"fresh": 1, "mid": 0, "old": 0, "critical": 1},
         "sold_this_month": 0,
         "sold_value_this_month": "0.00",
     }

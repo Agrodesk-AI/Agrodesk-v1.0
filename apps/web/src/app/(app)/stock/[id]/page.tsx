@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, History, StickyNote, Star, Trash2 } from "lucide-react";
 import { apiJson, apiUpload, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
@@ -20,12 +20,61 @@ import type { StockItem } from "@/lib/types";
 
 const MAX_PHOTOS = 8;
 
+interface PriceChange {
+  old_price: number;
+  new_price: number;
+  changed_by: string | null;
+  at: string;
+}
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-3 py-1 text-sm">
       <span className="text-muted">{label}</span>
       <span className="text-right">{children}</span>
     </div>
+  );
+}
+
+/** Inline-editable internal remarks card. */
+function RemarksCard({
+  stockId, initial, editable, onSaved,
+}: { stockId: string; initial: string | null; editable: boolean; onSaved: (v: string | null) => void }) {
+  const t = useTranslations("stock");
+  const [text, setText] = useState(initial ?? "");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    const val = text.trim() || null;
+    if (val === initial) return;
+    setSaving(true);
+    try {
+      await apiJson.patch(`/v1/stock/${stockId}`, { remarks: val });
+      onSaved(val);
+    } catch { /* best-effort */ }
+    setSaving(false);
+  }
+
+  return (
+    <Card className="space-y-2 p-3">
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <StickyNote className="h-4 w-4" /> {t("remarks")}
+      </h2>
+      {editable ? (
+        <textarea
+          className="w-full resize-none rounded-lg border border-border bg-surface p-2 text-sm focus:border-primary focus:outline-none"
+          rows={3}
+          placeholder={t("remarksPlaceholder")}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={save}
+          disabled={saving}
+          maxLength={2000}
+        />
+      ) : (
+        <p className="text-sm text-muted">{initial || t("noRemarks")}</p>
+      )}
+    </Card>
   );
 }
 
@@ -43,6 +92,7 @@ export default function StockDetail() {
   const [uploading, setUploading] = useState(0);
   const [sheet, setSheet] = useState<SheetKind>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [priceHistory, setPriceHistory] = useState<PriceChange[]>([]);
   // sheet fields
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -58,7 +108,14 @@ export default function StockDetail() {
     } catch (e) {
       setError(errText(t, e, "loadFailed"));
     }
-  }, [id, t]);
+    if (isOwner) {
+      try {
+        setPriceHistory(await apiJson.get<PriceChange[]>(`/v1/stock/${id}/price-history`));
+      } catch {
+        /* non-critical */
+      }
+    }
+  }, [id, t, isOwner]);
   useEffect(() => {
     load();
   }, [load]);
@@ -227,7 +284,21 @@ export default function StockDetail() {
         )}
         {s.withdrawn_reason && <Row label={t("withdrawReason")}>{s.withdrawn_reason}</Row>}
       </Card>
+      {/* Ageing alert for items sitting 90+ days */}
+      {s.days_in_stock >= 90 && (s.status === "available" || s.status === "reserved") && (
+        <Card className="flex items-start gap-3 border-danger/30 bg-danger/5 p-3">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+          <div className="text-sm">
+            <p className="font-medium text-danger">{t("ageAlert", { n: s.days_in_stock })}</p>
+            <p className="text-muted">{t("ageHint")}</p>
+          </div>
+        </Card>
+      )}
+
       {s.description && <p className="text-sm">{s.description}</p>}
+
+      {/* Internal dealer remarks — editable inline */}
+      <RemarksCard stockId={id} initial={s.remarks} editable={editable} onSaved={(r) => setS({ ...s, remarks: r })} />
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {editable && (
@@ -254,6 +325,29 @@ export default function StockDetail() {
 
       {(s.status === "available" || s.status === "reserved") && (
         <StockMatches stockId={s.id} available={s.status === "available"} />
+      )}
+
+      {isOwner && priceHistory.length > 0 && (
+        <Card className="space-y-2 p-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <History className="h-4 w-4" /> {t("priceHistory")}
+          </h2>
+          <div className="divide-y divide-border text-sm">
+            {priceHistory.map((h, i) => (
+              <div key={i} className="flex items-center justify-between gap-2 py-1.5">
+                <div>
+                  <span className="text-muted line-through">{fmtInr(h.old_price)}</span>
+                  {" → "}
+                  <span className="font-medium">{fmtInr(h.new_price)}</span>
+                </div>
+                <div className="text-right text-xs text-muted">
+                  {h.changed_by && <span>{h.changed_by} · </span>}
+                  {fmtDateTime(h.at)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
 
       {(sheet === "reserve" || sheet === "sell") && (

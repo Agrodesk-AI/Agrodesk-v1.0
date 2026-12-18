@@ -1,26 +1,40 @@
-"""LLM provider interface. Real vendors (Anthropic / OpenAI / …) are swap-in classes."""
+"""LLM provider protocol used by the Mitra agent graph."""
+
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Protocol
+from dataclasses import dataclass, field
+from typing import Any, Protocol, runtime_checkable
 
 
 class LLMError(Exception):
-    """Provider call failed (network, rate limit, unparseable response)."""
+    """Raised when the LLM call fails (timeout, rate-limit, bad response)."""
 
 
 @dataclass
 class LLMResult:
-    data: dict
-    model: str
+    """Structured output from a single LLM call."""
+
+    data: dict[str, Any]
+    model: str = ""
     tokens_in: int = 0
     tokens_out: int = 0
     cost_usd: float = 0.0
+    raw: dict[str, Any] = field(default_factory=dict)
 
 
+@runtime_checkable
 class LLMProvider(Protocol):
+    """Any backend that can produce structured JSON from a prompt."""
+
+    name: str
+
     async def complete_json(
-        self, *, model: str, system: str, messages: list[dict], schema: dict
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[dict[str, str]],
+        schema: dict[str, Any],
     ) -> LLMResult:
-        """Return a JSON object matching `schema`. Raise LLMError on failure."""
+        """Send a chat completion request; parse the response as JSON matching *schema*."""
         ...

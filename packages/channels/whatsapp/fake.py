@@ -2,6 +2,7 @@
 
 Not a real BSP integration. Replace with a vendor-specific class that
 implements the same Protocol."""
+
 from __future__ import annotations
 
 import hashlib
@@ -38,18 +39,54 @@ class FakeWhatsAppProvider:
         self, *, to_phone: str, from_phone: str, body: str, idempotency_key: str
     ) -> ProviderResult:
         return await self._send(
-            {"kind": "session", "to": to_phone, "from": from_phone, "body": body,
-             "idempotency_key": idempotency_key},
+            {
+                "kind": "session",
+                "to": to_phone,
+                "from": from_phone,
+                "body": body,
+                "idempotency_key": idempotency_key,
+            },
+        )
+
+    async def send_image(
+        self,
+        *,
+        to_phone: str,
+        from_phone: str,
+        image_url: str,
+        caption: str = "",
+        idempotency_key: str,
+    ) -> ProviderResult:
+        """Send an image message via the fake provider."""
+        return await self._send(
+            {
+                "kind": "image",
+                "to": to_phone,
+                "from": from_phone,
+                "image_url": image_url,
+                "caption": caption,
+                "idempotency_key": idempotency_key,
+            },
         )
 
     async def send_template(
-        self, *, to_phone: str, from_phone: str, template_name: str,
-        template_vars: dict, idempotency_key: str,
+        self,
+        *,
+        to_phone: str,
+        from_phone: str,
+        template_name: str,
+        template_vars: dict,
+        idempotency_key: str,
     ) -> ProviderResult:
         return await self._send(
-            {"kind": "template", "to": to_phone, "from": from_phone,
-             "template": template_name, "vars": template_vars,
-             "idempotency_key": idempotency_key},
+            {
+                "kind": "template",
+                "to": to_phone,
+                "from": from_phone,
+                "template": template_name,
+                "vars": template_vars,
+                "idempotency_key": idempotency_key,
+            },
         )
 
     async def _send(self, payload: dict) -> ProviderResult:
@@ -60,8 +97,13 @@ class FakeWhatsAppProvider:
             FakeWhatsAppProvider._force_error = None
             raise ProviderError("simulated 400", retryable=False)
         pmid = f"fake-{uuid.uuid4()}"
-        FakeWhatsAppProvider.sent.append({**payload, "provider_message_id": pmid,
-                                          "at": datetime.now(UTC).isoformat()})
+        FakeWhatsAppProvider.sent.append(
+            {
+                **payload,
+                "provider_message_id": pmid,
+                "at": datetime.now(UTC).isoformat(),
+            }
+        )
         log.info("[FAKE WA SEND] %s", payload)
         return ProviderResult(provider_message_id=pmid)
 
@@ -87,24 +129,28 @@ class FakeWhatsAppProvider:
         events: list[InboundEvent] = []
         for raw in data.get("events", []):
             if raw.get("type") == "message":
-                events.append(InboundEvent(
-                    kind="message",
-                    provider_message_id=raw["id"],
-                    from_phone=raw["from"],
-                    to_phone=raw["to"],
-                    text=raw.get("text"),
-                    media_url=raw.get("media_url"),
-                    occurred_at=datetime.now(UTC),
-                    raw=raw,
-                ))
+                events.append(
+                    InboundEvent(
+                        kind="message",
+                        provider_message_id=raw["id"],
+                        from_phone=raw["from"],
+                        to_phone=raw["to"],
+                        text=raw.get("text"),
+                        media_url=raw.get("media_url"),
+                        occurred_at=datetime.now(UTC),
+                        raw=raw,
+                    )
+                )
             elif raw.get("type") == "status":
-                events.append(InboundEvent(
-                    kind="status",
-                    provider_message_id=raw["id"],
-                    from_phone="",
-                    to_phone="",
-                    status=raw.get("status"),
-                    failure_reason=raw.get("failure_reason"),
-                    raw=raw,
-                ))
+                events.append(
+                    InboundEvent(
+                        kind="status",
+                        provider_message_id=raw["id"],
+                        from_phone="",
+                        to_phone="",
+                        status=raw.get("status"),
+                        failure_reason=raw.get("failure_reason"),
+                        raw=raw,
+                    )
+                )
         return events

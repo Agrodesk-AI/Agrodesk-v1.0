@@ -83,6 +83,23 @@
     "add": "Add lead",
     "adding": "Adding…"
   },
+  "customerDetail": {
+    "notFound": "Customer not found",
+    "village": "Village",
+    "crop": "Crop",
+    "farmSize": "Farm size",
+    "acres": "acres",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "optedOut": "Opted out",
+    "callCustomer": "Call customer",
+    "activityTitle": "Activity",
+    "noActivity": "No activity yet",
+    "lead": "Lead",
+    "job": "Service job",
+    "due": "Due",
+    "stock": "Stock"
+  },
   "leadDetail": {
     "model": "Model",
     "source": "Source",
@@ -95,7 +112,11 @@
     "moveStage": "Move stage",
     "mitraHandedOff": "Mitra handed this chat to you",
     "whatsappChat": "WhatsApp chat",
-    "openChat": "Open chat"
+    "openChat": "Open chat",
+    "followUp": "Follow-up reminder",
+    "currentFollowUp": "Current: {date}",
+    "schedule": "Schedule",
+    "followUpSet": "Follow-up scheduled!"
   },
   "transition": {
     "title": "Move stage",
@@ -506,6 +527,14 @@
     "colOpen": "Open",
     "colOverdue": "Overdue",
     "colToday": "Done",
+    "funnelTitle": "Conversion funnel",
+    "allTime": "All",
+    "days": "{n}d",
+    "total": "Total",
+    "winRate": "Win rate",
+    "avgClose": "Avg close",
+    "sourceTitle": "Lead sources",
+    "topSource": "Top source",
     "briefTitle": "Morning WhatsApp brief",
     "briefBody": "Today's numbers on your WhatsApp every morning.",
     "on": "On",
@@ -606,6 +635,7 @@
   },
   "dues": {
     "title": "Dues",
+    "downloadReport": "Download ageing report",
     "newDue": "Add due",
     "addDue": "Add due",
     "noAccess": "Only the owner and recovery staff can see dues.",
@@ -626,6 +656,7 @@
     "dueOn": "Due on",
     "description": "Note (model, invoice no.)",
     "noPaymentsNote": "Agrodesk does not collect money. Record payments the customer made to you.",
+    "downloadReceipt": "Download receipt",
     "daysOverdue": "{n} days overdue",
     "dueOnDay": "Due {day}",
     "promisedOn": "Promised {day}",
@@ -777,6 +808,7 @@
       },
       "empty": "Nothing recorded yet.",
       "loadFailed": "Could not load activity.",
+      "export": "Export CSV",
       "more": "Load older",
       "system": "System",
       "action": {
@@ -823,6 +855,11 @@
     "title": "Used stock",
     "add": "Add stock",
     "addAndPhotos": "Add, then photos",
+    "import": "Import CSV",
+    "importDone": "Imported {n} items, {e} errors.",
+    "remarks": "Remarks",
+    "remarksPlaceholder": "Internal notes — negotiation, condition details…",
+    "noRemarks": "No remarks yet.",
     "noAccess": "Only the owner and sales can see used stock.",
     "loadFailed": "Couldn't load. Try again.",
     "saveFailed": "Couldn't save. Try again.",
@@ -866,6 +903,7 @@
     "release": "Release",
     "relist": "Put back on sale",
     "editPrice": "Edit price",
+    "priceHistory": "Price history",
     "withdraw": "Withdraw",
     "customerPhone": "Customer phone",
     "customerName": "Customer name",
@@ -911,7 +949,15 @@
       "invalid_phone": "Check the phone number.",
       "purchase_price_owner_only": "Only the owner can set the bought-for price."
     },
-    "leadsFit": "{n, plural, one {# lead} other {# leads}}"
+    "leadsFit": "{n, plural, one {# lead} other {# leads}}",
+    "ageing": "Ageing",
+    "ageAll": "All",
+    "age_fresh": "0–30 d ({n})",
+    "age_mid": "31–60 d ({n})",
+    "age_old": "61–90 d ({n})",
+    "age_critical": "90+ d ({n})",
+    "ageAlert": "In stock {n} days — consider a price drop.",
+    "ageHint": "Items over 90 days tend to sell faster after a 5–10% price cut."
   },
   "noteKind": {
     "agent_handoff": "Mitra handed the chat to staff",
@@ -956,16 +1002,28 @@
     "takeOver": "Take over",
     "resume": "Let Mitra reply",
     "resumeHint": "Mitra replies again from the customer's next message.",
+    "assignedTo": "Assigned to {name}",
+    "unassigned": "Unassigned",
+    "assign": "Assign",
     "noMessages": "No messages yet.",
     "replyPlaceholder": "Type a reply…",
     "send": "Send",
+    "sendPhoto": "Send photo",
     "replyTakesOver": "Replying takes the chat over from Mitra",
     "windowUntil": "Free replies until {time}",
     "windowClosedNote": "The 24-hour WhatsApp window is closed. Call the customer, or wait for them to message again.",
+    "windowClosedTemplate": "The 24-hour window is closed. Send a template message to reach this customer.",
+    "templatePlaceholder": "Short message (max 200 chars)…",
+    "sendTemplate": "Send template",
+    "templateHint": "This sends a pre-approved WhatsApp template. The customer can reply to re-open the window.",
     "optedOutNote": "This customer opted out of WhatsApp messages.",
     "queued": "sending…",
     "notSent": "not sent",
     "offline": "No connection. Your reply was not sent; try again.",
+    "media": {
+      "photo": "Photo",
+      "attachment": "Attachment"
+    },
     "saveFailed": "Could not save. Try again.",
     "why": "Why?",
     "intent": "Intent",
@@ -1026,7 +1084,8 @@
     "notOpened": "Not opened yet",
     "status": {
       "interested": "Interested",
-      "not_interested": "Not interested"
+      "not_interested": "Not interested",
+      "revoked": "Link revoked"
     },
     "reason": {
       "hp": "HP fits",
@@ -1042,11 +1101,15 @@
     "requirementHint": "Used to match used tractors. Leave blank if not known.",
     "save": "Save",
     "saveFailed": "Could not save. Try again.",
+    "revokeLink": "Revoke link",
+    "revoked": "Public link revoked. Customer can no longer view.",
     "err": {
       "stock_not_available": "This item is no longer available.",
       "opted_out": "Customer opted out of WhatsApp.",
       "no_whatsapp_consent": "Chat window is closed and the customer has no WhatsApp consent. Call instead.",
-      "lead_closed": "This lead is closed."
+      "lead_closed": "This lead is closed.",
+      "not_shared": "No link to revoke.",
+      "already_revoked": "Link already revoked."
     }
   },
   "publicListing": {
@@ -1064,6 +1127,24 @@
     "waText": "Hi, I saw the {item} you shared. Is it still available?",
     "swipe": "Swipe for {n} photos",
     "footer": "Shared via Agrodesk. Prices and details are set by the dealer."
+  },
+  "browse": {
+    "title": "Browse used equipment",
+    "allKinds": "All types",
+    "tractor": "Tractor",
+    "implement": "Implement",
+    "brand": "Brand",
+    "hpMin": "HP min",
+    "hpMax": "HP max",
+    "maxPrice": "Max price",
+    "search": "Search",
+    "empty": "No equipment found. Try different filters.",
+    "showing": "Showing {from}–{to} of {total}",
+    "call": "Call",
+    "wa": "WhatsApp",
+    "waText": "Hi, I saw the {item} on Agrodesk. Is it available?",
+    "prev": "Previous",
+    "next": "Next"
   },
   "jobCard": {
     "title": "Parts & labour",
@@ -1138,5 +1219,16 @@
     "restockTitle": "Restock part",
     "currentQty": "Current stock",
     "addQty": "Quantity to add"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{n, plural, one {# minute ago} other {# minutes ago}}",
+    "hoursAgo": "{n, plural, one {# hour ago} other {# hours ago}}",
+    "daysAgo": "{n, plural, one {# day ago} other {# days ago}}",
+    "weeksAgo": "{n, plural, one {# week ago} other {# weeks ago}}",
+    "monthsAgo": "{n, plural, one {# month ago} other {# months ago}}",
+    "minutesShort": "{n}m",
+    "hoursShort": "{n}h",
+    "daysShort": "{n}d"
   }
 }

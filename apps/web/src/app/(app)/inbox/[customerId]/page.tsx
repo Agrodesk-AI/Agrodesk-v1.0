@@ -4,16 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Phone, Send } from "lucide-react";
-import { apiJson, ApiError } from "@/lib/api";
+import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mail, Mic, Phone, Send, UserCheck } from "lucide-react";
+import { apiJson, apiFormUpload, ApiError } from "@/lib/api";
+import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fmtDateTime, fmtPhone, fmtTime } from "@/lib/dates";
 import { newClientKey, notifyInboxChanged, reasonText } from "@/lib/inbox";
+import { useInboxWs } from "@/lib/use-inbox-ws";
 import { cn } from "@/lib/utils";
-import type { AgentRunDetail, InboxItem, InboxThread } from "@/lib/types";
+import type { AgentRunDetail, InboxItem, InboxThread, StaffMember } from "@/lib/types";
 
 function RunNote({ run }: { run: AgentRunDetail }) {
   const t = useTranslations("inbox");
@@ -52,6 +54,47 @@ function RunNote({ run }: { run: AgentRunDetail }) {
   );
 }
 
+function isImageUrl(url: string): boolean {
+  return /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url) || /image/i.test(url);
+}
+
+function isAudioUrl(url: string): boolean {
+  return /\.(ogg|opus|mp3|m4a|amr|wav|aac)(\?|$)/i.test(url) || /audio|voice|ptt/i.test(url);
+}
+
+function MediaBlock({ item }: { item: InboxItem }) {
+  const t = useTranslations("inbox");
+  if (!item.media_url) return null;
+  if (isImageUrl(item.media_url)) {
+    return (
+      <div className="mb-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={item.media_url}
+          alt={t("media.photo")}
+          className="max-h-48 max-w-full rounded-lg object-cover"
+        />
+      </div>
+    );
+  }
+  if (isAudioUrl(item.media_url)) {
+    return (
+      <div className="mb-1 flex items-center gap-2">
+        <Mic className="h-4 w-4 shrink-0 text-muted" />
+        <audio controls preload="none" className="h-8 max-w-full">
+          <source src={item.media_url} />
+        </audio>
+      </div>
+    );
+  }
+  return (
+    <a href={item.media_url} target="_blank" rel="noreferrer"
+      className="mb-1 inline-flex items-center gap-1 text-sm text-primary underline">
+      <Image className="h-4 w-4" /> {t("media.attachment")}
+    </a>
+  );
+}
+
 function Bubble({ item }: { item: InboxItem }) {
   const t = useTranslations("inbox");
   const mine = item.author !== "customer";
@@ -70,7 +113,11 @@ function Bubble({ item }: { item: InboxItem }) {
             item.author === "system" && "rounded-br-sm bg-black/5 text-muted",
           )}
         >
-          {item.text}
+          <MediaBlock item={item} />
+          {item.text && item.text !== "[media]" && item.text}
+          {item.transcript && !item.text && (
+            <p className="italic text-muted">{item.transcript}</p>
+          )}
         </div>
         <p className="mt-0.5 text-[11px] text-muted">
           {mine && <span className="font-medium">{who} · </span>}
@@ -97,6 +144,10 @@ export default function InboxThreadPage() {
   const [error, setError] = useState<string | null>(null);
   const keyRef = useRef<string | null>(null); // kept across retries of one send
   const endRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const isOwner = decodePrincipal(authStore.access)?.role === "owner";
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [showAssign, setShowAssign] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -108,9 +159,17 @@ export default function InboxThreadPage() {
 
   useEffect(() => {
     load();
-    const id = window.setInterval(load, 15_000);
+    const id = window.setInterval(load, 60_000); // fallback if WS disconnects
     return () => window.clearInterval(id);
   }, [load]);
+
+  // Real-time push from WS replaces the aggressive 15s poll
+  useInboxWs(load);
+  // owner loads staff list for the assign dropdown
+  useEffect(() => {
+    if (!isOwner) return;
+    apiJson.get<StaffMember[]>("/v1/users").then(setStaff).catch(() => {});
+  }, [isOwner]);
   const count = th?.items.length ?? 0;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -121,6 +180,22 @@ export default function InboxThreadPage() {
     setError(null);
     try {
       await apiJson.post(`/v1/inbox/${customerId}/${action}`, {});
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      setError(errText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // assign a staff member to this chat (owner only)
+  async function assignTo(userId: string) {
+    setBusy(true);
+    setError(null);
+    setShowAssign(false);
+    try {
+      await apiJson.post(`/v1/inbox/${customerId}/assign`, { user_id: userId });
       notifyInboxChanged();
       await load();
     } catch (e) {
@@ -151,10 +226,53 @@ export default function InboxThreadPage() {
     }
   }
 
+  // Send a template message to re-open the 24h window
+  async function sendTemplate() {
+    const text = body.trim();
+    if (!text) return;
+    keyRef.current ??= newClientKey();
+    setBusy(true);
+    setError(null);
+    try {
+      await apiJson.post(`/v1/inbox/${customerId}/reply-template`, { body: text, client_key: keyRef.current });
+      keyRef.current = null;
+      setBody("");
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError) keyRef.current = null;
+      setError(e instanceof ApiError ? errText(t, e) : t("offline"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendPhoto(file: File) {
+    const ck = newClientKey();
+    setBusy(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("caption", body.trim());
+      fd.append("client_key", ck);
+      await apiFormUpload(`/v1/inbox/${customerId}/reply-media`, fd);
+      setBody("");
+      notifyInboxChanged();
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? errText(t, e) : t("offline"));
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
   if (loadError) return <p className="text-danger">{loadError}</p>;
   if (!th) return <p className="text-muted">{common("loading")}</p>;
 
   const canSend = th.window_open && !th.opted_out;
+  const canTemplate = !th.window_open && !th.opted_out && th.consent_whatsapp;
   return (
     <div className="pb-40 md:pb-6">
       <Link href="/inbox" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
@@ -195,6 +313,36 @@ export default function InboxThreadPage() {
           )}
         </div>
         {th.needs_human && th.agent_enabled && <p className="text-xs text-muted">{t("resumeHint")}</p>}
+        {/* assigned-to display + owner assign dropdown */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-sm text-muted">
+            <UserCheck className="h-4 w-4" />
+            {th.owner_user_name ? t("assignedTo", { name: th.owner_user_name }) : t("unassigned")}
+          </p>
+          {isOwner && (
+            <div className="relative">
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setShowAssign((o) => !o)}
+                data-testid="assign-btn">
+                {t("assign")}
+              </Button>
+              {showAssign && (
+                <div className="absolute right-0 top-full z-40 mt-1 w-48 rounded-xl border border-border bg-surface p-1 shadow-lg"
+                  data-testid="assign-dropdown">
+                  {staff
+                    .filter((u) => u.active && (u.role === "owner" || u.role === "sales"))
+                    .map((u) => (
+                      <button key={u.id} type="button"
+                        className="w-full rounded-lg px-3 py-1.5 text-left text-sm hover:bg-black/5"
+                        onClick={() => assignTo(u.id)}>
+                        {u.name}
+                        <span className="ml-1 text-xs text-muted">({u.role})</span>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </Card>
 
       {th.items.length === 0 ? (
@@ -208,11 +356,7 @@ export default function InboxThreadPage() {
 
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:static md:mt-6 md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto max-w-5xl space-y-1.5">
-          {!canSend ? (
-            <p className="flex items-center gap-1.5 text-sm text-muted" data-testid="composer-closed">
-              <Clock className="h-4 w-4" /> {th.opted_out ? t("optedOutNote") : t("windowClosedNote")}
-            </p>
-          ) : (
+          {canSend ? (
             <>
               <div className="flex items-end gap-2">
                 <textarea
@@ -223,6 +367,15 @@ export default function InboxThreadPage() {
                   className="min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   data-testid="reply-box"
                 />
+                {/* Photo attach button */}
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp"
+                  className="hidden" data-testid="photo-input"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) sendPhoto(f); }} />
+                <Button variant="ghost" disabled={busy}
+                  onClick={() => fileRef.current?.click()}
+                  aria-label={t("sendPhoto")} data-testid="photo-btn">
+                  <Image className="h-4 w-4" />
+                </Button>
                 <Button disabled={busy || !body.trim()} onClick={send} aria-label={t("send")} data-testid="reply-send">
                   <Send className="h-4 w-4" />
                 </Button>
@@ -232,6 +385,32 @@ export default function InboxThreadPage() {
                 {!th.needs_human && th.lead_id && ` · ${t("replyTakesOver")}`}
               </p>
             </>
+          ) : canTemplate ? (
+            <>
+              <p className="flex items-center gap-1.5 text-sm text-muted">
+                <Clock className="h-4 w-4" /> {t("windowClosedTemplate")}
+              </p>
+              <div className="flex items-end gap-2">
+                <textarea
+                  value={body}
+                  onChange={(e) => setBody(e.target.value.slice(0, 200))}
+                  rows={2}
+                  maxLength={200}
+                  placeholder={t("templatePlaceholder")}
+                  className="min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+                  data-testid="template-box"
+                />
+                <Button disabled={busy || !body.trim()} onClick={sendTemplate}
+                  aria-label={t("sendTemplate")} data-testid="template-send">
+                  <Mail className="h-4 w-4 mr-1" /> {t("sendTemplate")}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted">{t("templateHint")}</p>
+            </>
+          ) : (
+            <p className="flex items-center gap-1.5 text-sm text-muted" data-testid="composer-closed">
+              <Clock className="h-4 w-4" /> {th.opted_out ? t("optedOutNote") : t("windowClosedNote")}
+            </p>
           )}
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>

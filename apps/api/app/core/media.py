@@ -1,11 +1,11 @@
 """Media storage + image hygiene + signed URLs.
 
-- Storage is an adapter (LocalStorage now; S3/R2/GCS later, same 3 methods).
+- Storage is an adapter: LocalStorage for dev, S3Storage for production (works
+  with AWS S3 and Cloudflare R2). Same 5 methods on each backend.
 - Every upload is decoded by Pillow (rejects non-images and decompression
   bombs), EXIF-stripped (phone photos carry GPS), size-capped and re-encoded
   as JPEG. We never store or serve the bytes the client sent.
-- Served through short-lived HMAC-signed URLs so `<img src>` works without a
-  bearer header; the same URLs can later be shown to farmers.
+- Served through short-lived signed URLs: HMAC for local, S3 presigned for S3/R2.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import io
+import logging
 import re
 import time
 from collections.abc import Iterator
@@ -24,6 +25,8 @@ from typing import Protocol
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.config import settings
+
+log = logging.getLogger("media")
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO"}  # MPO: multi-picture JPEG from some phones
 MAX_PIXELS = 40_000_000  # about 7300 x 5500; beyond this Pillow refuses (bomb guard)
@@ -88,9 +91,96 @@ class LocalStorage:
         self._path(base).with_suffix(".tmp").unlink(missing_ok=True)
 
 
+class S3Storage:
+    """S3-compatible object storage (AWS S3, Cloudflare R2, MinIO)."""
+
+    def __init__(
+        self,
+        *,
+        bucket: str,
+        region: str = "auto",
+        endpoint_url: str = "",
+        access_key_id: str = "",
+        secret_access_key: str = "",
+        prefix: str = "media/",
+    ) -> None:
+        import boto3
+
+        kwargs: dict[str, str] = {"region_name": region}
+        if endpoint_url:
+            kwargs["endpoint_url"] = endpoint_url
+        if access_key_id:
+            kwargs["aws_access_key_id"] = access_key_id
+            kwargs["aws_secret_access_key"] = secret_access_key
+        self._client = boto3.client("s3", **kwargs)
+        self._bucket = bucket
+        self._prefix = prefix
+
+    def _obj_key(self, key: str) -> str:
+        if not KEY_RE.match(key):
+            raise MediaError("bad_key")
+        return f"{self._prefix}{key}"
+
+    def put(self, key: str, data: bytes) -> None:
+        self._client.put_object(
+            Bucket=self._bucket,
+            Key=self._obj_key(key),
+            Body=data,
+            ContentType="image/jpeg",
+        )
+
+    def get(self, key: str) -> bytes | None:
+        try:
+            resp = self._client.get_object(Bucket=self._bucket, Key=self._obj_key(key))
+            return resp["Body"].read()
+        except self._client.exceptions.NoSuchKey:
+            return None
+
+    def delete(self, key: str) -> None:
+        self._client.delete_object(Bucket=self._bucket, Key=self._obj_key(key))
+
+    def list_keys(self) -> Iterator[tuple[str, float, bool]]:
+        """List all stored keys under the prefix."""
+        paginator = self._client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=self._bucket, Prefix=self._prefix):
+            for obj in page.get("Contents", []):
+                raw = obj["Key"].removeprefix(self._prefix)
+                mtime = obj["LastModified"].timestamp()
+                if raw.endswith(".tmp"):
+                    yield raw, mtime, True
+                elif KEY_RE.match(raw):
+                    yield raw, mtime, False
+
+    def delete_tmp(self, key: str) -> None:
+        base = key[:-4] + ".jpg" if key.endswith(".tmp") else key
+        tmp_key = self._obj_key(base).replace(".jpg", ".tmp")
+        self._client.delete_object(Bucket=self._bucket, Key=tmp_key)
+
+    def presigned_url(self, key: str, ttl: int) -> str:
+        """Generate a presigned GET URL for direct browser access."""
+        return self._client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": self._bucket, "Key": self._obj_key(key)},
+            ExpiresIn=ttl,
+        )
+
+
 @lru_cache
 def get_storage() -> Storage:
-    return LocalStorage(settings.media_dir)
+    """Factory: returns LocalStorage or S3Storage based on MEDIA_STORAGE setting."""
+    name = (settings.media_storage or "local").lower()
+    if name == "local":
+        return LocalStorage(settings.media_dir)
+    if name == "s3":
+        return S3Storage(
+            bucket=settings.s3_bucket,
+            region=settings.s3_region,
+            endpoint_url=settings.s3_endpoint_url,
+            access_key_id=settings.s3_access_key_id,
+            secret_access_key=settings.s3_secret_access_key,
+            prefix=settings.s3_prefix,
+        )
+    raise RuntimeError(f"unknown media_storage: {name}")
 
 
 @dataclass
@@ -124,7 +214,12 @@ def _sig(key: str, exp: int) -> str:
 
 
 def signed_url(key: str, ttl: int | None = None) -> str:
-    exp = int(time.time()) + (ttl or settings.media_url_ttl_seconds)
+    """HMAC-signed local URL, or S3 presigned URL when using S3 storage."""
+    effective_ttl = ttl or settings.media_url_ttl_seconds
+    storage = get_storage()
+    if isinstance(storage, S3Storage):
+        return storage.presigned_url(key, effective_ttl)
+    exp = int(time.time()) + effective_ttl
     return f"/v1/media/{key}?exp={exp}&sig={_sig(key, exp)}"
 
 

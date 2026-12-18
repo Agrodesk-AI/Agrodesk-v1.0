@@ -83,6 +83,23 @@
     "add": "लीड जोड़ें",
     "adding": "जोड़ा जा रहा है…"
   },
+  "customerDetail": {
+    "notFound": "ग्राहक नहीं मिला",
+    "village": "गाँव",
+    "crop": "फसल",
+    "farmSize": "खेत का आकार",
+    "acres": "एकड़",
+    "whatsapp": "WhatsApp",
+    "call": "कॉल",
+    "optedOut": "बाहर निकले",
+    "callCustomer": "ग्राहक को कॉल करें",
+    "activityTitle": "गतिविधि",
+    "noActivity": "अभी कोई गतिविधि नहीं",
+    "lead": "लीड",
+    "job": "सर्विस जॉब",
+    "due": "बकाया",
+    "stock": "स्टॉक"
+  },
   "leadDetail": {
     "model": "मॉडल",
     "source": "स्रोत",
@@ -95,7 +112,11 @@
     "moveStage": "स्टेज बदलें",
     "mitraHandedOff": "मित्र ने यह चैट आपको सौंपी",
     "whatsappChat": "WhatsApp चैट",
-    "openChat": "चैट खोलें"
+    "openChat": "चैट खोलें",
+    "followUp": "फॉलो-अप रिमाइंडर",
+    "currentFollowUp": "वर्तमान: {date}",
+    "schedule": "शेड्यूल",
+    "followUpSet": "फॉलो-अप शेड्यूल हो गया!"
   },
   "transition": {
     "title": "स्टेज बदलें",
@@ -506,6 +527,14 @@
     "colOpen": "खुली",
     "colOverdue": "बकाया",
     "colToday": "पूरे",
+    "funnelTitle": "कन्वर्शन फनल",
+    "allTime": "सभी",
+    "days": "{n}दि",
+    "total": "कुल",
+    "winRate": "जीत दर",
+    "avgClose": "औसत समापन",
+    "sourceTitle": "लीड स्रोत",
+    "topSource": "शीर्ष स्रोत",
     "briefTitle": "सुबह का WhatsApp ब्रीफ",
     "briefBody": "हर सुबह आज के आंकड़े आपके WhatsApp पर।",
     "on": "चालू",
@@ -606,6 +635,7 @@
   },
   "dues": {
     "title": "बकाया",
+    "downloadReport": "एजिंग रिपोर्ट डाउनलोड करें",
     "newDue": "बकाया जोड़ें",
     "addDue": "बकाया जोड़ें",
     "noAccess": "बकाया केवल मालिक और वसूली स्टाफ देख सकते हैं।",
@@ -626,6 +656,7 @@
     "dueOn": "देय तारीख",
     "description": "नोट (मॉडल, बिल नं.)",
     "noPaymentsNote": "Agrodesk पैसे नहीं लेता। ग्राहक ने आपको जो भुगतान किया, वह दर्ज करें।",
+    "downloadReceipt": "रसीद डाउनलोड करें",
     "daysOverdue": "{n} दिन देर",
     "dueOnDay": "देय {day}",
     "promisedOn": "वादा {day}",
@@ -777,6 +808,7 @@
       },
       "empty": "अभी कुछ दर्ज नहीं।",
       "loadFailed": "गतिविधि लोड नहीं हुई।",
+      "export": "CSV डाउनलोड",
       "more": "पुराने देखें",
       "system": "सिस्टम",
       "action": {
@@ -823,6 +855,11 @@
     "title": "पुराना स्टॉक",
     "add": "स्टॉक जोड़ें",
     "addAndPhotos": "जोड़ें, फिर फ़ोटो",
+    "import": "CSV इम्पोर्ट",
+    "importDone": "{n} आइटम इम्पोर्ट, {e} त्रुटियाँ।",
+    "remarks": "टिप्पणी",
+    "remarksPlaceholder": "आंतरिक नोट — सौदा, हालत विवरण…",
+    "noRemarks": "कोई टिप्पणी नहीं।",
     "noAccess": "पुराना स्टॉक केवल मालिक और सेल्स देख सकते हैं।",
     "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",
     "saveFailed": "सेव नहीं हुआ। फिर से कोशिश करें।",
@@ -866,6 +903,7 @@
     "release": "आरक्षण हटाएं",
     "relist": "फिर से बिक्री पर",
     "editPrice": "कीमत बदलें",
+    "priceHistory": "कीमत इतिहास",
     "withdraw": "हटाएं",
     "customerPhone": "ग्राहक फ़ोन",
     "customerName": "ग्राहक का नाम",
@@ -911,7 +949,15 @@
       "invalid_phone": "फ़ोन नंबर जाँचें।",
       "purchase_price_owner_only": "खरीद कीमत केवल मालिक डाल सकते हैं।"
     },
-    "leadsFit": "{n} लीड"
+    "leadsFit": "{n} लीड",
+    "ageing": "उम्र",
+    "ageAll": "सभी",
+    "age_fresh": "0–30 दिन ({n})",
+    "age_mid": "31–60 दिन ({n})",
+    "age_old": "61–90 दिन ({n})",
+    "age_critical": "90+ दिन ({n})",
+    "ageAlert": "{n} दिन से स्टॉक में — दाम कम करने पर विचार करें।",
+    "ageHint": "90 दिन से ज़्यादा पुराने ट्रैक्टर 5–10% कम दाम पर जल्दी बिकते हैं।"
   },
   "noteKind": {
     "agent_handoff": "मित्र ने चैट स्टाफ़ को सौंपी",
@@ -956,16 +1002,28 @@
     "takeOver": "चैट संभालें",
     "resume": "मित्र को जवाब देने दें",
     "resumeHint": "ग्राहक के अगले संदेश से मित्र फिर जवाब देगा।",
+    "assignedTo": "{name} को सौंपा गया",
+    "unassigned": "किसी को नहीं सौंपा",
+    "assign": "सौंपें",
     "noMessages": "अभी कोई संदेश नहीं।",
     "replyPlaceholder": "जवाब लिखें…",
     "send": "भेजें",
+    "sendPhoto": "फोटो भेजें",
     "replyTakesOver": "जवाब देने से चैट मित्र से आपके पास आ जाती है",
     "windowUntil": "{time} तक मुफ़्त जवाब",
     "windowClosedNote": "24 घंटे की WhatsApp विंडो बंद है। ग्राहक को कॉल करें, या उनके अगले संदेश का इंतज़ार करें।",
+    "windowClosedTemplate": "24 घंटे की विंडो बंद है। इस ग्राहक तक पहुँचने के लिए टेम्पलेट संदेश भेजें।",
+    "templatePlaceholder": "संक्षिप्त संदेश (अधिकतम 200 अक्षर)…",
+    "sendTemplate": "टेम्पलेट भेजें",
+    "templateHint": "यह एक पूर्व-स्वीकृत WhatsApp टेम्पलेट भेजता है। ग्राहक जवाब देकर विंडो फिर खोल सकते हैं।",
     "optedOutNote": "इस ग्राहक ने WhatsApp संदेश बंद किए हैं।",
     "queued": "भेजा जा रहा है…",
     "notSent": "नहीं भेजा गया",
     "offline": "कनेक्शन नहीं है। जवाब नहीं गया, फिर कोशिश करें।",
+    "media": {
+      "photo": "फ़ोटो",
+      "attachment": "अटैचमेंट"
+    },
     "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
     "why": "क्यों?",
     "intent": "इरादा",
@@ -1026,7 +1084,8 @@
     "notOpened": "अभी नहीं खोला",
     "status": {
       "interested": "रुचि है",
-      "not_interested": "रुचि नहीं"
+      "not_interested": "रुचि नहीं",
+      "revoked": "लिंक रद्द"
     },
     "reason": {
       "hp": "HP सही",
@@ -1042,11 +1101,15 @@
     "requirementHint": "पुराने ट्रैक्टर मिलाने के लिए। पता न हो तो खाली छोड़ें।",
     "save": "सेव करें",
     "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
+    "revokeLink": "लिंक रद्द करें",
+    "revoked": "पब्लिक लिंक रद्द। ग्राहक अब नहीं देख सकता।",
     "err": {
       "stock_not_available": "यह आइटम अब उपलब्ध नहीं है।",
       "opted_out": "ग्राहक ने WhatsApp संदेश बंद किए हैं।",
       "no_whatsapp_consent": "चैट विंडो बंद है और ग्राहक की WhatsApp सहमति नहीं है। कॉल करें।",
-      "lead_closed": "यह लीड बंद है।"
+      "lead_closed": "यह लीड बंद है।",
+      "not_shared": "कोई लिंक नहीं रद्द करने के लिए।",
+      "already_revoked": "लिंक पहले से रद्द है।"
     }
   },
   "publicListing": {
@@ -1064,6 +1127,24 @@
     "waText": "नमस्ते, आपने भेजा {item} देखा। क्या यह अभी उपलब्ध है?",
     "swipe": "{n} फ़ोटो के लिए स्वाइप करें",
     "footer": "Agrodesk से भेजा गया। कीमत और जानकारी डीलर तय करता है।"
+  },
+  "browse": {
+    "title": "पुराने उपकरण देखें",
+    "allKinds": "सभी प्रकार",
+    "tractor": "ट्रैक्टर",
+    "implement": "उपकरण",
+    "brand": "ब्रांड",
+    "hpMin": "HP न्यूनतम",
+    "hpMax": "HP अधिकतम",
+    "maxPrice": "अधिकतम कीमत",
+    "search": "खोजें",
+    "empty": "कोई उपकरण नहीं मिला। अलग फ़िल्टर आज़माएँ।",
+    "showing": "{from}–{to} में से {total} दिखा रहे हैं",
+    "call": "कॉल करें",
+    "wa": "WhatsApp",
+    "waText": "नमस्ते, मैंने Agrodesk पर {item} देखा। क्या ये उपलब्ध है?",
+    "prev": "पिछला",
+    "next": "अगला"
   },
   "jobCard": {
     "title": "पार्ट्स और लेबर",
@@ -1138,5 +1219,16 @@
     "restockTitle": "पार्ट रीस्टॉक",
     "currentQty": "वर्तमान स्टॉक",
     "addQty": "जोड़ने की मात्रा"
+  },
+  "time": {
+    "justNow": "अभी",
+    "minutesAgo": "{n, plural, one {# मिनट पहले} other {# मिनट पहले}}",
+    "hoursAgo": "{n, plural, one {# घंटा पहले} other {# घंटे पहले}}",
+    "daysAgo": "{n, plural, one {# दिन पहले} other {# दिन पहले}}",
+    "weeksAgo": "{n, plural, one {# सप्ताह पहले} other {# सप्ताह पहले}}",
+    "monthsAgo": "{n, plural, one {# महीना पहले} other {# महीने पहले}}",
+    "minutesShort": "{n}मि",
+    "hoursShort": "{n}घं",
+    "daysShort": "{n}दि"
   }
 }

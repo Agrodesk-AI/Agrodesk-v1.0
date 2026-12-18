@@ -11,12 +11,14 @@ message row: `agent:<message_id>` = Mitra, `staff:<user_id>:<client_key>` = a st
 
 from __future__ import annotations
 
+import uuid as _uuid
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import media
 from app.core.config import settings
 from app.models import (
     AgentRun,
@@ -216,6 +218,13 @@ async def list_threads(s: AsyncSession, *, view: str, limit: int = 50) -> list[d
         ).all()
     }
 
+    # resolve owner names for assigned-to display
+    owner_ids = {ld.owner_user_id for ld in leads.values() if ld.owner_user_id}
+    owner_names: dict[UUID, str] = {}
+    if owner_ids:
+        for u in (await s.scalars(select(User).where(User.id.in_(owner_ids)))).all():
+            owner_names[u.id] = u.name
+
     out = []
     for conv, cust in rows:
         lead = leads.get(cust.id)
@@ -231,6 +240,9 @@ async def list_threads(s: AsyncSession, *, view: str, limit: int = 50) -> list[d
                 "lead_stage": lead.stage if lead else None,
                 "needs_human": bool(lead and lead.needs_human),
                 "owner_user_id": lead.owner_user_id if lead else None,
+                "owner_user_name": owner_names.get(lead.owner_user_id)
+                if lead and lead.owner_user_id
+                else None,
                 "last_message": {
                     "author": author_of(m)[0],
                     "text": _text(m)[:200],
@@ -291,7 +303,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
             select(OutboxItem)
             .where(
                 OutboxItem.customer_id == customer_id,
-                OutboxItem.kind == "wa_session",
+                OutboxItem.kind.in_(("wa_session", "wa_template", "wa_image")),
                 OutboxItem.message_id.is_(None),
                 OutboxItem.created_at > now - timedelta(days=7),
             )
@@ -317,6 +329,8 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
                 "author": author,
                 "staff_name": names.get(uid) if uid else None,
                 "text": _text(m),
+                "media_url": m.media_url,
+                "transcript": m.transcript,
                 "status": m.status,
                 "at": m.occurred_at,
                 "run": _run_full(runs[m.id]) if m.id in runs else None,
@@ -339,6 +353,13 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
         )
     items.sort(key=lambda i: i["at"])
 
+    # resolve assigned staff name
+    owner_name = None
+    if lead and lead.owner_user_id:
+        owner = await s.scalar(select(User).where(User.id == lead.owner_user_id))
+        if owner:
+            owner_name = owner.name
+
     is_open, closes = window(conv, now)
     return {
         "customer_id": cust.id,
@@ -346,10 +367,13 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
         "phone": cust.phone,
         "language": cust.language,
         "opted_out": cust.opted_out_at is not None,
+        "consent_whatsapp": cust.consent_whatsapp,
         "lead_id": lead.id if lead else None,
         "lead_stage": lead.stage if lead else None,
         "needs_human": bool(lead and lead.needs_human),
         "agent_enabled": bool(settings.agent_enabled and dealer and dealer.agent_enabled),
+        "owner_user_id": lead.owner_user_id if lead else None,
+        "owner_user_name": owner_name,
         "window_open": is_open,
         "window_closes_at": closes,
         "items": items,
@@ -393,6 +417,29 @@ async def resume_agent(s: AsyncSession, customer_id: UUID, *, user_id: UUID) -> 
     return lead
 
 
+async def assign(s: AsyncSession, customer_id: UUID, *, assignee_id: UUID, actor_id: UUID) -> Lead:
+    """Assign a staff member to this customer's chat thread (owner only)."""
+    lead = await open_lead(s, customer_id)
+    if lead is None:
+        raise InboxError(409, "no_open_lead")
+    assignee = await s.scalar(select(User).where(User.id == assignee_id))
+    if assignee is None or not assignee.active:
+        raise InboxError(404, "user_not_found")
+    if assignee.role not in ("owner", "sales"):
+        raise InboxError(422, "user_not_inbox_role")
+    now = datetime.now(UTC)
+    lead.owner_user_id = assignee_id
+    await _event(s, lead, "chat_assigned", actor_id, now, assigned_to=str(assignee_id))
+    # reassign open handoff tasks to the new owner
+    await s.execute(
+        update(Task)
+        .where(Task.lead_id == lead.id, Task.type == "agent_handoff", Task.status == "pending")
+        .values(user_id=assignee_id)
+    )
+    await s.flush()
+    return lead
+
+
 async def reply(
     s: AsyncSession, customer_id: UUID, *, user_id: UUID, body: str, client_key: str
 ) -> OutboxItem:
@@ -431,6 +478,135 @@ async def reply(
             "from_phone": (dealer.whatsapp_number if dealer else None) or "",
             "to_phone": cust.phone,
         },
+        idempotency_key=key,
+    )
+    await s.flush()
+    return row
+
+
+async def reply_media(
+    s: AsyncSession,
+    customer_id: UUID,
+    *,
+    user_id: UUID,
+    raw_image: bytes,
+    caption: str,
+    client_key: str,
+) -> OutboxItem:
+    """Send a photo reply to a customer's WhatsApp thread."""
+    key = f"img:{user_id}:{client_key}"
+    existing = await s.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
+    if existing is not None:
+        return existing
+
+    cust = await s.scalar(select(Customer).where(Customer.id == customer_id))
+    if cust is None:
+        raise InboxError(404, "not_found")
+    if cust.opted_out_at is not None:
+        raise InboxError(409, "opted_out")
+    conv = await _conversation(s, customer_id)
+    now = datetime.now(UTC)
+    if not window(conv, now)[0]:
+        raise InboxError(409, "outside_session_window")
+    dealer = await s.scalar(select(Dealer).where(Dealer.id == cust.dealer_id))
+
+    # clean + store image
+    img = media.clean_image(raw_image)
+    storage_key = f"{cust.dealer_id}/{_uuid.uuid4()}.jpg"
+    media.get_storage().put(storage_key, img.data)
+    image_url = media.signed_url(storage_key)
+
+    lead = await open_lead(s, customer_id)
+    if lead is not None:
+        if not lead.needs_human:
+            lead.needs_human = True
+            await _event(s, lead, "human_takeover", user_id, now, via="reply_media")
+        await _close_handoff_tasks(s, lead, status="done", outcome="other", now=now)
+
+    row = await outbox_service.enqueue(
+        s,
+        dealer_id=cust.dealer_id,
+        customer_id=cust.id,
+        lead_id=lead.id if lead else None,
+        kind="wa_image",
+        payload={
+            "image_url": image_url,
+            "caption": caption,
+            "from_phone": (dealer.whatsapp_number if dealer else None) or "",
+            "to_phone": cust.phone,
+        },
+        idempotency_key=key,
+    )
+    await s.flush()
+    return row
+
+
+# Template name for staff follow-ups outside the 24h window.
+FOLLOWUP_TEMPLATE = "staff_followup_v1"
+
+# Template body per language (sent as wa_session when inside window, wa_template when outside).
+_FOLLOWUP_BODY = {
+    "en": "Hi {name}, {dealer} here. {message}",
+    "hi": "नमस्ते {name}, {dealer} यहाँ से। {message}",
+    "mr": "नमस्कार {name}, {dealer} इथून। {message}",
+}
+
+
+async def reply_template(
+    s: AsyncSession, customer_id: UUID, *, user_id: UUID, body: str, client_key: str
+) -> OutboxItem:
+    """Send a template message to reach a customer outside the 24h session window."""
+    key = f"tpl:{user_id}:{client_key}"
+    existing = await s.scalar(select(OutboxItem).where(OutboxItem.idempotency_key == key))
+    if existing is not None:
+        return existing
+
+    cust = await s.scalar(select(Customer).where(Customer.id == customer_id))
+    if cust is None:
+        raise InboxError(404, "not_found")
+    if cust.opted_out_at is not None:
+        raise InboxError(409, "opted_out")
+    if not cust.consent_whatsapp:
+        raise InboxError(409, "no_whatsapp_consent")
+
+    dealer = await s.scalar(select(Dealer).where(Dealer.id == cust.dealer_id))
+    lang = cust.language if cust.language in _FOLLOWUP_BODY else "en"
+
+    lead = await open_lead(s, customer_id)
+    now = datetime.now(UTC)
+    if lead is not None:
+        if not lead.needs_human:
+            lead.needs_human = True
+            await _event(s, lead, "human_takeover", user_id, now, via="template_reply")
+        await _close_handoff_tasks(s, lead, status="done", outcome="other", now=now)
+
+    v = {"name": cust.name, "dealer": dealer.name if dealer else "", "message": body}
+    from_phone = (dealer.whatsapp_number if dealer else None) or ""
+    base = {"from_phone": from_phone, "to_phone": cust.phone}
+
+    conv = await _conversation(s, customer_id)
+    in_window = window(conv, now)[0]
+
+    if in_window:
+        kind, payload = "wa_session", {**base, "body": _FOLLOWUP_BODY[lang].format(**v)}
+    else:
+        kind, payload = (
+            "wa_template",
+            {
+                **base,
+                "template_name": FOLLOWUP_TEMPLATE,
+                "language": lang,
+                "template_vars": {"name": cust.name, "dealer": dealer.name or "", "message": body},
+            },
+        )
+
+    row = await outbox_service.enqueue(
+        s,
+        dealer_id=cust.dealer_id,
+        customer_id=cust.id,
+        lead_id=lead.id if lead else None,
+        kind=kind,
+        payload=payload,
         idempotency_key=key,
     )
     await s.flush()

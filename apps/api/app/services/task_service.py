@@ -168,5 +168,58 @@ async def mark_outcome(
     return task
 
 
+async def schedule_follow_up(
+    session: AsyncSession,
+    *,
+    lead: Lead,
+    actor_id: UUID,
+    due_at: datetime,
+) -> Task:
+    """Manually schedule (or reschedule) a follow-up task for a lead."""
+    now = datetime.now(UTC)
+    # Cancel any existing pending follow-up tasks for this lead
+    existing = await session.scalars(
+        select(Task).where(
+            Task.lead_id == lead.id,
+            Task.type == "follow_up",
+            Task.status == "pending",
+        )
+    )
+    for t in existing:
+        t.status = "cancelled"
+        t.completed_at = now
+
+    # Determine assignee: lead owner, or fall back to actor
+    assignee = lead.owner_user_id or actor_id
+
+    task = Task(
+        dealer_id=lead.dealer_id,
+        lead_id=lead.id,
+        user_id=assignee,
+        due_at=due_at,
+        type="follow_up",
+    )
+    session.add(task)
+
+    before = lead.next_action_at
+    lead.next_action_at = due_at
+    session.add(
+        LeadEvent(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            type="follow_up_scheduled",
+            payload={
+                "at": due_at.isoformat(),
+                "from": before.isoformat() if before else None,
+            },
+            actor_type="user",
+            actor_id=actor_id,
+            occurred_at=now,
+        )
+    )
+    await session.flush()
+    return task
+
+
 async def get(session: AsyncSession, task_id: UUID) -> Task | None:
     return await session.scalar(select(Task).where(Task.id == task_id))

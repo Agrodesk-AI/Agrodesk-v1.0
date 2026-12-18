@@ -39,6 +39,7 @@ class ThreadSummaryOut(BaseModel):
     lead_stage: str | None
     needs_human: bool
     owner_user_id: UUID | None
+    owner_user_name: str | None = None  # name of the assigned staff member
     last_message: LastMessage | None
     last_run: RunBrief | None
     handoff_reason: str | None
@@ -52,6 +53,8 @@ class ThreadItemOut(BaseModel):
     author: Author
     staff_name: str | None = None
     text: str
+    media_url: str | None = None
+    transcript: str | None = None
     status: str
     error: str | None = None
     at: datetime
@@ -64,10 +67,13 @@ class ThreadOut(BaseModel):
     phone: str
     language: str
     opted_out: bool
+    consent_whatsapp: bool = False
     lead_id: UUID | None
     lead_stage: str | None
     needs_human: bool
     agent_enabled: bool
+    owner_user_id: UUID | None = None  # assigned staff member
+    owner_user_name: str | None = None
     window_open: bool
     window_closes_at: datetime | None
     items: list[ThreadItemOut]
@@ -85,6 +91,19 @@ class ReplyIn(BaseModel):
 class ReplyOut(BaseModel):
     outbox_id: UUID
     status: str
+
+
+class TemplateReplyIn(BaseModel):
+    """Send a template message to re-open a closed 24h window."""
+
+    body: str = Field(min_length=1, max_length=200)
+    client_key: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class AssignIn(BaseModel):
+    """Assign a staff member to this chat thread."""
+
+    user_id: UUID
 
 
 class OwnershipOut(BaseModel):

@@ -138,6 +138,7 @@ def _link_out(link: LeadStockLink | None) -> dict | None:
         "share_count": link.share_count,
         "view_count": link.view_count,
         "last_viewed_at": link.last_viewed_at,
+        "revoked_at": link.revoked_at,
     }
 
 
@@ -437,6 +438,37 @@ async def share(
     return link, row
 
 
+async def revoke(s: AsyncSession, *, lead: Lead, stock: UsedStock, user_id: UUID) -> LeadStockLink:
+    link = await s.scalar(
+        select(LeadStockLink).where(
+            LeadStockLink.lead_id == lead.id, LeadStockLink.stock_id == stock.id
+        )
+    )
+    if link is None or link.share_count == 0:
+        raise ServiceError("not_shared", 404)
+    if link.revoked_at is not None:
+        raise ServiceError("already_revoked", 409)
+    now = datetime.now(UTC)
+    link.revoked_at = now
+    s.add(
+        LeadEvent(
+            dealer_id=lead.dealer_id,
+            lead_id=lead.id,
+            type="note",
+            payload={
+                "kind": "stock_link_revoked",
+                "stock_id": str(stock.id),
+                "stock": stock_label(stock),
+            },
+            actor_type="user",
+            actor_id=user_id,
+            occurred_at=now,
+        )
+    )
+    await s.flush()
+    return link
+
+
 # ---------------- public listing ----------------
 
 
@@ -445,7 +477,7 @@ async def public_listing(s: AsyncSession, link_id: UUID) -> dict | None:
     from app.security.tenant import set_tenant_context
 
     link = await s.scalar(select(LeadStockLink).where(LeadStockLink.id == link_id))
-    if link is None:
+    if link is None or link.revoked_at is not None:
         return None
     await set_tenant_context(s, dealer_id=str(link.dealer_id), is_platform_admin=False)
     stock = await s.scalar(select(UsedStock).where(UsedStock.id == link.stock_id))
@@ -500,6 +532,70 @@ async def public_listing(s: AsyncSession, link_id: UUID) -> dict | None:
         "dealer_city": dealer.city,
         "dealer_phone": dealer.whatsapp_number,
     }
+
+
+# ---------------- public browse (all dealers, no login) ----------------
+
+
+async def browse(
+    s: AsyncSession,
+    *,
+    kind: str | None = None,
+    brand: str | None = None,
+    hp_min: int | None = None,
+    hp_max: int | None = None,
+    price_max: int | None = None,
+    limit: int = 20,
+    offset: int = 0,
+) -> dict:
+    from sqlalchemy import func
+
+    q = (
+        select(UsedStock, Dealer.name, Dealer.city, Dealer.whatsapp_number)
+        .join(Dealer, Dealer.id == UsedStock.dealer_id)
+        .where(UsedStock.status == "available")
+    )
+    if kind:
+        q = q.where(UsedStock.kind == kind)
+    if brand:
+        q = q.where(func.lower(UsedStock.brand) == brand.lower())
+    if hp_min:
+        q = q.where(UsedStock.hp >= hp_min)
+    if hp_max:
+        q = q.where(UsedStock.hp <= hp_max)
+    if price_max is not None:
+        q = q.where(UsedStock.asking_price <= price_max)
+
+    total = await s.scalar(select(func.count()).select_from(q.subquery()))
+
+    rows = (
+        await s.execute(q.order_by(UsedStock.created_at.desc()).offset(offset).limit(limit))
+    ).all()
+
+    stock_ids = [r[0].id for r in rows]
+    covers = await _covers(s, stock_ids)
+
+    items = []
+    for stock, dealer_name, dealer_city, dealer_phone in rows:
+        items.append(
+            {
+                "id": stock.id,
+                "kind": stock.kind,
+                "brand": stock.brand,
+                "model": stock.model,
+                "year": stock.year,
+                "hours": stock.hours,
+                "hp": stock.hp,
+                "condition": stock.condition,
+                "description": stock.description,
+                "asking_price": stock.asking_price,
+                "cover_url": covers.get(stock.id),
+                "dealer_name": dealer_name,
+                "dealer_city": dealer_city,
+                "dealer_phone": dealer_phone,
+            }
+        )
+    return {"items": items, "total": total or 0}
 
 
 # ---------------- auto-match tasks ----------------

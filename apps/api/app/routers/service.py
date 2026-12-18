@@ -443,6 +443,60 @@ async def dues_summary(
     return DuesSummaryOut(**await dues_service.summary(session, dealer_id))
 
 
+@dues_router.get("/report.pdf")
+async def dues_ageing_report(
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+):
+    """Download a PDF ageing report of all open dues."""
+    from fastapi.responses import Response
+
+    from app.services import dues_report_pdf
+    from app.services.dues_service import bucket
+
+    dealer_id, _ = _ids(principal)
+    dealer = await session.get(Dealer, dealer_id)
+    today = dues_service.today_ist(datetime.now(UTC))
+
+    # Fetch open dues with customer name
+    rows = (
+        await session.execute(
+            select(CustomerDue, Customer.name)
+            .join(Customer, Customer.id == CustomerDue.customer_id)
+            .where(CustomerDue.dealer_id == dealer_id, CustomerDue.status == "open")
+            .order_by(CustomerDue.due_on.asc())
+        )
+    ).all()
+
+    dues_list = [
+        {
+            "customer_name": cname,
+            "kind": due.kind,
+            "description": due.description,
+            "amount": due.amount,
+            "balance": due.balance,
+            "due_on": due.due_on,
+            "bucket": bucket(due.due_on, today),
+        }
+        for due, cname in rows
+    ]
+
+    summary = await dues_service.summary(session, dealer_id)
+    data = dues_report_pdf.generate(
+        dealer_name=dealer.name,
+        dealer_city=dealer.city,
+        today=today,
+        buckets=summary["buckets"],
+        dues=dues_list,
+    )
+    fname = f"dues-report-{today.isoformat()}.pdf"
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
 @dues_router.post("", response_model=DueDetailOut, status_code=201)
 async def create_due(
     body: DueCreateIn,
@@ -561,3 +615,45 @@ async def write_off(
     except ServiceError as e:
         _raise(e)
     return await _load_due(session, due.id)
+
+
+@dues_router.get("/{due_id}/payments/{payment_id}/receipt.pdf")
+async def payment_receipt_pdf(
+    due_id: UUID,
+    payment_id: UUID,
+    principal: dict = Depends(recovery),
+    session: AsyncSession = Depends(get_session_tenant),
+):
+    """Download a PDF receipt for a single payment on a due."""
+    from fastapi.responses import Response
+
+    from app.services import due_receipt_pdf as pdf_svc
+
+    detail = await _load_due(session, due_id)
+    pay = next((p for p in detail.payments if p.id == payment_id), None)
+    if pay is None:
+        raise HTTPException(404, "payment_not_found")
+    dealer = await session.get(Dealer, UUID(principal["dealer_id"]))
+    data = pdf_svc.generate(
+        dealer_name=dealer.name,
+        dealer_city=dealer.city,
+        dealer_phone=dealer.whatsapp_number,
+        customer_name=detail.customer_name,
+        customer_phone=detail.customer_phone,
+        due_kind=detail.kind,
+        due_description=detail.description,
+        due_amount=detail.amount,
+        due_balance=detail.balance,
+        payment_amount=pay.amount,
+        payment_mode=pay.mode,
+        payment_reference=pay.reference,
+        received_on=pay.received_on,
+        recorded_by_name=pay.recorded_by_name,
+        created_at=pay.created_at,
+    )
+    fname = f"receipt-{str(payment_id)[:8]}.pdf"
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )

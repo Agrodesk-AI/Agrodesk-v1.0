@@ -83,6 +83,23 @@
     "add": "लीड जोडा",
     "adding": "जोडत आहे…"
   },
+  "customerDetail": {
+    "notFound": "ग्राहक सापडला नाही",
+    "village": "गाव",
+    "crop": "पीक",
+    "farmSize": "शेताचा आकार",
+    "acres": "एकर",
+    "whatsapp": "WhatsApp",
+    "call": "कॉल",
+    "optedOut": "बाहेर पडले",
+    "callCustomer": "ग्राहकाला कॉल करा",
+    "activityTitle": "क्रियाकलाप",
+    "noActivity": "अद्याप कोणताही क्रियाकलाप नाही",
+    "lead": "लीड",
+    "job": "सर्व्हिस जॉब",
+    "due": "बाकी",
+    "stock": "स्टॉक"
+  },
   "leadDetail": {
     "model": "मॉडेल",
     "source": "स्रोत",
@@ -95,7 +112,11 @@
     "moveStage": "टप्पा बदला",
     "mitraHandedOff": "मित्रने हे चॅट तुमच्याकडे दिले",
     "whatsappChat": "WhatsApp चॅट",
-    "openChat": "चॅट उघडा"
+    "openChat": "चॅट उघडा",
+    "followUp": "फॉलो-अप रिमाइंडर",
+    "currentFollowUp": "सध्याचे: {date}",
+    "schedule": "शेड्यूल",
+    "followUpSet": "फॉलो-अप शेड्यूल झाले!"
   },
   "transition": {
     "title": "टप्पा बदला",
@@ -506,6 +527,14 @@
     "colOpen": "उघड्या",
     "colOverdue": "थकलेले",
     "colToday": "पूर्ण",
+    "funnelTitle": "कन्व्हर्शन फनेल",
+    "allTime": "सर्व",
+    "days": "{n}दि",
+    "total": "एकूण",
+    "winRate": "जिंकण्याचा दर",
+    "avgClose": "सरासरी समाप्ती",
+    "sourceTitle": "लीड स्रोत",
+    "topSource": "शीर्ष स्रोत",
     "briefTitle": "सकाळचा WhatsApp ब्रीफ",
     "briefBody": "दररोज सकाळी आजचे आकडे तुमच्या WhatsApp वर.",
     "on": "चालू",
@@ -606,6 +635,7 @@
   },
   "dues": {
     "title": "थकबाकी",
+    "downloadReport": "एजिंग रिपोर्ट डाउनलोड करा",
     "newDue": "थकबाकी जोडा",
     "addDue": "थकबाकी जोडा",
     "noAccess": "थकबाकी फक्त मालक आणि वसुली स्टाफ पाहू शकतात.",
@@ -626,6 +656,7 @@
     "dueOn": "देय तारीख",
     "description": "नोंद (मॉडेल, बिल क्र.)",
     "noPaymentsNote": "Agrodesk पैसे घेत नाही. ग्राहकाने तुम्हाला दिलेले पेमेंट नोंदवा.",
+    "downloadReceipt": "पावती डाउनलोड करा",
     "daysOverdue": "{n} दिवस उशीर",
     "dueOnDay": "देय {day}",
     "promisedOn": "वचन {day}",
@@ -777,6 +808,7 @@
       },
       "empty": "अजून काही नोंद नाही.",
       "loadFailed": "हालचाली लोड झाल्या नाहीत.",
+      "export": "CSV डाउनलोड",
       "more": "जुने पाहा",
       "system": "सिस्टम",
       "action": {
@@ -823,6 +855,11 @@
     "title": "जुना स्टॉक",
     "add": "स्टॉक जोडा",
     "addAndPhotos": "जोडा, मग फोटो",
+    "import": "CSV इम्पोर्ट",
+    "importDone": "{n} आयटम इम्पोर्ट, {e} त्रुटी.",
+    "remarks": "टिपणी",
+    "remarksPlaceholder": "अंतर्गत नोट्स — सौदा, स्थिती तपशील…",
+    "noRemarks": "टिपणी नाही.",
     "noAccess": "जुना स्टॉक फक्त मालक आणि सेल्स पाहू शकतात.",
     "loadFailed": "लोड झाले नाही. पुन्हा प्रयत्न करा.",
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
@@ -866,6 +903,7 @@
     "release": "राखीव सोडा",
     "relist": "पुन्हा विक्रीला",
     "editPrice": "किंमत बदला",
+    "priceHistory": "किंमत इतिहास",
     "withdraw": "काढून घ्या",
     "customerPhone": "ग्राहक फोन",
     "customerName": "ग्राहकाचे नाव",
@@ -911,7 +949,15 @@
       "invalid_phone": "फोन नंबर तपासा.",
       "purchase_price_owner_only": "खरेदी किंमत फक्त मालक टाकू शकतात."
     },
-    "leadsFit": "{n} लीड"
+    "leadsFit": "{n} लीड",
+    "ageing": "वय",
+    "ageAll": "सर्व",
+    "age_fresh": "0–30 दिवस ({n})",
+    "age_mid": "31–60 दिवस ({n})",
+    "age_old": "61–90 दिवस ({n})",
+    "age_critical": "90+ दिवस ({n})",
+    "ageAlert": "{n} दिवस स्टॉकमध्ये — किंमत कमी करण्याचा विचार करा.",
+    "ageHint": "90 दिवसांपेक्षा जुने ट्रॅक्टर 5–10% कमी किमतीत लवकर विकले जातात."
   },
   "noteKind": {
     "agent_handoff": "मित्रने चॅट स्टाफकडे दिले",
@@ -956,16 +1002,28 @@
     "takeOver": "चॅट हाती घ्या",
     "resume": "मित्रला उत्तर देऊ द्या",
     "resumeHint": "ग्राहकाच्या पुढच्या संदेशापासून मित्र पुन्हा उत्तर देईल.",
+    "assignedTo": "{name} यांना सोपवले",
+    "unassigned": "कोणालाही सोपवलेले नाही",
+    "assign": "सोपवा",
     "noMessages": "अजून संदेश नाहीत.",
     "replyPlaceholder": "उत्तर लिहा…",
     "send": "पाठवा",
+    "sendPhoto": "फोटो पाठवा",
     "replyTakesOver": "उत्तर दिल्यावर चॅट मित्रकडून तुमच्याकडे येते",
     "windowUntil": "{time} पर्यंत मोफत उत्तर",
     "windowClosedNote": "24 तासांची WhatsApp विंडो बंद आहे. ग्राहकाला कॉल करा, किंवा त्यांच्या पुढच्या संदेशाची वाट पाहा.",
+    "windowClosedTemplate": "24 तासांची विंडो बंद आहे. या ग्राहकापर्यंत पोहोचण्यासाठी टेम्पलेट संदेश पाठवा.",
+    "templatePlaceholder": "लहान संदेश (जास्तीत जास्त 200 अक्षरे)…",
+    "sendTemplate": "टेम्पलेट पाठवा",
+    "templateHint": "हे एक पूर्व-मंजूर WhatsApp टेम्पलेट पाठवते. ग्राहक उत्तर देऊन विंडो पुन्हा उघडू शकतात.",
     "optedOutNote": "या ग्राहकाने WhatsApp संदेश बंद केले आहेत.",
     "queued": "पाठवत आहे…",
     "notSent": "पाठवले नाही",
     "offline": "कनेक्शन नाही. उत्तर गेले नाही, पुन्हा प्रयत्न करा.",
+    "media": {
+      "photo": "फोटो",
+      "attachment": "अटॅचमेंट"
+    },
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
     "why": "का?",
     "intent": "हेतू",
@@ -1026,7 +1084,8 @@
     "notOpened": "अजून उघडले नाही",
     "status": {
       "interested": "रस आहे",
-      "not_interested": "रस नाही"
+      "not_interested": "रस नाही",
+      "revoked": "लिंक रद्द"
     },
     "reason": {
       "hp": "HP जुळतो",
@@ -1042,11 +1101,15 @@
     "requirementHint": "जुने ट्रॅक्टर जुळवण्यासाठी. माहीत नसल्यास रिकामे ठेवा.",
     "save": "सेव्ह करा",
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
+    "revokeLink": "लिंक रद्द करा",
+    "revoked": "पब्लिक लिंक रद्द. ग्राहक आता पाहू शकत नाही.",
     "err": {
       "stock_not_available": "ही वस्तू आता उपलब्ध नाही.",
       "opted_out": "ग्राहकाने WhatsApp संदेश बंद केले आहेत.",
       "no_whatsapp_consent": "चॅट विंडो बंद आहे आणि ग्राहकाची WhatsApp संमती नाही. कॉल करा.",
-      "lead_closed": "ही लीड बंद आहे."
+      "lead_closed": "ही लीड बंद आहे.",
+      "not_shared": "रद्द करण्यासाठी कोणतीही लिंक नाही.",
+      "already_revoked": "लिंक आधीच रद्द आहे."
     }
   },
   "publicListing": {
@@ -1064,6 +1127,24 @@
     "waText": "नमस्कार, तुम्ही पाठवलेला {item} पाहिला. तो अजून उपलब्ध आहे का?",
     "swipe": "{n} फोटोंसाठी स्वाइप करा",
     "footer": "Agrodesk द्वारे पाठवले. किंमत आणि माहिती डीलर ठरवतो."
+  },
+  "browse": {
+    "title": "जुनी उपकरणे पहा",
+    "allKinds": "सर्व प्रकार",
+    "tractor": "ट्रॅक्टर",
+    "implement": "उपकरण",
+    "brand": "ब्रँड",
+    "hpMin": "HP किमान",
+    "hpMax": "HP कमाल",
+    "maxPrice": "कमाल किंमत",
+    "search": "शोधा",
+    "empty": "कोणतेही उपकरण सापडले नाही. वेगळे फिल्टर वापरा.",
+    "showing": "{total} पैकी {from}–{to} दाखवत आहे",
+    "call": "कॉल करा",
+    "wa": "WhatsApp",
+    "waText": "नमस्कार, मी Agrodesk वर {item} पाहिलं. हे उपलब्ध आहे का?",
+    "prev": "मागील",
+    "next": "पुढील"
   },
   "jobCard": {
     "title": "पार्ट्स आणि लेबर",
@@ -1138,5 +1219,16 @@
     "restockTitle": "पार्ट रीस्टॉक",
     "currentQty": "सध्याचा स्टॉक",
     "addQty": "जोडायची संख्या"
+  },
+  "time": {
+    "justNow": "आत्ताच",
+    "minutesAgo": "{n, plural, one {# मिनिटापूर्वी} other {# मिनिटांपूर्वी}}",
+    "hoursAgo": "{n, plural, one {# तासापूर्वी} other {# तासांपूर्वी}}",
+    "daysAgo": "{n, plural, one {# दिवसापूर्वी} other {# दिवसांपूर्वी}}",
+    "weeksAgo": "{n, plural, one {# आठवड्यापूर्वी} other {# आठवड्यांपूर्वी}}",
+    "monthsAgo": "{n, plural, one {# महिन्यापूर्वी} other {# महिन्यांपूर्वी}}",
+    "minutesShort": "{n}मि",
+    "hoursShort": "{n}ता",
+    "daysShort": "{n}दि"
   }
 }

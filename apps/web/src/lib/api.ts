@@ -121,6 +121,26 @@ export async function apiUpload<T>(path: string, file: File, retry = true): Prom
   return (await res.json()) as T;
 }
 
+/** Multipart upload with arbitrary FormData fields (e.g. file + caption + key). */
+export async function apiFormUpload<T>(path: string, fd: FormData, retry = true): Promise<T> {
+  const headers = new Headers();
+  const token = authStore.access;
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const res = await fetch(`${BASE}${path}`, { method: "POST", body: fd, headers });
+  if (res.status === 401 && retry && (await refresh())) return apiFormUpload<T>(path, fd, false);
+  if (!res.ok) {
+    let code = "error";
+    try {
+      const j = await res.json();
+      code = typeof j.detail === "string" ? j.detail : "error";
+    } catch {
+      // ignore
+    }
+    throw new ApiError(res.status, code);
+  }
+  return (await res.json()) as T;
+}
+
 /** Absolute URL for a signed media path returned by the API ("/v1/media/..."). */
 export function mediaUrl(path: string): string {
   return `${BASE}${path}`;

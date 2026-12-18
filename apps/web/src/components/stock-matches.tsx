@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Eye, ImageOff, Pencil, Send, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { Ban, Eye, ImageOff, Pencil, Send, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { apiJson, ApiError, mediaUrl } from "@/lib/api";
 import { errText } from "@/lib/errors";
 import { newClientKey } from "@/lib/inbox";
@@ -30,10 +30,11 @@ function LinkState({ link }: { link: StockLink | null }) {
   if (!link) return null;
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted" data-testid="link-state">
+      {link.revoked_at && <Badge tone="dead">{t("status.revoked")}</Badge>}
       {link.status === "interested" && <Badge tone="hot">{t("status.interested")}</Badge>}
       {link.status === "not_interested" && <Badge tone="dead">{t("status.not_interested")}</Badge>}
       {link.share_count > 0 && <span>{t("sharedN", { n: link.share_count })}</span>}
-      {link.share_count > 0 && (
+      {link.share_count > 0 && !link.revoked_at && (
         link.view_count > 0 ? (
           <span className="flex items-center gap-1 font-medium text-primary">
             <Eye className="h-3 w-3" /> {t("openedN", { n: link.view_count })}
@@ -88,6 +89,22 @@ function PairActions({
     }
   }
 
+  async function revokeLink() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await apiJson.post(`/v1/stock/${stockId}/revoke`, { lead_id: leadId });
+      setMsg({ ok: true, text: t("revoked") });
+      onDone();
+    } catch (e) {
+      setMsg({ ok: false, text: errText(t, e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const canRevoke = link != null && link.share_count > 0 && !link.revoked_at;
+
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-2">
@@ -102,6 +119,12 @@ function PairActions({
           onClick={() => mark("not_interested")} aria-label={t("status.not_interested")}>
           <ThumbsDown className="h-4 w-4" />
         </Button>
+        {canRevoke && (
+          <Button size="sm" variant="ghost" disabled={busy}
+            onClick={revokeLink} aria-label={t("revokeLink")} data-testid="revoke-link">
+            <Ban className="h-4 w-4" />
+          </Button>
+        )}
       </div>
       {shareHint && <p className="text-xs text-muted">{shareHint}</p>}
       {msg && <p className={`text-xs ${msg.ok ? "text-primary" : "text-danger"}`}>{msg.text}</p>}

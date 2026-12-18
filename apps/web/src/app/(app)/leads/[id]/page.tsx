@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Phone, MessageCircle, ArrowLeft, Hand, MessagesSquare } from "lucide-react";
+import { Phone, MessageCircle, ArrowLeft, CalendarClock, Hand, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
+import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { LeadStockFits } from "@/components/stock-matches";
 import { Timeline } from "@/components/timeline";
 import { TransitionSheet } from "@/components/transition-sheet";
 import { fmtDateTime, fmtPhone } from "@/lib/dates";
+import { addDaysIso, todayIst } from "@/lib/money";
 import type { Customer, Lead, LeadEvent } from "@/lib/types";
 
 export default function LeadDetail() {
@@ -26,6 +29,9 @@ export default function LeadDetail() {
   const [events, setEvents] = useState<LeadEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [transitionOpen, setTransitionOpen] = useState(false);
+  const [fuDate, setFuDate] = useState(addDaysIso(todayIst(), 1));
+  const [fuBusy, setFuBusy] = useState(false);
+  const [fuMsg, setFuMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,6 +79,39 @@ export default function LeadDetail() {
         <p className="text-sm"><span className="text-muted">{t("source")}: </span>{sourceT(lead.source)}</p>
         <p className="text-sm"><span className="text-muted">{t("nextAt")}: </span>{fmtDateTime(lead.next_action_at)}</p>
       </Card>
+
+      {/* Follow-up reminder scheduler */}
+      {lead.stage !== "won" && lead.stage !== "lost" && (
+        <Card className="mt-3 space-y-2 p-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <CalendarClock className="h-4 w-4" /> {t("followUp")}
+          </h2>
+          {lead.next_action_at && (
+            <p className="text-sm text-muted">{t("currentFollowUp", { date: fmtDateTime(lead.next_action_at) })}</p>
+          )}
+          <div className="flex items-end gap-2">
+            <Input type="date" min={todayIst()} value={fuDate}
+              onChange={(e) => setFuDate(e.target.value)} className="flex-1" />
+            <Button size="sm" disabled={fuBusy || !fuDate} onClick={async () => {
+              setFuBusy(true);
+              setFuMsg(null);
+              try {
+                const d = new Date(fuDate + "T10:00:00+05:30");
+                const res = await apiJson.post<{ lead: Lead }>(`/v1/leads/${id}/follow-up`, { date: d.toISOString() });
+                setLead(res.lead);
+                setFuMsg(t("followUpSet"));
+                load();
+              } catch (e) {
+                setFuMsg(errText(t, e));
+              } finally {
+                setFuBusy(false);
+              }
+            }}>{t("schedule")}</Button>
+          </div>
+          {fuMsg && <p className="text-xs text-primary">{fuMsg}</p>}
+        </Card>
+      )}
+
       <Link href={`/inbox/${lead.customer_id}`} data-testid="lead-chat-link"
         className={`mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm ${
           lead.needs_human ? "border-accent bg-accent/10" : "border-border hover:bg-black/5"}`}>

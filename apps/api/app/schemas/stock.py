@@ -22,6 +22,7 @@ class StockCreateIn(BaseModel):
     registration_no: str | None = Field(default=None, max_length=30)
     condition: Condition = "good"
     description: str | None = Field(default=None, max_length=2000)
+    remarks: str | None = Field(default=None, max_length=2000)
     asking_price: Decimal = Price
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     acquired_on: date | None = None
@@ -36,6 +37,7 @@ class StockUpdateIn(BaseModel):
     registration_no: str | None = Field(default=None, max_length=30)
     condition: Condition | None = None
     description: str | None = Field(default=None, max_length=2000)
+    remarks: str | None = Field(default=None, max_length=2000)
     asking_price: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
 
@@ -74,6 +76,7 @@ class StockOut(BaseModel):
     registration_no: str | None
     condition: str
     description: str | None
+    remarks: str | None
     asking_price: MoneyOut
     # owner only (None for other roles)
     purchase_price: MoneyOut | None
@@ -93,11 +96,21 @@ class StockOut(BaseModel):
     match_count: int | None = None  # open leads that fit (available items only)
 
 
+class AgeingBuckets(BaseModel):
+    """Count of open stock items per ageing band."""
+
+    fresh: int  # 0-30 days
+    mid: int  # 31-60 days
+    old: int  # 61-90 days
+    critical: int  # 90+ days
+
+
 class StockSummaryOut(BaseModel):
     available: int
     reserved: int
     stock_value: MoneyOut
     aged_90: int
+    ageing: AgeingBuckets  # breakdown by ageing band
     sold_this_month: int
     sold_value_this_month: MoneyOut
 
@@ -111,6 +124,7 @@ class LinkOut(BaseModel):
     share_count: int
     view_count: int
     last_viewed_at: datetime | None
+    revoked_at: datetime | None = None
 
 
 class StockLeadMatchOut(BaseModel):
@@ -157,9 +171,52 @@ class ShareOut(BaseModel):
     link: LinkOut
 
 
+class RevokeIn(BaseModel):
+    lead_id: UUID
+
+
 class InterestIn(BaseModel):
     lead_id: UUID
     status: Literal["interested", "not_interested"]
+
+
+class BrowseItemOut(BaseModel):
+    id: UUID
+    kind: str
+    brand: str
+    model: str
+    year: int | None
+    hours: int | None
+    hp: int | None
+    condition: str
+    description: str | None
+    asking_price: MoneyOut
+    cover_url: str | None
+    dealer_name: str
+    dealer_city: str | None
+    dealer_phone: str | None
+
+
+class BrowseOut(BaseModel):
+    items: list[BrowseItemOut]
+    total: int
+
+
+class PriceChangeOut(BaseModel):
+    old_price: MoneyOut
+    new_price: MoneyOut
+    changed_by: str | None
+    at: datetime
+
+
+class BulkImportRowError(BaseModel):
+    row: int
+    error: str
+
+
+class BulkImportOut(BaseModel):
+    created: int
+    errors: list[BulkImportRowError]
 
 
 class PublicListingOut(BaseModel):

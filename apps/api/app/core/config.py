@@ -28,18 +28,48 @@ class Settings(BaseSettings):
     stale_lead_days: int = 14
     whatsapp_provider: str = "fake"
     whatsapp_webhook_secret: str = "dev-whatsapp-secret"
+    whatsapp_phone_number_id: str = ""  # Cloud API: phone number ID from Meta dashboard
+    whatsapp_access_token: str = ""  # Cloud API: system user permanent token
+    whatsapp_verify_token: str = ""  # Cloud API: webhook verification token
     whatsapp_session_window_hours: int = 24
+    # Gupshup BSP (default/platform credentials)
+    gupshup_app_name: str = ""
+    gupshup_api_key: str = ""
+    gupshup_source_phone: str = ""
+    gupshup_partner_token: str = ""  # Partner API token for BYOWABA onboarding
+    gupshup_webhook_secret: str = ""
     outbox_max_attempts: int = 6
     # Agrodesk's own WA number: staff messages (owner brief) come from us, not the dealer.
     platform_whatsapp_number: str = ""
     # Knowledge base
-    embedding_provider: str = "fake"  # fake | openai | voyage | cohere | …
+    embedding_provider: str = "fake"  # fake | openai | cohere
+    embedding_model: str = "text-embedding-3-small"  # model name for the provider
     embedding_dims: int = 384
+    openai_api_key: str = ""  # for embedding_provider=openai
+    cohere_api_key: str = ""  # for embedding_provider=cohere
+    # LLM provider for Mitra agent
+    llm_provider: str = "fake"  # fake | anthropic | openai
+    anthropic_api_key: str = ""  # for llm_provider=anthropic
+    # Mitra agent behaviour
+    agent_enabled: bool = True  # global kill switch
+    agent_model_cheap: str = "claude-haiku-5-5"  # routine queries, high KB confidence
+    agent_model_strong: str = "claude-sonnet-5-5"  # weak KB hits, harder reasoning
+    agent_kb_low_confidence: float = 0.4  # below this → use strong model
+    agent_min_confidence: float = 0.5  # below this → hand off to human
+    agent_history_turns: int = 10  # conversation turns loaded for context
     kb_chunk_size: int = 800
     kb_chunk_overlap: int = 100
     kb_max_upload_bytes: int = 4 * 1024 * 1024
-    # Media (used-stock photos)
-    media_dir: str = "./var/media"
+    # Media storage (used-stock photos + inbox images)
+    media_storage: str = "local"  # local | s3
+    media_dir: str = "./var/media"  # for media_storage=local
+    # S3-compatible storage (AWS S3, Cloudflare R2, MinIO)
+    s3_bucket: str = ""
+    s3_region: str = "auto"
+    s3_endpoint_url: str = ""  # R2: https://<account>.r2.cloudflarestorage.com
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    s3_prefix: str = "media/"  # key prefix inside the bucket
     media_max_upload_bytes: int = 8 * 1024 * 1024
     media_max_side: int = 1600
     media_url_ttl_seconds: int = 3600

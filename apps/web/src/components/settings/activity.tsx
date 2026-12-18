@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { apiJson } from "@/lib/api";
+import { Download } from "lucide-react";
+import { apiJson, apiRaw, apiUrl } from "@/lib/api";
 import { fmtDateTime } from "@/lib/dates";
 import { fmtInr } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -55,11 +56,26 @@ export function ActivitySection() {
   }, [cat]);
   useEffect(() => { setRows(null); load(); }, [load]);
 
+  const exportCsv = async () => {
+    const res = await apiRaw(apiUrl(`/v1/audit/export?category=${cat}`));
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `audit_${cat}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="space-y-3" data-testid="activity">
       <p className="text-sm text-muted">{t("intro")}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {CATS.map((c) => <Chip key={c} active={cat === c} onClick={() => setCat(c)}>{t(`cat.${c}`)}</Chip>)}
+        <Button variant="outline" size="sm" onClick={exportCsv}>
+          <Download className="h-3.5 w-3.5" /> {t("export")}
+        </Button>
       </div>
       {error && <p className="text-sm text-danger">{t("loadFailed")}</p>}
       {rows === null && !error && <p className="text-muted">…</p>}

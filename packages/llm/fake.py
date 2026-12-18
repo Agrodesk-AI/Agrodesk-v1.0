@@ -10,6 +10,8 @@ from packages.llm.base import LLMError, LLMResult
 
 
 class FakeLLMProvider:
+    name = "fake"
+
     def __init__(self) -> None:
         self._script: list[dict | Exception] = []
         self.calls: list[dict] = []

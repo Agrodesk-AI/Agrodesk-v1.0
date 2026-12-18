@@ -28,7 +28,7 @@ class InboundEvent:
     kind: Literal["message", "status"]
     provider_message_id: str
     from_phone: str  # customer (E.164)
-    to_phone: str    # business (E.164)
+    to_phone: str  # business (E.164)
     text: str | None = None
     media_url: str | None = None
     transcript: str | None = None
@@ -43,6 +43,16 @@ class WhatsAppProvider(Protocol):
 
     async def send_session(
         self, *, to_phone: str, from_phone: str, body: str, idempotency_key: str
+    ) -> ProviderResult: ...
+
+    async def send_image(
+        self,
+        *,
+        to_phone: str,
+        from_phone: str,
+        image_url: str,
+        caption: str = "",
+        idempotency_key: str,
     ) -> ProviderResult: ...
 
     async def send_template(
