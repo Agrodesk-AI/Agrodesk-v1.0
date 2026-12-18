@@ -66,7 +66,7 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [x] DWEB-01 `S2` Apply dark-first design system to dealer screens — 2026-12-18 Codex
 - [ ] DWEB-02 `S3` 360 px pass, 48 px touch targets
 - [ ] DWEB-03 `S3` Ad spend entry and ad spend per delivery
-- [ ] DWEB-04 `S2` Move media to S3 with signed URLs
+- [ ] DWEB-04 `S2` Move media to S3 with signed URLs (in progress: Codex)
 - [ ] DWEB-05 `S3` Admin console: create dealer, load KB, templates, usage
 - [x] DWEB-06 `S2` Usage ledger with soft and hard limits per dealer — 2026-12-18 Codex
 - [ ] DWEB-07 `S3` Empty, loading, error and offline states on every screen
