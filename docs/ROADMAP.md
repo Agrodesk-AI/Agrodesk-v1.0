@@ -95,7 +95,7 @@ Built: KB tables, shared catalogue, hybrid search, expired-offer filter; subsidy
 - [ ] KM-06 `S2` Buying intent → consent → lead routed to matching dealer anywhere in India
 - [ ] KM-07 `S3` WhatsApp notices on assignment and re-route; close interest on dealer win or loss
 - [ ] KM-08 `S2` Retrieval tests: no foreign-dealer chunks, no expired offers; KM eval cases
-- [ ] KM-09 `S2` Tractor catalogue covers all major brands sold in India
+- [x] KM-09 `S2` Tractor catalogue covers all major brands sold in India — 2026-12-18 Claude
 
 ## VOICE: Calling bot (dealer side)
 
