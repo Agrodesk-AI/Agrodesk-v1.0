@@ -2,28 +2,29 @@
 
 Nodes are plain async functions; the LLM is only called from `draft`. Routing is deterministic.
 Any guard trip, invalid output or low confidence goes to `handoff`, which never stays silent:
-it flags the lead and creates a human task.
+it flags the lead, creates a human task and sends one short acknowledgement (injection attempts
+excepted).
 """
 
 from __future__ import annotations
 
 import operator
 from typing import Annotated, Literal, TypedDict
+from uuid import UUID
 
 from langgraph.graph import END, START, StateGraph
 from packages.llm import LLMError, LLMProvider
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import guards
+from app.agent import policy, summary
+from app.agent.ack import handoff_ack, is_media_reason
 from app.agent.prompts import DRAFT_SCHEMA, PROMPT_VERSION, system_prompt
 from app.agent.tools import Toolbox, score_lead
 from app.core.config import settings
-from app.models import Customer, Dealer, Lead, Message
+from app.models import Conversation, Customer, Dealer, Lead, Message
 from app.services.message_service import _is_opt_out
-
-ESCALATE_INTENTS = {"price_or_discount", "delivery", "complaint"}
 
 
 class DraftOut(BaseModel):
@@ -47,7 +48,10 @@ class AgentState(TypedDict, total=False):
     message_id: str
     conversation_id: str
     text: str
+    media_kind: str | None
     history: list[dict]
+    summary: str | None
+    summary_updated: bool
     lead_needs_human: bool
     kb_hits: list[dict]
     kb_top: float
@@ -79,21 +83,6 @@ def build_graph(
     customer: Customer,
 ):
     async def load_context(state: AgentState) -> dict:
-        rows = (
-            await session.scalars(
-                select(Message)
-                .where(Message.conversation_id == state["conversation_id"])
-                .order_by(Message.occurred_at.desc())
-                .limit(settings.agent_history_turns)
-            )
-        ).all()
-        history = [
-            {
-                "role": "user" if m.direction == "inbound" else "assistant",
-                "content": m.content or m.transcript or "",
-            }
-            for m in reversed(rows)
-        ]
         lead = await session.scalar(
             select(Lead)
             .where(
@@ -104,11 +93,75 @@ def build_graph(
             .order_by(Lead.created_at.desc())
             .limit(1)
         )
+        text = (state.get("text") or "").strip()
+        conversation = await session.get(Conversation, UUID(state["conversation_id"]))
+        total = (
+            await session.scalar(
+                select(func.count())
+                .select_from(Message)
+                .where(Message.conversation_id == state["conversation_id"])
+            )
+            or 0
+        )
+
+        # Only pay for a summary on runs that can actually reach the draft. Guards,
+        # opt-outs and human-owned chats would hand off (or stay silent) regardless.
+        will_draft = (
+            conversation is not None
+            and bool(text)
+            and customer.opted_out_at is None
+            and not _is_opt_out(text)
+            and not (lead and lead.needs_human)
+            and policy.input_handoff_reason(text) is None
+        )
+        tokens_in = tokens_out = 0
+        cost = 0.0
+        summary_updated = False
+        trace = ["load_context"]
+        if will_draft:
+            try:
+                folded = await summary.refresh(
+                    session, conversation=conversation, llm=llm, total=total
+                )
+            except (LLMError, ValueError):
+                # A summary is an optimisation, never a reason to drop a reply.
+                trace.append("summarize:failed")
+            else:
+                if folded is not None:
+                    summary_updated = True
+                    tokens_in += folded.tokens_in
+                    tokens_out += folded.tokens_out
+                    cost += folded.cost_usd
+                    trace.append(f"summarize:{folded.summarized}")
+
+        covered = (conversation.summary_message_count or 0) if conversation else 0
+        rows = (
+            await session.scalars(
+                select(Message)
+                .where(Message.conversation_id == state["conversation_id"])
+                .order_by(Message.occurred_at.desc(), Message.id.desc())
+                .limit(summary.history_limit(total=total, covered=covered))
+            )
+        ).all()
+        history = [
+            {
+                "role": "user" if m.direction == "inbound" else "assistant",
+                "content": m.content
+                or m.transcript
+                or (f"[{m.media_kind or 'media'} message]" if m.media_url else ""),
+            }
+            for m in reversed(rows)
+        ]
         return {
             "history": history,
+            "summary": conversation.summary if conversation else None,
+            "summary_updated": summary_updated,
             "lead_needs_human": bool(lead and lead.needs_human),
             "lead_id": str(lead.id) if lead else None,
-            "trace": ["load_context"],
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost_usd": cost,
+            "trace": trace,
         }
 
     async def guard_input(state: AgentState) -> dict:
@@ -122,12 +175,14 @@ def build_graph(
                 "trace": ["guard_input:human_owned"],
             }
         if not text:
+            media = state.get("media_kind")
+            reason = f"media:{media}" if media else "non_text_message"
             return {
                 "outcome": "handoff",
-                "reason": "non_text_message",
-                "trace": ["guard_input:non_text"],
+                "reason": reason,
+                "trace": [f"guard_input:{reason}"],
             }
-        reason = guards.injection_reason(text) or guards.escalation_reason(text)
+        reason = policy.input_handoff_reason(text)
         if reason:
             return {"outcome": "handoff", "reason": reason, "trace": [f"guard_input:{reason}"]}
         return {"trace": ["guard_input:ok"]}
@@ -155,6 +210,7 @@ def build_graph(
             dealer_name=dealer.name,
             language=customer.language or dealer.default_language,
             kb_snippets=[h["text"] for h in state.get("kb_hits", [])],
+            summary=state.get("summary"),
         )
         tokens_in = tokens_out = 0
         cost = 0.0
@@ -198,12 +254,7 @@ def build_graph(
 
     async def guard_output(state: AgentState) -> dict:
         d = state["draft"]
-        if d["intent"] in ESCALATE_INTENTS:
-            reason = f"intent:{d['intent']}"
-        elif d["confidence"] < settings.agent_min_confidence:
-            reason = "low_confidence"
-        else:
-            reason = guards.output_violation(d["reply"])
+        reason = policy.output_reason(d, min_confidence=settings.agent_min_confidence)
         if reason:
             return {"outcome": "handoff", "reason": reason, "trace": [f"guard_output:{reason}"]}
         return {"trace": ["guard_output:ok"]}
@@ -236,7 +287,14 @@ def build_graph(
         reason = state.get("reason") or "unspecified"
         await toolbox.create_task(lead, reason=reason)
         await toolbox.notify_handoff(lead, reason=reason, message_id=state["message_id"])
-        return {"outcome": "handoff", "lead_id": str(lead.id), "trace": ["handoff"]}
+        trace = ["handoff"]
+        body = handoff_ack(reason, customer.language or dealer.default_language)
+        if body is not None and customer.consent_whatsapp:
+            await toolbox.send_message_intent(
+                lead, body=body, idempotency_key=f"agent:{state['message_id']}"
+            )
+            trace.append("handoff:media_ack" if is_media_reason(reason) else "handoff:ack")
+        return {"outcome": "handoff", "lead_id": str(lead.id), "trace": trace}
 
     g = StateGraph(AgentState)
     g.add_node("n_load_context", load_context)

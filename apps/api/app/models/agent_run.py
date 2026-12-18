@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -36,3 +36,5 @@ class AgentRun(UUIDPKMixin, TimestampMixin, Base):
     cost_usd: Mapped[float] = mapped_column(Numeric(10, 6), nullable=False, default=0)
     latency_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     trace: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    # True when this run folded older turns into conversations.summary.
+    summary_updated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

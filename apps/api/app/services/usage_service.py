@@ -65,9 +65,7 @@ async def _redis() -> aioredis.Redis:
     return aioredis.Redis(connection_pool=_get_pool())
 
 
-async def get_plan_limits(
-    session: AsyncSession, dealer_id: UUID
-) -> dict:
+async def get_plan_limits(session: AsyncSession, dealer_id: UUID) -> dict:
     """Get dealer's plan limits (cached in Redis, 5 min TTL)."""
     r = await _redis()
     cache_key = _plan_cache_key(dealer_id)
@@ -133,17 +131,13 @@ async def check_limit(
     return (current < limit, current, limit)
 
 
-async def check_feature(
-    session: AsyncSession, dealer_id: UUID, feature: str
-) -> bool:
+async def check_feature(session: AsyncSession, dealer_id: UUID, feature: str) -> bool:
     """Check if feature is enabled for dealer's plan."""
     limits = await get_plan_limits(session, dealer_id)
     return limits.get(f"feat_{feature}", 0) == 1
 
 
-async def get_usage_summary(
-    session: AsyncSession, dealer_id: UUID
-) -> dict:
+async def get_usage_summary(session: AsyncSession, dealer_id: UUID) -> dict:
     """Full usage summary for dealer dashboard."""
     limits = await get_plan_limits(session, dealer_id)
     r = await _redis()
@@ -162,10 +156,7 @@ async def get_usage_summary(
             "pct": round((int(val or 0) / limit) * 100, 1) if limit else 0,
         }
 
-    features = {
-        k: limits.get(f"feat_{k}", 0) == 1
-        for k in FEATURE_GATES
-    }
+    features = {k: limits.get(f"feat_{k}", 0) == 1 for k in FEATURE_GATES}
 
     return {"period": month, "counters": counters, "features": features}
 

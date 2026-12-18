@@ -1,6 +1,8 @@
+import hmac
 import logging
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi.responses import PlainTextResponse
 from packages.channels.whatsapp import get_provider
 from packages.channels.whatsapp.gupshup import GupshupProvider
 
@@ -14,16 +16,18 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/webhooks", tags=["webhooks"])
 
 
-@router.get("/whatsapp")
-async def whatsapp_verify(
+@router.get("/whatsapp", response_class=PlainTextResponse)
+async def verify_whatsapp_webhook(
     mode: str = Query("", alias="hub.mode"),
     token: str = Query("", alias="hub.verify_token"),
     challenge: str = Query("", alias="hub.challenge"),
-) -> Response:
-    """Cloud API webhook verification handshake."""
-    if mode == "subscribe" and token == settings.whatsapp_verify_token:
-        return Response(content=challenge, media_type="text/plain")
-    raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_verify_token")
+) -> str:
+    """Meta calls this once when the webhook URL is saved; echo the challenge to confirm."""
+    expected = settings.whatsapp_verify_token
+    token_ok = bool(expected) and hmac.compare_digest(token.encode(), expected.encode())
+    if mode != "subscribe" or not token_ok:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_verify_token")
+    return challenge
 
 
 @router.post("/whatsapp")
@@ -101,9 +105,7 @@ async def gupshup_webhook(request: Request) -> dict:
     )
     body = await request.body()
     headers = {k.lower(): v for k, v in request.headers.items()}
-    if settings.gupshup_webhook_secret and not provider.verify_signature(
-        headers, body
-    ):
+    if not settings.gupshup_webhook_secret or not provider.verify_signature(headers, body):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_signature")
 
     events = provider.parse_webhook(body)
@@ -121,9 +123,7 @@ async def gupshup_webhook(request: Request) -> dict:
                 if ok:
                     status_updates += 1
                 continue
-            dealer = await message_service.resolve_dealer_by_number(
-                session, ev.to_phone
-            )
+            dealer = await message_service.resolve_dealer_by_number(session, ev.to_phone)
             if dealer is None:
                 unknown_dealer += 1
                 continue
@@ -134,9 +134,7 @@ async def gupshup_webhook(request: Request) -> dict:
                 processed += 1
                 new_message_ids.append(str(msg.id))
                 notified_dealers.add(str(dealer.id))
-            await set_tenant_context(
-                session, dealer_id=None, is_platform_admin=True
-            )
+            await set_tenant_context(session, dealer_id=None, is_platform_admin=True)
 
     if settings.agent_enqueue:
         from app.jobs.agent import run_agent
@@ -145,9 +143,7 @@ async def gupshup_webhook(request: Request) -> dict:
             try:
                 run_agent.delay(mid)
             except Exception:
-                logger.warning(
-                    "agent dispatch failed for message %s", mid, exc_info=True
-                )
+                logger.warning("agent dispatch failed for message %s", mid, exc_info=True)
 
     for did in notified_dealers:
         await pubsub.notify_inbox(did)

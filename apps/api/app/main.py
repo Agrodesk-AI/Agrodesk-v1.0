@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.db import assert_rls_enforced
 from app.routers import (
+    agent,
     audit,
     auth,
     catalogue,
@@ -78,6 +79,7 @@ app.include_router(onboarding.router)
 app.include_router(onboarding.admin_router)
 app.include_router(whatsapp_setup.router)
 app.include_router(usage.router)
+app.include_router(agent.router)
 
 
 @app.get("/health")

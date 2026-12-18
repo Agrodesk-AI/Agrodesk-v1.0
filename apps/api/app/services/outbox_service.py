@@ -82,6 +82,15 @@ async def enqueue_to_user(
     return row
 
 
+def _send_vars(payload: dict) -> dict:
+    """Template variables plus the language. Some writers store `language` beside
+    template_vars, others inside it; the provider expects it inside."""
+    variables = dict(payload.get("template_vars", {}))
+    if payload.get("language"):
+        variables.setdefault("language", payload["language"])
+    return variables
+
+
 async def _dispatch_to_user(session: AsyncSession, row: OutboxItem) -> None:
     """Staff messages are templates only and never touch customer conversations."""
     user = await session.get(User, row.recipient_user_id)
@@ -98,7 +107,7 @@ async def _dispatch_to_user(session: AsyncSession, row: OutboxItem) -> None:
             to_phone=user.phone,
             from_phone=row.payload.get("from_phone", ""),
             template_name=row.payload["template_name"],
-            template_vars=row.payload.get("template_vars", {}),
+            template_vars=_send_vars(row.payload),
             idempotency_key=row.idempotency_key,
         )
     except OptOutError:
@@ -188,7 +197,7 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
                 to_phone=to_phone,
                 from_phone=from_phone,
                 template_name=row.payload["template_name"],
-                template_vars=row.payload.get("template_vars", {}),
+                template_vars=_send_vars(row.payload),
                 idempotency_key=row.idempotency_key,
             )
             content = None

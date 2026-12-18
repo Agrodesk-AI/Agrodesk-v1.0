@@ -2,6 +2,7 @@
 
 Semantic similarity against a real-world query is near-random here, which is
 precisely why hybrid search (keyword + vector) matters and is tested."""
+
 from __future__ import annotations
 
 import hashlib

@@ -52,11 +52,15 @@ def main(xlsx_path: str, out_dir: str) -> None:
             print(f"  ... processed {i} rows")
 
     wb.close()
-    print(f"Parsed: {len(states)} states, {len(districts)} districts, "
-          f"{len(tehsils)} tehsils, {len(villages)} villages")
+    print(
+        f"Parsed: {len(states)} states, {len(districts)} districts, "
+        f"{len(tehsils)} tehsils, {len(villages)} villages"
+    )
 
     # Write states
-    with open(os.path.join(out_dir, "states.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(
+        os.path.join(out_dir, "states.csv"), "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(["State Code", "State Name (In English)"])
         for code in sorted(states):
@@ -64,7 +68,9 @@ def main(xlsx_path: str, out_dir: str) -> None:
     print(f"  states.csv: {len(states)} rows")
 
     # Write districts
-    with open(os.path.join(out_dir, "districts.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(
+        os.path.join(out_dir, "districts.csv"), "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(["District Code", "District Name (In English)", "State Code"])
         for code in sorted(districts):
@@ -73,16 +79,22 @@ def main(xlsx_path: str, out_dir: str) -> None:
     print(f"  districts.csv: {len(districts)} rows")
 
     # Write tehsils
-    with open(os.path.join(out_dir, "tehsils.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(
+        os.path.join(out_dir, "tehsils.csv"), "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
-        w.writerow(["Sub-District Code", "Sub-District Name (In English)", "District Code"])
+        w.writerow(
+            ["Sub-District Code", "Sub-District Name (In English)", "District Code"]
+        )
         for code in sorted(tehsils):
             name, parent = tehsils[code]
             w.writerow([code, name, parent])
     print(f"  tehsils.csv: {len(tehsils)} rows")
 
     # Write villages
-    with open(os.path.join(out_dir, "villages.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(
+        os.path.join(out_dir, "villages.csv"), "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(["Village Code", "Village Name (In English)", "Sub-District Code"])
         for code in sorted(villages):
@@ -96,6 +108,6 @@ def main(xlsx_path: str, out_dir: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        print(f"Usage: python -m scripts.excel_to_lgd_csvs <input.xlsx> <output_dir>")
+        print("Usage: python -m scripts.excel_to_lgd_csvs <input.xlsx> <output_dir>")
         sys.exit(1)
     main(sys.argv[1], sys.argv[2])

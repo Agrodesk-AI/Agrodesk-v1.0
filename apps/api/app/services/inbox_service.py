@@ -87,12 +87,19 @@ async def _conversation(s: AsyncSession, customer_id: UUID) -> Conversation | No
     )
 
 
+def _media_kind(m: Message) -> str | None:
+    """Rows from before media_kind existed only carry media_url; label them generically."""
+    if m.media_kind:
+        return m.media_kind
+    return "unknown" if m.media_url else None
+
+
 def _text(m: Message) -> str:
     if m.content or m.transcript:
         return m.content or m.transcript or ""
     if m.template_name:
         return f"[{m.template_name}]"
-    return "[media]" if m.media_url else ""
+    return ""  # media: the client renders a labelled chip from media_kind
 
 
 def _run_brief(r: AgentRun | None) -> dict | None:
@@ -246,6 +253,7 @@ async def list_threads(s: AsyncSession, *, view: str, limit: int = 50) -> list[d
                 "last_message": {
                     "author": author_of(m)[0],
                     "text": _text(m)[:200],
+                    "media_kind": _media_kind(m),
                     "at": m.occurred_at,
                 }
                 if m
@@ -331,6 +339,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
                 "text": _text(m),
                 "media_url": m.media_url,
                 "transcript": m.transcript,
+                "media_kind": _media_kind(m),
                 "status": m.status,
                 "at": m.occurred_at,
                 "run": _run_full(runs[m.id]) if m.id in runs else None,
@@ -345,6 +354,7 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
                 "author": "mitra" if o.idempotency_key.startswith("agent:") else "staff",
                 "staff_name": names.get(uid) if uid else None,
                 "text": (o.payload or {}).get("body", ""),
+                "media_kind": None,
                 "status": "queued" if o.status in ("pending", "failed") else o.status,
                 "error": o.last_error,
                 "at": o.created_at,

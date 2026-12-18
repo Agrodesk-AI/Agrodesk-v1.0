@@ -67,8 +67,8 @@ class OpenAILLMProvider:
         if resp.status_code >= 500:
             raise LLMError(f"openai_{resp.status_code}")
         if resp.status_code != 200:
-            log.error("OpenAI %s: %s", resp.status_code, resp.text[:500])
-            raise LLMError(f"openai_{resp.status_code}: {resp.text[:200]}")
+            log.error("OpenAI HTTP %s", resp.status_code)
+            raise LLMError(f"openai_{resp.status_code}")
 
         body = resp.json()
         usage = body.get("usage", {})

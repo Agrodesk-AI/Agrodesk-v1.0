@@ -88,6 +88,7 @@ async def record_inbound_message(
         direction="inbound",
         content=event.text,
         media_url=event.media_url,
+        media_kind=event.media_kind,
         transcript=event.transcript,
         status="delivered",
         provider_message_id=event.provider_message_id,

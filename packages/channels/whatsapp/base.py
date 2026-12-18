@@ -31,6 +31,7 @@ class InboundEvent:
     to_phone: str  # business (E.164)
     text: str | None = None
     media_url: str | None = None
+    media_kind: str | None = None  # audio | image | video | document | sticker
     transcript: str | None = None
     occurred_at: datetime | None = None
     status: Literal["sent", "delivered", "read", "failed"] | None = None

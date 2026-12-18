@@ -23,9 +23,7 @@ class DealerAgentConfig(UUIDPKMixin, TimestampMixin, Base):
     """Per-dealer per-agent persona, guardrails, and voice settings."""
 
     __tablename__ = "dealer_agent_config"
-    __table_args__ = (
-        UniqueConstraint("dealer_id", "agent_type", name="uq_dealer_agent_type"),
-    )
+    __table_args__ = (UniqueConstraint("dealer_id", "agent_type", name="uq_dealer_agent_type"),)
 
     dealer_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("dealers.id", ondelete="CASCADE"), nullable=False
@@ -125,9 +123,7 @@ class AgentPromptVersion(UUIDPKMixin, Base):
     """Versioned system prompts per agent type for A/B testing."""
 
     __tablename__ = "agent_prompt_versions"
-    __table_args__ = (
-        UniqueConstraint("agent_type", "version", name="uq_agent_prompt_version"),
-    )
+    __table_args__ = (UniqueConstraint("agent_type", "version", name="uq_agent_prompt_version"),)
 
     agent_type: Mapped[str] = mapped_column(String(30), nullable=False)
     version: Mapped[str] = mapped_column(String(10), nullable=False)

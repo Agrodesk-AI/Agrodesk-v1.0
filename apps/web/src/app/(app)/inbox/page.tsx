@@ -29,7 +29,7 @@ function ThreadRow({ th }: { th: InboxThreadSummary }) {
         {last && (
           <p className="line-clamp-2 text-sm text-muted">
             <span className="font-medium text-text">{t(`author.${last.author}`)}: </span>
-            {last.text}
+            {last.text || (last.media_kind ? t(`media.${last.media_kind}`) : "")}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-1.5">

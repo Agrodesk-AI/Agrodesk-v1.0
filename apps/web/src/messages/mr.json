@@ -982,6 +982,14 @@
       "staff": "स्टाफ",
       "system": "ऑटो संदेश"
     },
+    "media": {
+      "audio": "व्हॉइस मेसेज",
+      "image": "फोटो",
+      "video": "व्हिडिओ",
+      "document": "दस्तऐवज",
+      "sticker": "स्टिकर",
+      "unknown": "अटॅचमेंट"
+    },
     "humanOwned": "स्टाफ",
     "mitraOwned": "मित्र",
     "optedOut": "संदेश बंद",
@@ -1044,6 +1052,12 @@
       "escalation_keyword": "किंमत, डिलिव्हरी, कर्ज किंवा अनुदान विचारले",
       "prompt_injection": "संशयास्पद संदेश",
       "non_text_message": "व्हॉइस नोट / फोटो",
+      "media_audio": "व्हॉइस मेसेज — टेक्स्ट मागितला",
+      "media_image": "फोटो — टेक्स्ट मागितला",
+      "media_video": "व्हिडिओ — टेक्स्ट मागितला",
+      "media_document": "दस्तऐवज — टेक्स्ट मागितला",
+      "media_sticker": "स्टिकर — टेक्स्ट मागितला",
+      "media_unknown": "अटॅचमेंट — टेक्स्ट मागितला",
       "intent_price_or_discount": "किंमत किंवा सूट प्रश्न",
       "intent_delivery": "डिलिव्हरी प्रश्न",
       "intent_complaint": "तक्रार",

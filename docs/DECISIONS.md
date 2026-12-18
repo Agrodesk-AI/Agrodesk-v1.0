@@ -358,3 +358,10 @@
 - **Decision:** v1 serves dealers and farmers across India, not one district. Both workspaces ship on web and Android. The founder's Nashik dealership is one of 3 to 5 early-access launch dealers in different states; after four weeks, dealer sign-up opens across India.
 - **Why:** The product is multi-tenant from day one; early access with a few dealers is a safety step, not a scope limit.
 - **Consequences:** No hard-coded state, district, brand or language; all-India LGD data; tractor catalogue for all major brands; subsidy KB grows state by state; languages added in waves with review and evals.
+
+## 2026-12-18: REPO-01 integration baseline
+
+- The dealer branch retains Alembic revisions `0020`–`0023`. The stash's media label and conversation summary migrations become `0024` and `0025` after `0023`, preserving a single head. Subsidy migration `0011` remains under REPO-02.
+- The fake providers remain the development defaults. Meta Cloud API supports configured business-number mappings and the existing single-sender setting. It requires the Meta app secret, and Gupshup inbound requests require its configured signing secret. Vendor selection stays in AGT-01, KM-01, and WA-01.
+- The agent can notify staff on handoff and send a localized acknowledgement to customers with recorded WhatsApp consent. Attachment types appear in the inbox. Media download waits for an authenticated implementation.
+- The partial Clerk implementation and overdue reminder are preserved in the stash for their roadmap tasks. The Clerk integration must verify Clerk sessions through JWKS and derive role and tenancy from the application database.

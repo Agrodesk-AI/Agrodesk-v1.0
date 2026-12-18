@@ -464,6 +464,7 @@ export interface StockSummary {
 
 // ---- Mitra handoff inbox ----
 export type InboxAuthor = "customer" | "mitra" | "staff" | "system";
+export type InboxMediaKind = "audio" | "image" | "video" | "document" | "sticker" | "unknown";
 
 export interface AgentRunBrief {
   outcome: string;
@@ -491,8 +492,8 @@ export interface InboxThreadSummary {
   lead_stage: string | null;
   needs_human: boolean;
   owner_user_id: string | null;
-  owner_user_name: string | null; // assigned staff name
-  last_message: { author: InboxAuthor; text: string; at: string } | null;
+  owner_user_name: string | null;
+  last_message: { author: InboxAuthor; text: string; media_kind: InboxMediaKind | null; at: string } | null;
   last_run: AgentRunBrief | null;
   handoff_reason: string | null;
   window_open: boolean;
@@ -507,6 +508,7 @@ export interface InboxItem {
   text: string;
   media_url: string | null;
   transcript: string | null;
+  media_kind: InboxMediaKind | null;
   status: string;
   error: string | null;
   at: string;

@@ -21,6 +21,7 @@ class Message(UUIDPKMixin, Base):
     direction: Mapped[str] = mapped_column(String(10), nullable=False)
     content: Mapped[str | None] = mapped_column(Text)
     media_url: Mapped[str | None] = mapped_column(Text)
+    media_kind: Mapped[str | None] = mapped_column(String(20))
     transcript: Mapped[str | None] = mapped_column(Text)
     template_name: Mapped[str | None] = mapped_column(String(100))
     template_vars: Mapped[dict | None] = mapped_column(JSONB)

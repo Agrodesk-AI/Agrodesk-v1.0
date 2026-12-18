@@ -41,7 +41,7 @@ class OpenAIEmbeddingProvider:
             },
         )
         if resp.status_code != 200:
-            log.error("OpenAI embed %s: %s", resp.status_code, resp.text[:500])
+            log.error("OpenAI embed HTTP %s", resp.status_code)
             raise RuntimeError(f"OpenAI embedding failed: {resp.status_code}")
         data = resp.json()
         # Sort by index to preserve input order

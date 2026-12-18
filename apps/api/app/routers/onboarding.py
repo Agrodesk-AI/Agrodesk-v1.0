@@ -75,9 +75,7 @@ async def update_service_areas(
 ):
     """Wizard step 2d: pick tehsils."""
     dealer = await _get_onboarding_dealer(session, principal)
-    count = await onboarding_service.set_service_areas(
-        session, dealer.id, body.tehsil_codes
-    )
+    count = await onboarding_service.set_service_areas(session, dealer.id, body.tehsil_codes)
     checklist = dealer.setup_checklist or {}
     checklist["service_areas"] = True
     dealer.setup_checklist = checklist
@@ -119,9 +117,7 @@ async def submit_for_review(
     try:
         await onboarding_service.submit_for_review(session, dealer.id)
     except ValueError:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "already_submitted"
-        ) from None
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_submitted") from None
     return OnboardingSubmitOut(
         status="pending_review",
         message="Submitted for review. You will be notified when approved.",
@@ -177,9 +173,7 @@ async def approve(
     try:
         dealer = await onboarding_service.approve_dealer(session, dealer_id)
     except ValueError:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "not_pending_review"
-        ) from None
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_pending_review") from None
     return {"status": dealer.onboarding_status}
 
 
@@ -192,22 +186,16 @@ async def reject(
 ):
     """Reject dealer onboarding with reason."""
     try:
-        dealer = await onboarding_service.reject_dealer(
-            session, dealer_id, body.reason
-        )
+        dealer = await onboarding_service.reject_dealer(session, dealer_id, body.reason)
     except ValueError:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "not_pending_review"
-        ) from None
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_pending_review") from None
     return {"status": dealer.onboarding_status}
 
 
 # --- Helpers ---
 
 
-async def _get_onboarding_dealer(
-    session: AsyncSession, principal: dict
-):
+async def _get_onboarding_dealer(session: AsyncSession, principal: dict):
     """Resolve dealer from principal (account or staff token)."""
     from sqlalchemy import select
 
@@ -217,9 +205,7 @@ async def _get_onboarding_dealer(
     # Account token: find the owner user linked to this account
     if principal["kind"] == "account":
         user = await session.scalar(
-            select(User).where(
-                User.account_id == principal["user_id"], User.role == "owner"
-            )
+            select(User).where(User.account_id == principal["user_id"], User.role == "owner")
         )
     elif principal.get("dealer_id"):
         return await session.get(Dealer, principal["dealer_id"])

@@ -71,8 +71,8 @@ class AnthropicLLMProvider:
         if resp.status_code >= 500:
             raise LLMError(f"anthropic_{resp.status_code}")
         if resp.status_code != 200:
-            log.error("Anthropic %s: %s", resp.status_code, resp.text[:500])
-            raise LLMError(f"anthropic_{resp.status_code}: {resp.text[:200]}")
+            log.error("Anthropic HTTP %s", resp.status_code)
+            raise LLMError(f"anthropic_{resp.status_code}")
 
         body = resp.json()
         tokens_in = body.get("usage", {}).get("input_tokens", 0)

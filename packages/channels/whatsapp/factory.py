@@ -3,9 +3,29 @@ from __future__ import annotations
 from app.core.config import settings
 
 from packages.channels.whatsapp.base import WhatsAppProvider
+from packages.channels.whatsapp.cloud_api import CloudApiProvider
 from packages.channels.whatsapp.fake import FakeWhatsAppProvider
 
 _provider: WhatsAppProvider | None = None
+
+
+def _cloud_api() -> CloudApiProvider:
+    """Build the real provider; refuse to start half-configured or with the dev secret,
+    which is public in the repo and would let anyone forge webhooks."""
+    secret = settings.whatsapp_webhook_secret
+    if not settings.whatsapp_access_token:
+        raise RuntimeError("WHATSAPP_ACCESS_TOKEN is required for cloud_api")
+    if not secret or secret == "dev-whatsapp-secret":
+        raise RuntimeError(
+            "WHATSAPP_WEBHOOK_SECRET must be the Meta app secret for cloud_api"
+        )
+    return CloudApiProvider(
+        access_token=settings.whatsapp_access_token,
+        app_secret=secret,
+        phone_number_ids=settings.whatsapp_phone_number_ids,
+        api_version=settings.whatsapp_api_version,
+        default_phone_number_id=settings.whatsapp_phone_number_id,
+    )
 
 
 def get_provider() -> WhatsAppProvider:
@@ -16,13 +36,7 @@ def get_provider() -> WhatsAppProvider:
         if name == "fake":
             _provider = FakeWhatsAppProvider(secret=settings.whatsapp_webhook_secret)
         elif name == "cloud_api":
-            from packages.channels.whatsapp.cloud_api import CloudApiProvider
-
-            _provider = CloudApiProvider(
-                phone_number_id=settings.whatsapp_phone_number_id,
-                access_token=settings.whatsapp_access_token,
-                webhook_secret=settings.whatsapp_webhook_secret,
-            )
+            _provider = _cloud_api()
         elif name == "gupshup":
             from packages.channels.whatsapp.gupshup import GupshupProvider
 

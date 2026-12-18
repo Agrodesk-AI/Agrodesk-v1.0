@@ -48,7 +48,7 @@ class CohereEmbeddingProvider:
             },
         )
         if resp.status_code != 200:
-            log.error("Cohere embed %s: %s", resp.status_code, resp.text[:500])
+            log.error("Cohere embed HTTP %s", resp.status_code)
             raise RuntimeError(f"Cohere embedding failed: {resp.status_code}")
         data = resp.json()
         return data["embeddings"]["float"]

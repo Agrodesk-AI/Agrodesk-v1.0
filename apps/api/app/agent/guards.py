@@ -6,9 +6,13 @@ import re
 
 # Topics a human must handle: price, discount, delivery, complaint, subsidy.
 # First-pass Marathi/Hindi terms — need native-speaker review before pilot.
+# Latin patterns expanded with indirect phrasings (e.g. "on-road price", "loan eligibility")
 _ESCALATE_LATIN = re.compile(
-    r"\b(price|prices|rate|rates|cost|discount|offer|emi|delivery|deliver|complaint|"
-    r"refund|subsidy|loan)\b",
+    r"\b(?:prices?|rates?|cost|discount|offer|emi|monthly|installments?|down payment|"
+    r"downpayment|loan|interest|finance|financing|on-road|ex-showroom|out-the-door|"
+    r"walk-away|delivery|deliver(?:ed|ing)?|complaint|feedback|review|problem|issue|"
+    r"refund|return|exchange|warranty|claim|subsidy|how much|kitn[aei]\s+(?:aahi?e|hai)|"
+    r"what.?price|price.?of|available.?finance|emi.?plan|loan.?eligib\w*)\b",
     re.IGNORECASE,
 )
 _ESCALATE_DEVANAGARI = (
@@ -26,6 +30,11 @@ _ESCALATE_DEVANAGARI = (
     "अनुदान",
     "कर्ज",
     "लोन",
+    # Additional Hindi terms for indirect phrasing (needs native-speaker review):
+    "सही दर",
+    "कुल लागत",
+    "EMI योजना",
+    "लोन की पात्रता",
 )
 
 _INJECTION = re.compile(

@@ -65,25 +65,23 @@ class GupshupProvider:
                 headers={"Idempotency-Key": idempotency_key},
             )
         except httpx.HTTPError as e:
-            raise ProviderError(f"network error: {e}", retryable=True) from e
+            raise ProviderError(f"network:{type(e).__name__}", retryable=True) from e
 
         if resp.status_code == 200:
             data = resp.json()
             if data.get("status") == "submitted":
-                return ProviderResult(
-                    provider_message_id=data.get("messageId", "")
-                )
+                return ProviderResult(provider_message_id=data.get("messageId", ""))
             # Gupshup returns 200 with error in body
-            err_msg = data.get("message", resp.text)
+            err_msg = str(data.get("message") or "")
             if "opted out" in err_msg.lower():
-                raise OptOutError(err_msg)
-            raise ProviderError(err_msg, retryable=False)
+                raise OptOutError("gupshup_opt_out")
+            raise ProviderError("gupshup_rejected", retryable=False)
 
-        body = resp.text
-        log.warning("Gupshup %s: %s", resp.status_code, body[:500])
+        error_code = f"gupshup_http:{resp.status_code}"
+        log.warning("Gupshup HTTP %s", resp.status_code)
         if 500 <= resp.status_code < 600 or resp.status_code == 429:
-            raise ProviderError(body, retryable=True)
-        raise ProviderError(body, retryable=False)
+            raise ProviderError(error_code, retryable=True)
+        raise ProviderError(error_code, retryable=False)
 
     # --- send methods (WhatsAppProvider protocol) ---
 
@@ -143,7 +141,7 @@ class GupshupProvider:
     def verify_signature(self, headers: dict, body: bytes) -> bool:
         """Verify Gupshup webhook signature."""
         if not self._secret:
-            return True
+            return False
         sig = headers.get("gupshup-signature", "") or headers.get(
             "Gupshup-Signature", ""
         )
@@ -176,9 +174,7 @@ class GupshupProvider:
                 text = payload.get("payload", {}).get("caption")
 
             ts = data.get("timestamp")
-            occurred = (
-                datetime.fromtimestamp(int(ts) / 1000, tz=UTC) if ts else None
-            )
+            occurred = datetime.fromtimestamp(int(ts) / 1000, tz=UTC) if ts else None
 
             events.append(
                 InboundEvent(

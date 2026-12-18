@@ -53,10 +53,35 @@ async def _world(client, n: int = 1, wa: str = WA_A) -> dict:
 
 
 async def _handoff(client, msg_id="i1", body="What is the price of 50 HP?"):
-    mid = await _inbound(client, body, msg_id=msg_id)
+    mid = await _inbound(client, body, msg_id=msg_id, consent=True)
     assert (await agent_service.run_for_message(mid))["outcome"] == "handoff"
     [lead] = await _fetch(Lead)
     return lead
+
+
+@pytest.mark.asyncio
+async def test_voice_note_shows_as_a_chip_and_gets_one_request_for_text(client):
+    w = await _world(client)
+    mid = await _inbound(
+        client, None, msg_id="i-media", media_url="wa-media:VOICE", media_kind="audio", consent=True
+    )
+    assert (await agent_service.run_for_message(mid))["reason"] == "media:audio"
+
+    # The list preview says what it was, instead of looking like an empty message.
+    [t] = (await client.get("/v1/inbox", headers=w["h"])).json()
+    assert t["last_message"]["author"] == "customer"
+    assert t["last_message"]["media_kind"] == "audio" and t["last_message"]["text"] == ""
+
+    [lead] = await _fetch(Lead)
+    th = (await client.get(f"/v1/inbox/{lead.customer_id}", headers=w["h"])).json()
+    [inbound] = [i for i in th["items"] if i["kind"] == "message"]
+    assert inbound["text"] == "" and inbound["media_kind"] == "audio"
+    assert inbound["run"]["reason"] == "media:audio"
+
+    # Mitra asked for text; that reply is one queued message, not a silent handoff.
+    [ack] = [i for i in th["items"] if i["kind"] == "outbox"]
+    assert ack["author"] == "mitra"
+    assert (await outbox_service.process_pending())["sent"] == 1
 
 
 @pytest.mark.asyncio
@@ -77,10 +102,13 @@ async def test_handoff_shows_in_inbox_with_why(client):
     r = await client.get(f"/v1/inbox/{lead.customer_id}", headers=w["h"])
     th = r.json()
     assert th["needs_human"] is True and th["agent_enabled"] is True
-    [msg] = th["items"]
+    [msg] = [i for i in th["items"] if i["kind"] == "message"]
     assert msg["author"] == "customer" and msg["run"]["outcome"] == "handoff"
     assert msg["run"]["reason"] == "escalation_keyword"
     assert "guard_input:escalation_keyword" in msg["run"]["trace"]
+    # The customer already got one line from Mitra, so the thread is not silent.
+    [ack] = [i for i in th["items"] if i["kind"] == "outbox"]
+    assert ack["author"] == "mitra" and ack["status"] == "queued"
 
     # Lead API exposes the flag for the lead page banner.
     r = await client.get(f"/v1/leads/{lead.id}", headers=w["h"])
@@ -100,16 +128,19 @@ async def test_staff_reply_queues_closes_task_and_is_idempotent(client):
     again = await client.post(f"/v1/inbox/{lead.customer_id}/reply", headers=w["hs"], json=body)
     assert again.json()["outbox_id"] == r.json()["outbox_id"]
 
-    [row] = await _fetch(OutboxItem)
+    rows = await _fetch(OutboxItem)
+    [ack] = [r for r in rows if r.idempotency_key.startswith("agent:")]
+    [row] = [r for r in rows if r.idempotency_key.startswith("staff:")]
     assert row.idempotency_key == f"staff:{w['sales']}:k-0000001"
     assert row.lead_id == lead.id
+    assert ack.lead_id == lead.id  # Mitra's acknowledgement went to the same lead
     [task] = await _fetch(Task, type="agent_handoff")
     assert task.status == "done"
 
     # Queued reply is visible before the worker runs, then lands as a sent staff message.
     th = (await client.get(f"/v1/inbox/{lead.customer_id}", headers=w["h"])).json()
     assert th["items"][-1]["kind"] == "outbox" and th["items"][-1]["status"] == "queued"
-    assert (await outbox_service.process_pending())["sent"] == 1
+    assert (await outbox_service.process_pending())["sent"] == 2  # ack + staff reply
     th = (await client.get(f"/v1/inbox/{lead.customer_id}", headers=w["h"])).json()
     last = th["items"][-1]
     assert last["kind"] == "message" and last["author"] == "staff"
@@ -187,7 +218,8 @@ async def test_reply_refused_outside_window_or_opted_out(client):
         await s.execute(text("UPDATE customers SET opted_out_at = now()"))
     r = await client.post(url, headers=w["h"], json={"body": "hi", "client_key": "k-0000004"})
     assert r.status_code == 409 and r.json()["detail"] == "opted_out"
-    assert await _fetch(OutboxItem) == []
+    # Only the ack Mitra queued at handoff time; no staff reply was created.
+    assert all(r.idempotency_key.startswith("agent:") for r in await _fetch(OutboxItem))
 
 
 @pytest.mark.asyncio

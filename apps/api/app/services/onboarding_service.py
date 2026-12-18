@@ -57,9 +57,7 @@ async def start_onboarding(
     return dealer, owner
 
 
-async def set_service_areas(
-    session: AsyncSession, dealer_id: UUID, tehsil_codes: list[int]
-) -> int:
+async def set_service_areas(session: AsyncSession, dealer_id: UUID, tehsil_codes: list[int]) -> int:
     """Replace dealer service areas with given tehsil codes."""
     # Remove existing
     existing = await session.scalars(
@@ -96,9 +94,7 @@ async def approve_dealer(session: AsyncSession, dealer_id: UUID) -> Dealer:
     return dealer
 
 
-async def reject_dealer(
-    session: AsyncSession, dealer_id: UUID, reason: str
-) -> Dealer:
+async def reject_dealer(session: AsyncSession, dealer_id: UUID, reason: str) -> Dealer:
     """Admin rejects onboarding → back to pending with reason."""
     dealer = await session.get(Dealer, dealer_id)
     if dealer.onboarding_status != "pending_review":

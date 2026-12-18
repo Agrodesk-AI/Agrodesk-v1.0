@@ -982,6 +982,14 @@
       "staff": "Staff",
       "system": "Auto message"
     },
+    "media": {
+      "audio": "Voice message",
+      "image": "Photo",
+      "video": "Video",
+      "document": "Document",
+      "sticker": "Sticker",
+      "unknown": "Attachment"
+    },
     "humanOwned": "Staff",
     "mitraOwned": "Mitra",
     "optedOut": "Opted out",
@@ -1044,6 +1052,12 @@
       "escalation_keyword": "Asked about price, delivery, loan or subsidy",
       "prompt_injection": "Suspicious message",
       "non_text_message": "Voice note / photo",
+      "media_audio": "Voice message — asking for text",
+      "media_image": "Photo — asking for text",
+      "media_video": "Video — asking for text",
+      "media_document": "Document — asking for text",
+      "media_sticker": "Sticker — asking for text",
+      "media_unknown": "Attachment — asking for text",
       "intent_price_or_discount": "Price or discount question",
       "intent_delivery": "Delivery question",
       "intent_complaint": "Complaint",

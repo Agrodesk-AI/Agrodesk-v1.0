@@ -64,7 +64,15 @@ function isAudioUrl(url: string): boolean {
 
 function MediaBlock({ item }: { item: InboxItem }) {
   const t = useTranslations("inbox");
-  if (!item.media_url) return null;
+  const previewable = item.media_url && /^(?:https?:\/\/|\/(?!\/))/i.test(item.media_url);
+  if (!previewable || !item.media_url) {
+    if (!item.media_kind || item.text || item.transcript) return null;
+    return (
+      <span className="inline-flex items-center gap-1.5 italic text-muted">
+        {t("media." + item.media_kind)}
+      </span>
+    );
+  }
   if (isImageUrl(item.media_url)) {
     return (
       <div className="mb-1">

@@ -84,6 +84,7 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
             "message_id": str(msg.id),
             "conversation_id": str(conv.id),
             "text": (msg.content or msg.transcript or "").strip(),
+            "media_kind": msg.media_kind or ("unknown" if msg.media_url else None),
             "tokens_in": 0,
             "tokens_out": 0,
             "cost_usd": 0.0,
@@ -103,6 +104,7 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         cost_usd=state.get("cost_usd", 0.0),
         latency_ms=int((time.monotonic() - started) * 1000),
         trace=state.get("trace", []),
+        summary_updated=state.get("summary_updated", False),
         **base,
     )
     return {"outcome": state.get("outcome"), "reason": state.get("reason")}

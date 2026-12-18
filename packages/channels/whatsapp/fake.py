@@ -11,12 +11,12 @@ import json
 import logging
 import uuid
 from datetime import UTC, datetime
+from typing import ClassVar
 
 from packages.channels.whatsapp.base import (
     InboundEvent,
     ProviderError,
     ProviderResult,
-    WhatsAppProvider,
 )
 
 log = logging.getLogger("whatsapp.fake")
@@ -26,7 +26,7 @@ class FakeWhatsAppProvider:
     name = "fake"
 
     # Allow tests to reset / inspect what was sent
-    sent: list[dict] = []
+    sent: ClassVar[list[dict]] = []
     # Allow tests to force errors for the next call
     _force_error: str | None = None
 
@@ -137,6 +137,7 @@ class FakeWhatsAppProvider:
                         to_phone=raw["to"],
                         text=raw.get("text"),
                         media_url=raw.get("media_url"),
+                        media_kind=raw.get("media_kind"),
                         occurred_at=datetime.now(UTC),
                         raw=raw,
                     )

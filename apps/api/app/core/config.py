@@ -26,11 +26,14 @@ class Settings(BaseSettings):
     sms_provider: str = "fake"
     overdue_threshold_hours: int = 2
     stale_lead_days: int = 14
-    whatsapp_provider: str = "fake"
-    whatsapp_webhook_secret: str = "dev-whatsapp-secret"
-    whatsapp_phone_number_id: str = ""  # Cloud API: phone number ID from Meta dashboard
-    whatsapp_access_token: str = ""  # Cloud API: system user permanent token
-    whatsapp_verify_token: str = ""  # Cloud API: webhook verification token
+    whatsapp_provider: str = "fake"  # fake | cloud_api
+    whatsapp_webhook_secret: str = "dev-whatsapp-secret"  # cloud_api: the Meta app secret
+    whatsapp_verify_token: str = ""  # we choose it; Meta echoes it when verifying the webhook
+    whatsapp_access_token: str = ""
+    whatsapp_api_version: str = "v24.0"
+    # Business number -> Meta phone number id, e.g. {"+919100000001": "1234567890"}
+    whatsapp_phone_number_ids: dict[str, str] = {}
+    whatsapp_phone_number_id: str = ""  # Legacy default sender
     whatsapp_session_window_hours: int = 24
     # Gupshup BSP (default/platform credentials)
     gupshup_app_name: str = ""
@@ -48,7 +51,6 @@ class Settings(BaseSettings):
     openai_api_key: str = ""  # for embedding_provider=openai
     cohere_api_key: str = ""  # for embedding_provider=cohere
     # LLM provider for Mitra agent
-    llm_provider: str = "fake"  # fake | anthropic | openai
     anthropic_api_key: str = ""  # for llm_provider=anthropic
     # Mitra agent behaviour
     agent_enabled: bool = True  # global kill switch
@@ -87,12 +89,25 @@ class Settings(BaseSettings):
     # Mitra agent
     agent_enabled: bool = True  # global kill switch (per-dealer: dealers.agent_enabled)
     agent_enqueue: bool = True  # dispatch Celery task from the webhook (sweep is the safety net)
-    llm_provider: str = "fake"  # fake | anthropic | …
+    llm_provider: str = "fake"  # fake | anthropic | openai | openai_compatible
+    # Used only when llm_provider is not fake. Works with OpenAI, OpenRouter, Groq,
+    # DeepSeek, Together, and local servers (Ollama, vLLM, LM Studio).
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: str = ""
+    llm_timeout_seconds: float = 30.0
+    llm_max_retries: int = 2  # extra attempts after the first, on 429/5xx/network
+    llm_json_mode: bool = True  # send response_format={"type":"json_object"}
+    llm_temperature: float = 0.2
+    llm_max_output_tokens: int = 700
+    # model id -> {"in": USD per 1M prompt tokens, "out": USD per 1M completion tokens}
+    llm_pricing: dict[str, dict[str, float]] = {}
     agent_model_cheap: str = "mitra-cheap"
     agent_model_strong: str = "mitra-strong"
     agent_min_confidence: float = 0.5
     agent_kb_low_confidence: float = 0.3  # top KB score below this routes to the strong model
     agent_history_turns: int = 8
+    # Summarise older turns once this many have fallen out of the verbatim window.
+    agent_summary_batch_turns: int = 8
 
 
 @lru_cache

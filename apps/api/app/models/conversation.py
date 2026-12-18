@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import TIMESTAMP, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import TIMESTAMP, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -25,5 +25,7 @@ class Conversation(UUIDPKMixin, TimestampMixin, Base):
     channel: Mapped[str] = mapped_column(String(20), nullable=False)
     thread_id: Mapped[str | None] = mapped_column(String(100))
     summary: Mapped[str | None] = mapped_column(Text)
+    # Oldest messages already folded into `summary` (in occurred_at order).
+    summary_message_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_message_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     last_customer_message_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))

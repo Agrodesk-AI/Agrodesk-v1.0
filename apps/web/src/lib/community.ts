@@ -59,4 +59,3 @@ export interface Feed {
 export function blockedReason(code: string): string | null {
   return code.startsWith("blocked:") ? code.slice(8).split(",")[0] : null;
 }
-

@@ -5,11 +5,13 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 Author = Literal["customer", "mitra", "staff", "system"]
+MediaKind = Literal["audio", "image", "video", "document", "sticker", "unknown"]
 
 
 class LastMessage(BaseModel):
     author: Author
     text: str
+    media_kind: MediaKind | None = None
     at: datetime
 
 
@@ -55,6 +57,7 @@ class ThreadItemOut(BaseModel):
     text: str
     media_url: str | None = None
     transcript: str | None = None
+    media_kind: MediaKind | None = None
     status: str
     error: str | None = None
     at: datetime

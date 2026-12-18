@@ -161,7 +161,7 @@ class Toolbox:
 
     async def notify_handoff(self, lead: Lead, *, reason: str, message_id: str) -> None:
         """Send a WhatsApp ping to the lead owner when Mitra hands off."""
-        if lead.owner_user_id is None:
+        if lead.owner_user_id is None or not settings.platform_whatsapp_number:
             return
         owner = await self._s.scalar(select(User).where(User.id == lead.owner_user_id))
         if owner is None or not owner.active:
