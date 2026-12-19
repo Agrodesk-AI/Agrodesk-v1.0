@@ -32,4 +32,5 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Agent handoff acknowledgements and attachment labels for the dealer inbox, plus a conversation evaluation suite.
 
 ### Changed
+- Voice direction documented: one Pipecat + Sarvam stack; the unmerged Plivo prototype is the starting point for VOICE-04, and the separate agrodesk.xyz agent is proposed for retirement.
 - v1 scope is an all-India launch with web and Android for both farmers and dealers (see DECISIONS D-2026-12-17-01).
