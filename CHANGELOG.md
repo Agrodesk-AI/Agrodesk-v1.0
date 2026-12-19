@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Dada can share matching used stock with leads who consent to WhatsApp, with a cap of three automated messages per lead in seven days.
 - Dealer owners can ask Munshi about overdue work, this week’s leads, staff workload, service jobs, and dues.
 - Dealer controls have larger touch targets on mobile, with scrolling for long forms and tables.
 - Dealer and farmer screens distinguish loading, empty results, and failures. Retry controls let users recover failed page requests.

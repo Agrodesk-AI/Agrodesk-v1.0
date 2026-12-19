@@ -431,3 +431,8 @@ Enforce 48×48 CSS-pixel targets at mobile widths in the dealer shell. Native ch
 - Munshi uses a LangGraph with fixed reporting tools. The owner session supplies the dealer ID. Each data query is explicitly dealer-scoped and runs under the tenant’s row-level security context.
 - Common questions are handled without a model call. The versioned `munshi-v1` prompt receives only allowlisted generic topic words for other questions. Model calls use the dealer’s agent-token ledger. Answers are composed from the selected report, so model-generated reply text never becomes an owner answer.
 - `MUNSHI_ENABLED` controls the global switch. The dealer’s existing agent switch applies to both direct and model-assisted reporting.
+
+
+## 2026-12-19 — AGT-06 Dada stock notices
+
+Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outbox. It requires a recorded WhatsApp consent flag and a model, brand, or HP match. A dealer-scoped transaction lock protects the rolling seven-day cap, including pending messages. The worker rechecks consent, stock availability, match status, and sent count before delivery. Outside the WhatsApp session window, the dealer must configure an approved `DADA_STOCK_TEMPLATE` before Dada queues a message.

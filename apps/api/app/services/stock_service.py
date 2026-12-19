@@ -72,8 +72,10 @@ async def create(
     )
     session.add(row)
     await session.flush()
+    from app.services.dada_service import queue_matches
     from app.services.stock_match_service import auto_tasks_for_stock
 
+    await queue_matches(session, row)
     await auto_tasks_for_stock(session, row)
     return row
 

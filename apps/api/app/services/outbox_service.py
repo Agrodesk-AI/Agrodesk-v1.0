@@ -133,7 +133,9 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
         return
     provider = get_provider()
 
-    customer = await session.scalar(select(Customer).where(Customer.id == row.customer_id))
+    customer = await session.scalar(
+        select(Customer).where(Customer.id == row.customer_id, Customer.dealer_id == row.dealer_id)
+    )
     if customer is None:
         row.status = "rejected"
         row.last_error = "customer_missing"
@@ -151,6 +153,15 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
         )
     )
     now = datetime.now(UTC)
+    if row.payload.get("dada_stock_id"):
+        from app.services.dada_service import delivery_rejection
+
+        rejection = await delivery_rejection(session, row, customer, now)
+        if rejection:
+            row.status = "rejected"
+            row.last_error = rejection
+            return
+
     within_window = (
         conv is not None
         and conv.last_customer_message_at is not None
