@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-19
 - **Who:** OpenCode
-- **Branch / PR:** `voice-01-adr` / PR not opened yet
-- **Status:** decision recorded; pending founder sign-off on retiring the external agent
+- **Branch / PR:** `voice-01-adr` / #16 (merged 2026-12-20)
+- **Status:** decision recorded and merged; pending founder sign-off on retiring the external agent
 
 ## What was done
 

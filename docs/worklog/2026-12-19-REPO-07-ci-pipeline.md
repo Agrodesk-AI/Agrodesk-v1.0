@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-19
 - **Who:** OpenCode
-- **Branch / PR:** `repo-07-ci-pipeline` / #15 — CI green (`api` 3m1s, `web` 26s)
-- **Status:** done — implemented and verified on GitHub Actions; pending human review and merge
+- **Branch / PR:** `repo-07-ci-pipeline` / #15 — merged 2026-12-20; CI green (`api` 3m1s, `web` 26s) and on #16/#17 afterwards
+- **Status:** done — merged to `main`; CI runs on every PR
 
 ## What was done
 
@@ -51,7 +51,7 @@ GitHub Actions run 50516262185 on PR #15:
 
 ## Left to do / follow-ups
 
-- Human review and merge of PR #15.
+- Merged to `main` via #15 on 2026-12-20.
 - REPO-09: clear remaining mypy errors and widen `make typecheck` to the whole tree.
 - REPO-10: add ESLint 9 flat config to `apps/web` and run `npm run lint` in CI.
 - REPO-11: gate PRs on live-provider agent evals after AGT-01/AGT-02.

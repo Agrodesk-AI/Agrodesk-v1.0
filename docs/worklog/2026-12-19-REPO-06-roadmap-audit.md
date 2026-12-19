@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-19
 - **Who:** OpenCode
-- **Branch / PR:** `repo-06-roadmap-audit` / #17
-- **Status:** done
+- **Branch / PR:** `repo-06-roadmap-audit` / #17 (merged 2026-12-20)
+- **Status:** done — merged to `main`
 
 ## What was done
 
