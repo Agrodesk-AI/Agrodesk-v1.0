@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -23,8 +24,8 @@ export default function JobCardPage() {
     apiJson.get<JobCard>(`/v1/service/jobs/${id}/card`).then(setCard).catch(() => setFailed(true));
   }, [id]);
 
-  if (failed) return <p className="text-danger">{st("loadFailed")}</p>;
-  if (!card) return <p className="text-muted">…</p>;
+  if (failed) return <ErrorState message={st("loadFailed")} />;
+  if (!card) return <LoadingSkeleton />;
   const j = card.job;
   const lines = j.lines ?? [];
   const tot = j.totals;

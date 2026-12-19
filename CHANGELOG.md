@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Dealer and farmer screens distinguish loading, empty results, and failures. Retry controls let users recover failed page requests.
 - Stock and inbox photos upload directly to S3 in deployed environments. The API validates each photo and strips metadata before sharing it.
 - The dealer workspace opens in dark mode and remembers a choice to use light mode.
 - Kisan Mitra can prepare a tractor buying request from a chat. The farmer can review the model, timeline, and consent text before sharing it with a verified dealer.

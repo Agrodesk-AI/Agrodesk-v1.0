@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,7 @@ const STATE_ACTIONS: BookingAction[] = ["agree", "start", "complete", "decline",
 export default function BookingPage() {
   const t = useTranslations("rent");
   const { id } = useParams<{ id: string }>();
+  const [loadFailed, setLoadFailed] = useState(false);
   const [b, setB] = useState<Booking | null>(null);
   const [events, setEvents] = useState<BookingEvent[]>([]);
   const [contact, setContact] = useState<{ name: string; phone: string } | null>(null);
@@ -35,8 +37,13 @@ export default function BookingPage() {
       setContact(await apiJson.get(`/v1/rentals/bookings/${id}/contact`));
     }
   }
+  function refresh() {
+    setLoadFailed(false);
+    void load().catch(() => setLoadFailed(true));
+  }
+
   useEffect(() => {
-    load();
+    refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -54,7 +61,8 @@ export default function BookingPage() {
     }
   }
 
-  if (!b) return null;
+  if (loadFailed) return <ErrorState onRetry={refresh} />;
+  if (!b) return <LoadingSkeleton />;
   const other = b.my_role === "owner" ? b.renter_name : b.owner_name;
   const digits = contact?.phone.replace(/\D/g, "") ?? "";
 

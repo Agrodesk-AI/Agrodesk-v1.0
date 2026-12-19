@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, X } from "lucide-react";
 import { apiJson } from "@/lib/api";
@@ -22,10 +23,14 @@ export function BusinessSection() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  useEffect(() => {
-    apiJson.get<DealerProfile>("/v1/dealer/profile").then(setP).catch(() => {});
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    void apiJson.get<DealerProfile>("/v1/dealer/profile").then(setP).catch(() => setLoadFailed(true));
   }, []);
-  if (!p) return null;
+  useEffect(load, [load]);
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (!p) return <LoadingSkeleton />;
 
   const set = (patch: Partial<DealerProfile>) => {
     setP({ ...p, ...patch });

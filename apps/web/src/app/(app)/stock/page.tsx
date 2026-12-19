@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -158,7 +159,6 @@ interface ImportResult { created: number; errors: { row: number; error: string }
 
 export default function StockPage() {
   const t = useTranslations("stock");
-  const common = useTranslations("common");
   const isOwner = decodePrincipal(authStore.access)?.role === "owner";
   const [view, setView] = useState<View>("open");
   const [aged, setAged] = useState<AgedFilter>("all");
@@ -204,7 +204,7 @@ export default function StockPage() {
     }
   }
 
-  if (error) return <p className="text-danger">{error}</p>;
+  if (error) return <ErrorState message={error} onRetry={load} />;
 
   return (
     <div className="space-y-4 pb-4">
@@ -270,7 +270,7 @@ export default function StockPage() {
         </div>
       )}
 
-      {items === null && <p className="text-muted">{common("loading")}</p>}
+      {items === null && <LoadingSkeleton />}
       {items && items.length === 0 && <Empty title={t("empty")} body={t("emptyBody")} />}
       {items && items.length > 0 && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">

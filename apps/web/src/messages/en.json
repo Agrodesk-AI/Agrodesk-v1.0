@@ -17,6 +17,8 @@
     "inbox": "Inbox"
   },
   "common": {
+    "screenLoadFailed": "This screen couldn’t load.",
+    "tryAgain": "Try again",
     "loading": "Loading…",
     "save": "Save",
     "saving": "Saving…",
@@ -343,6 +345,7 @@
     }
   },
   "rent": {
+    "noOwnListings": "You haven’t listed any equipment.",
     "title": "Rent equipment",
     "myEquipment": "My equipment",
     "myBookings": "Your bookings",
@@ -759,6 +762,7 @@
     }
   },
   "settings": {
+    "noPeople": "No team members to show.",
     "title": "Settings",
     "ownerOnly": "Only the owner can change settings.",
     "tab": {

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { EmptyState } from "@/components/ui/empty";
 import { LogOut, Phone, Plus, UserMinus, UserPlus } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
@@ -187,6 +189,7 @@ export function TeamSection() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       setStaff(await apiJson.get<StaffMember[]>("/v1/users"));
     } catch (e) {
@@ -197,8 +200,8 @@ export function TeamSection() {
     load();
   }, [load]);
 
-  if (error) return <p className="text-danger">{error}</p>;
-  if (!staff) return null;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!staff) return <LoadingSkeleton />;
 
   return (
     <section className="space-y-3" data-testid="team">
@@ -208,6 +211,7 @@ export function TeamSection() {
           <Plus className="h-4 w-4" /> {t("addPerson")}
         </Button>
       </div>
+      {staff.length === 0 && <EmptyState title={t("noPeople")} />}
       <ul className="space-y-2">
         {staff.map((s) => (
           <li key={s.id}>

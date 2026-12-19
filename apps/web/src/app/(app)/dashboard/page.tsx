@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -381,7 +382,6 @@ function AttentionRow({ a }: { a: NonNullable<Dashboard["attention"]> }) {
 
 export default function DashboardPage() {
   const t = useTranslations("dashboard");
-  const common = useTranslations("common");
   const source = useTranslations("source");
   const relative = useRelativeTime();
   const [data, setData] = useState<Dashboard | null>(null);
@@ -398,14 +398,14 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [t, common]);
+  }, [t]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  if (loading && !data) return <p className="text-muted">{common("loading")}</p>;
-  if (error) return <p className="text-danger">{error}</p>;
+  if (loading && !data) return <LoadingSkeleton />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
   const { totals, guide } = data;
   const usageWarnings = Object.entries(data.usage ?? {}).filter(

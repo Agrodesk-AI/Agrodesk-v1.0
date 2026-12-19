@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -47,14 +48,17 @@ export default function BuyPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   async function loadConsent() {
+    setLoadFailed(false);
     const me = await apiJson.get<FarmerMe>("/v1/farmer/me");
     setConsent(await apiJson.get<ConsentText>(`/v1/farmer/interests/consent-text?lang=${me.language}`));
     setAgreed(false);
   }
 
   useEffect(() => {
-    loadConsent();
+    void loadConsent().catch(() => setLoadFailed(true));
   }, []);
 
   async function submit() {
@@ -76,7 +80,7 @@ export default function BuyPage() {
       router.replace("/farm");
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "generic";
-      if (code === "stale_consent_text") await loadConsent();
+      if (code === "stale_consent_text") await loadConsent().catch(() => setLoadFailed(true));
       const known = ["already_open", "too_many_requests", "stale_consent_text"];
       setError(t(`errors.${known.includes(code) ? code : "generic"}`));
     } finally {
@@ -118,6 +122,7 @@ export default function BuyPage() {
         </div>
       </Card>
 
+      {loadFailed ? <ErrorState onRetry={() => void loadConsent().catch(() => setLoadFailed(true))} /> : !consent && <LoadingSkeleton />}
       {consent && (
         <Card className="space-y-3" data-testid="consent-card">
           <p className="text-sm font-medium">{t("consentTitle")}</p>

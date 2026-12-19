@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -16,11 +17,11 @@ import { cn } from "@/lib/utils";
 
 export default function FarmHome() {
   const t = useTranslations("farm");
-  const common = useTranslations("common");
   const { locale, setLocale } = useLocaleCtx();
   const [me, setMe] = useState<FarmerMe | null>(null);
   const [nearby, setNearby] = useState<NearbyTehsil[]>([]);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     apiJson.get<FarmerMe>("/v1/farmer/me").then((m) => {
       setMe(m);
@@ -28,12 +29,13 @@ export default function FarmHome() {
       if (ui !== locale) setLocale(ui);
       apiJson
         .get<NearbyTehsil[]>(`/v1/locations/tehsils/${m.tehsil.id}/nearby?lang=${m.language}`)
-        .then(setNearby);
-    });
+        .then(setNearby).catch(() => setNearby([]));
+    }).catch(() => setLoadFailed(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!me) return <p className="text-muted">{common("loading")}</p>;
+  if (loadFailed) return <ErrorState />;
+  if (!me) return <LoadingSkeleton />;
 
   const around = nearby.filter((n) => n.rank > 0);
   const place = [me.village?.name, me.tehsil.name, me.district.name, me.state.name]

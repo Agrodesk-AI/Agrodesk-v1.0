@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Home, MapPin, X } from "lucide-react";
 import { apiJson } from "@/lib/api";
@@ -41,10 +42,15 @@ export function AreasSection() {
   const districts = usePlaces(stateId ? `/v1/locations/states/${stateId}/districts?lang=${locale}` : null);
   const tehsils = usePlaces(districtId ? `/v1/locations/districts/${districtId}/tehsils?lang=${locale}` : null);
 
-  useEffect(() => {
-    apiJson.get<ServiceArea[]>(`/v1/dealer/service-areas?lang=${locale}`).then(setAreas).catch(() => setAreas([]));
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    void apiJson.get<ServiceArea[]>(`/v1/dealer/service-areas?lang=${locale}`)
+      .then(setAreas).catch(() => setLoadFailed(true));
   }, [locale]);
-  if (!areas) return null;
+  useEffect(load, [load]);
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (!areas) return <LoadingSkeleton />;
 
   const change = (next: ServiceArea[]) => {
     // keep exactly one home: the first area becomes home if the home was removed

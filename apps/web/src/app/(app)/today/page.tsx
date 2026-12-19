@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -72,17 +73,20 @@ const ICONS = { service: Wrench, dues: IndianRupee, handoff: Hand } as const;
 
 export default function TodayPage() {
   const t = useTranslations("today");
-  const common = useTranslations("common");
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [outcomeFor, setOutcomeFor] = useState<Task | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const tasks = await apiJson.get<Task[]>("/v1/tasks/today");
       setItems(await Promise.all(tasks.map(async (task) => ({ task, subject: await loadSubject(task) }))));
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -90,7 +94,8 @@ export default function TodayPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading) return <p className="text-muted">{common("loading")}</p>;
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (loading) return <LoadingSkeleton />;
   if (items.length === 0) {
     const role = decodePrincipal(authStore.access)?.role ?? "";
     return (

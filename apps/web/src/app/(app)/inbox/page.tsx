@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -57,7 +58,6 @@ function ThreadRow({ th }: { th: InboxThreadSummary }) {
 
 export default function InboxPage() {
   const t = useTranslations("inbox");
-  const common = useTranslations("common");
   const [view, setView] = useState<View>("needs_human");
   const [rows, setRows] = useState<InboxThreadSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export default function InboxPage() {
   // Real-time push from WS replaces the aggressive 30s poll
   useInboxWs(load);
 
-  if (error) return <p className="text-danger">{error}</p>;
+  if (error) return <ErrorState message={error} onRetry={load} />;
 
   return (
     <div className="space-y-4 pb-4">
@@ -96,7 +96,7 @@ export default function InboxPage() {
           <Chip key={v} active={view === v} onClick={() => setView(v)}>{t(`view.${v}`)}</Chip>
         ))}
       </div>
-      {rows === null && <p className="text-muted">{common("loading")}</p>}
+      {rows === null && <LoadingSkeleton />}
       {rows && rows.length === 0 && (
         <Empty
           title={view === "needs_human" ? t("emptyHuman") : t("emptyAll")}

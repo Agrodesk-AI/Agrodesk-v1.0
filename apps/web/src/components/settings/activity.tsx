@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download } from "lucide-react";
@@ -77,8 +78,8 @@ export function ActivitySection() {
           <Download className="h-3.5 w-3.5" /> {t("export")}
         </Button>
       </div>
-      {error && <p className="text-sm text-danger">{t("loadFailed")}</p>}
-      {rows === null && !error && <p className="text-muted">…</p>}
+      {error && <ErrorState message={t("loadFailed")} onRetry={() => load()} />}
+      {rows === null && !error && <LoadingSkeleton />}
       {rows && rows.length === 0 && <p className="text-sm text-muted">{t("empty")}</p>}
       {rows && rows.length > 0 && (
         <Card className="divide-y divide-border p-0">

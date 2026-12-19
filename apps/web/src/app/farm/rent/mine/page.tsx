@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { EmptyState } from "@/components/ui/empty";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,16 +21,29 @@ export default function MyEquipmentPage() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [needs, setNeeds] = useState<Need[]>([]);
   const [adding, setAdding] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  const load = () => {
-    apiJson.get<Listing[]>("/v1/rentals/listings/mine").then(setListings);
-    apiJson.get<Need[]>("/v1/rentals/needs/nearby").then(setNeeds);
-  };
-  useEffect(load, []);
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    setLoading(true);
+    void Promise.all([
+      apiJson.get<Listing[]>("/v1/rentals/listings/mine"),
+      apiJson.get<Need[]>("/v1/rentals/needs/nearby"),
+    ]).then(([mine, nearby]) => {
+      setListings(mine);
+      setNeeds(nearby);
+    }).catch(() => setLoadFailed(true)).finally(() => setLoading(false));
+  }, []);
+  useEffect(load, [load]);
 
   async function setStatus(l: Listing, status: Listing["status"]) {
-    await apiJson.patch<Listing>(`/v1/rentals/listings/${l.id}`, { status });
-    load();
+    try {
+      await apiJson.patch<Listing>(`/v1/rentals/listings/${l.id}`, { status });
+      load();
+    } catch {
+      setLoadFailed(true);
+    }
   }
 
   return (
@@ -38,8 +53,11 @@ export default function MyEquipmentPage() {
         {!adding && <Button size="sm" onClick={() => setAdding(true)} data-testid="add-listing">+ {t("addListing")}</Button>}
       </div>
 
+      {loadFailed ? <ErrorState onRetry={load} /> : loading && <LoadingSkeleton />}
+
       {adding && <ListingForm onDone={() => { setAdding(false); load(); }} onCancel={() => setAdding(false)} />}
 
+      {!loading && !loadFailed && listings.length === 0 && <EmptyState title={t("noOwnListings")} />}
       {listings.map((l) => (
         <Card key={l.id} className="space-y-1">
           <div className="flex items-start justify-between gap-2">

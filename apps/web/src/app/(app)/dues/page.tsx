@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -97,7 +98,6 @@ function NewDueSheet({ onClose }: { onClose(): void }) {
 
 export default function DuesPage() {
   const t = useTranslations("dues");
-  const common = useTranslations("common");
   const [summary, setSummary] = useState<DuesSummary | null>(null);
   const [dues, setDues] = useState<Due[] | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -126,8 +126,8 @@ export default function DuesPage() {
     load();
   }, [load]);
 
-  if (error) return <p className="text-danger">{error}</p>;
-  if (!summary || !dues) return <p className="text-muted">{common("loading")}</p>;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!summary || !dues) return <LoadingSkeleton />;
 
   return (
     <div className="space-y-4 pb-4">

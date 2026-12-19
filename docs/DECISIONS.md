@@ -414,3 +414,8 @@ The dealer shell owns a dark-default appearance backed by semantic CSS variables
 - Inbox jobs retain the storage key and create a fresh signed URL at dispatch and when reading the thread. The existing sweep retains referenced photos and removes expired staging files. Local development retains its multipart path.
 - Apply revision 0031 before enabling inbox photos. The downgrade stops if image outbox records exist because the old constraint cannot represent them.
 - For rollout, configure `MEDIA_STORAGE=s3`, `S3_BUCKET`, `S3_REGION`, and `S3_PREFIX`. Allow the web origin to PUT with `Content-Type` and `If-None-Match` in [S3 bucket CORS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManageCorsUsing.html). Copy any existing sanitized JPEGs into the same relative keys under the configured prefix and verify reads and browser uploads on staging before switching storage.
+
+
+## 2026-12-19 — DWEB-07 dealer and farmer screen states
+
+Shared skeletons and retry controls cover workspace route boundaries and client data requests. Empty states describe successful empty results. Existing form-action messages remain in place, and the global offline indicator announces connectivity changes while preserving the offline queue.

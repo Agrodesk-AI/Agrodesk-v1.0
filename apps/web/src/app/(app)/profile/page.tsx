@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -22,8 +23,16 @@ export default function ProfilePage() {
   const [me, setMe] = useState<Me | null>(null);
   const { locale, setLocale } = useLocaleCtx();
 
-  useEffect(() => { apiJson.get<Me>("/v1/me").then(setMe); }, []);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    void apiJson.get<Me>("/v1/me").then(setMe).catch(() => setLoadFailed(true));
+  }, []);
+  useEffect(load, [load]);
+
   function logout() { authStore.clear(); router.replace("/login"); }
+
+  if (loadFailed) return <ErrorState onRetry={load} />;
 
   return (
     <>
@@ -80,7 +89,7 @@ export default function ProfilePage() {
           )}
         </Card>
       ) : (
-        <p className="text-muted">{common("loading")}</p>
+        <LoadingSkeleton />
       )}
     </>
   );

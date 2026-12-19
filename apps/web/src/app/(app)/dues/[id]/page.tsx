@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -22,7 +23,6 @@ const MODES: PayMode[] = ["cash", "upi", "cheque", "bank", "other"];
 
 export default function DueDetailPage() {
   const t = useTranslations("dues");
-  const common = useTranslations("common");
   const { id } = useParams<{ id: string }>();
   const [due, setDue] = useState<DueDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +37,7 @@ export default function DueDetailPage() {
   const isOwner = decodePrincipal(authStore.access)?.role === "owner";
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       setDue(await apiJson.get<DueDetail>(`/v1/dues/${id}`));
     } catch (e) {
@@ -74,8 +75,8 @@ export default function DueDetailPage() {
     }
   }
 
-  if (error && !due) return <p className="text-danger">{error}</p>;
-  if (!due) return <p className="text-muted">{common("loading")}</p>;
+  if (error && !due) return <ErrorState message={error} onRetry={load} />;
+  if (!due) return <LoadingSkeleton />;
   const open = due.status === "open";
 
   return (

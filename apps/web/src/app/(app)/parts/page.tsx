@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, Plus } from "lucide-react";
@@ -18,6 +19,7 @@ import type { PartItem, PartListResponse } from "@/lib/types";
 
 export default function PartsPage() {
   const t = useTranslations("parts");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [data, setData] = useState<PartListResponse | null>(null);
   const [q, setQ] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
@@ -27,11 +29,16 @@ export default function PartsPage() {
   const isOwner = decodePrincipal(authStore.access)?.role === "owner";
 
   const load = useCallback(async () => {
+    setLoadFailed(false);
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (lowOnly) params.set("low_stock", "true");
     const qs = params.toString();
-    setData(await apiJson.get<PartListResponse>(`/v1/parts${qs ? `?${qs}` : ""}`));
+    try {
+      setData(await apiJson.get<PartListResponse>(`/v1/parts${qs ? `?${qs}` : ""}`));
+    } catch {
+      setLoadFailed(true);
+    }
   }, [q, lowOnly]);
 
   useEffect(() => { load(); }, [load]);
@@ -63,7 +70,8 @@ export default function PartsPage() {
         </Chip>
       </div>
 
-      {items.length === 0 && data && <Empty title={t("empty")} />}
+      {loadFailed ? <ErrorState onRetry={load} /> : !data && <LoadingSkeleton />}
+      {items.length === 0 && data && !loadFailed && <Empty title={t("empty")} />}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((p) => (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { LoadingSkeleton } from "@/components/ui/screen-state";
 import {
   CheckSquare,
   IndianRupee,
@@ -127,7 +128,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [role, pathname]);
 
   if (principal === undefined) {
-    return <div data-dealer-theme={theme} className="flex h-dvh items-center justify-center bg-background text-muted">…</div>;
+    return <div data-dealer-theme={theme} className="flex h-dvh items-center justify-center bg-background text-muted"><div className="w-full max-w-md px-4"><LoadingSkeleton /></div></div>;
   }
 
   const navItems = allNavItems.filter((n) => !n.roles || n.roles.includes(principal?.role ?? ""));

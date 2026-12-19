@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -150,7 +151,6 @@ function DeliverSheet({
 export default function JobDetail() {
   const t = useTranslations("service");
   const jcT = useTranslations("jobCard");
-  const common = useTranslations("common");
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<ServiceJob | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +163,7 @@ export default function JobDetail() {
   const canSeeDues = ["owner", "recovery"].includes(decodePrincipal(authStore.access)?.role ?? "");
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       setJob(await apiJson.get<ServiceJob>(`/v1/service/jobs/${id}`));
     } catch {
@@ -188,8 +189,8 @@ export default function JobDetail() {
     }
   }
 
-  if (error && !job) return <p className="text-danger">{error}</p>;
-  if (!job) return <p className="text-muted">{common("loading")}</p>;
+  if (error && !job) return <ErrorState message={error} onRetry={load} />;
+  if (!job) return <LoadingSkeleton />;
   const open = NEXT[job.status].length > 0;
 
   return (

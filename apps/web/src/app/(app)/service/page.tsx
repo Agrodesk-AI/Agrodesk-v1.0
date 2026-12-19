@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -131,7 +132,6 @@ function NewJobSheet({ onClose }: { onClose(): void }) {
 
 export default function ServiceBoard() {
   const t = useTranslations("service");
-  const common = useTranslations("common");
   const [view, setView] = useState<"active" | "delivered">("active");
   const [jobs, setJobs] = useState<ServiceJob[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -168,8 +168,8 @@ export default function ServiceBoard() {
         </Chip>
       </div>
 
-      {error && <p className="text-danger">{error}</p>}
-      {!error && jobs === null && <p className="text-muted">{common("loading")}</p>}
+      {error && <ErrorState message={error} onRetry={load} />}
+      {!error && jobs === null && <LoadingSkeleton />}
       {jobs && jobs.length === 0 && <Empty title={t("empty")} body={t("emptyBody")} />}
 
       {jobs && jobs.length > 0 && view === "active" && (

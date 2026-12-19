@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -25,25 +27,36 @@ export default function RentPage() {
   const [end, setEnd] = useState("");
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [listingFailed, setListingFailed] = useState(false);
+  const [listingAttempt, setListingAttempt] = useState(0);
+  const [bookingFailed, setBookingFailed] = useState(false);
   const [picked, setPicked] = useState<Listing | null>(null);
   const [needOpen, setNeedOpen] = useState(false);
   const [needPosted, setNeedPosted] = useState(false);
 
   useEffect(() => {
     let live = true;
+    setListingFailed(false);
+    setListings(null);
     const q = new URLSearchParams();
     if (kind) q.set("kind", kind);
     if (start && end) {
       q.set("start_date", start);
       q.set("end_date", end);
     }
-    apiJson.get<Listing[]>(`/v1/rentals/listings?${q}`).then((r) => live && setListings(r));
+    apiJson.get<Listing[]>(`/v1/rentals/listings?${q}`)
+      .then((r) => { if (live) setListings(r); })
+      .catch(() => { if (live) setListingFailed(true); });
     return () => {
       live = false;
     };
-  }, [kind, start, end]);
+  }, [kind, start, end, listingAttempt]);
 
-  const loadBookings = () => apiJson.get<Booking[]>("/v1/rentals/bookings").then(setBookings);
+  const loadBookings = () => {
+    setBookingFailed(false);
+    return apiJson.get<Booking[]>("/v1/rentals/bookings").then(setBookings)
+      .catch(() => setBookingFailed(true));
+  };
   useEffect(() => {
     loadBookings();
   }, []);
@@ -101,8 +114,10 @@ export default function RentPage() {
         </Button>
       </Card>
 
-      {listings === null ? null : listings.length === 0 ? (
-        <Card><p className="text-sm text-muted">{t("noListings")}</p></Card>
+      {bookingFailed && <ErrorState onRetry={loadBookings} />}
+      {listingFailed ? <ErrorState onRetry={() => setListingAttempt((n) => n + 1)} /> :
+        listings === null ? <LoadingSkeleton /> : listings.length === 0 ? (
+        <EmptyState title={t("noListings")} />
       ) : (
         <div className="space-y-2" data-testid="listing-list">
           {listings.map((l) => (

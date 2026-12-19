@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -22,12 +23,12 @@ export default function LeadDetail() {
   const t = useTranslations("leadDetail");
   const sourceT = useTranslations("source");
   const stageT = useTranslations("stage");
-  const common = useTranslations("common");
   const { id } = useParams<{ id: string }>();
   const [lead, setLead] = useState<Lead | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [events, setEvents] = useState<LeadEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [transitionOpen, setTransitionOpen] = useState(false);
   const [fuDate, setFuDate] = useState(addDaysIso(todayIst(), 1));
   const [fuBusy, setFuBusy] = useState(false);
@@ -35,6 +36,7 @@ export default function LeadDetail() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const l = await apiJson.get<Lead>(`/v1/leads/${id}`);
       setLead(l);
@@ -44,6 +46,8 @@ export default function LeadDetail() {
       ]);
       setCustomer(c);
       setEvents(ev);
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -51,7 +55,8 @@ export default function LeadDetail() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading) return <p className="text-muted">{common("loading")}</p>;
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (loading) return <LoadingSkeleton />;
   if (!lead || !customer) return <p className="text-muted">—</p>;
 
   const phoneHref = `tel:${customer.phone}`;

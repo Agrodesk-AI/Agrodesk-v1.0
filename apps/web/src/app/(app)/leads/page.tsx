@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -19,19 +20,24 @@ export default function LeadsPage() {
   const stageT = useTranslations("stage");
   const sourceT = useTranslations("source");
   const scoreT = useTranslations("score");
-  const common = useTranslations("common");
   const [stage, setStage] = useState<Stage | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadFailed(false);
     const q = stage ? `?stage=${stage}` : "";
     apiJson
       .get<Lead[]>(`/v1/leads${q}`)
-      .then(setLeads)
-      .finally(() => setLoading(false));
-  }, [stage]);
+      .then((rows) => { if (active) setLeads(rows); })
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [stage, loadAttempt]);
 
   return (
     <>
@@ -65,8 +71,10 @@ export default function LeadsPage() {
           </button>
         ))}
       </div>
-      {loading ? (
-        <p className="text-muted">{common("loading")}</p>
+      {loadFailed ? (
+        <ErrorState onRetry={() => setLoadAttempt((attempt) => attempt + 1)} />
+      ) : loading ? (
+        <LoadingSkeleton />
       ) : leads.length === 0 ? (
         <Empty title={t("empty")} body={t("emptyBody")} />
       ) : (

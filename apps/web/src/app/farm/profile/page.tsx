@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -22,9 +23,13 @@ export default function FarmProfilePage() {
   const { setLocale } = useLocaleCtx();
   const [me, setMe] = useState<FarmerMe | null>(null);
 
-  useEffect(() => {
-    apiJson.get<FarmerMe>("/v1/farmer/me").then(setMe);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    void apiJson.get<FarmerMe>("/v1/farmer/me").then(setMe).catch(() => setLoadFailed(true));
   }, []);
+  useEffect(load, [load]);
+
 
   async function changeLanguage(code: string) {
     const updated = await apiJson.patch<FarmerMe>("/v1/farmer/me", { language: code });
@@ -37,7 +42,8 @@ export default function FarmProfilePage() {
     router.replace("/login");
   }
 
-  if (!me) return <p className="text-muted">{common("loading")}</p>;
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (!me) return <LoadingSkeleton />;
 
   return (
     <>

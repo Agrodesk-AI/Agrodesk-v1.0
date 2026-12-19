@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { LoadingSkeleton } from "@/components/ui/screen-state";
 import { Home, Tractor, User, Users, type LucideIcon } from "lucide-react";
 import { authStore, decodePrincipal, homeFor } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
     setOk(true);
   }, [router]);
 
-  if (!ok) return <div className="flex h-dvh items-center justify-center text-muted">…</div>;
+  if (!ok) return <div className="flex h-dvh items-center justify-center text-muted"><div className="w-full max-w-md px-4"><LoadingSkeleton /></div></div>;
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-20">

@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -37,14 +38,15 @@ function entityHref(item: ActivityItem): string {
 
 export default function CustomerDetailPage() {
   const t = useTranslations("customerDetail");
-  const common = useTranslations("common");
   const { id } = useParams<{ id: string }>();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [c, a] = await Promise.all([
         apiJson.get<Customer>(`/v1/customers/${id}`),
@@ -53,7 +55,7 @@ export default function CustomerDetailPage() {
       setCustomer(c);
       setActivity(a);
     } catch {
-      /* handled by empty state */
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -63,8 +65,9 @@ export default function CustomerDetailPage() {
     load();
   }, [load]);
 
-  if (loading && !customer) return <p className="text-muted">{common("loading")}</p>;
-  if (!customer) return <p className="text-danger">{t("notFound")}</p>;
+  if (loadFailed) return <ErrorState onRetry={load} />;
+  if (loading && !customer) return <LoadingSkeleton />;
+  if (!customer) return <ErrorState message={t("notFound")} />;
 
   return (
     <div className="space-y-4 pb-4">

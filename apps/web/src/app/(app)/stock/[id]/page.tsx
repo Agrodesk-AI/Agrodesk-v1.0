@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -103,6 +104,7 @@ export default function StockDetail() {
   const [reason, setReason] = useState("");
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       setS(await apiJson.get<StockItem>(`/v1/stock/${id}`));
     } catch (e) {
@@ -178,8 +180,8 @@ export default function StockDetail() {
     setSheet(kind);
   }
 
-  if (error && !s) return <p className="text-danger">{error}</p>;
-  if (!s) return <p className="text-muted">{common("loading")}</p>;
+  if (error && !s) return <ErrorState message={error} onRetry={load} />;
+  if (!s) return <LoadingSkeleton />;
   const editable = s.status !== "sold";
   const photo = s.photos[Math.min(active, s.photos.length - 1)];
   const margin =

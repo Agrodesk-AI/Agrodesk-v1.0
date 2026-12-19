@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -16,13 +18,17 @@ export default function PostPage() {
   const ago = useRelativeShort();
   const { id } = useParams<{ id: string }>();
   const [post, setPost] = useState<PostDetail | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [loadProblem, setLoadProblem] = useState<"missing" | "error" | null>(null);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = () =>
-    apiJson.get<PostDetail>(`/v1/community/posts/${id}`).then(setPost).catch(() => setMissing(true));
+  const load = () => {
+    setLoadProblem(null);
+    return apiJson.get<PostDetail>(`/v1/community/posts/${id}`).then(setPost).catch((failure) => {
+      setLoadProblem(failure instanceof ApiError && failure.status === 404 ? "missing" : "error");
+    });
+  };
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,8 +50,9 @@ export default function PostPage() {
     }
   }
 
-  if (missing) return <Card><p className="text-sm text-muted">{t("notFound")}</p></Card>;
-  if (!post) return null;
+  if (loadProblem === "missing") return <EmptyState title={t("notFound")} />;
+  if (loadProblem === "error") return <ErrorState onRetry={load} />;
+  if (!post) return <LoadingSkeleton />;
 
   return (
     <div className="space-y-3">

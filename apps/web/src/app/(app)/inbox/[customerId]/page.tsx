@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -144,7 +145,6 @@ function Bubble({ item }: { item: InboxItem }) {
 export default function InboxThreadPage() {
   const { customerId } = useParams<{ customerId: string }>();
   const t = useTranslations("inbox");
-  const common = useTranslations("common");
   const [th, setTh] = useState<InboxThread | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [body, setBody] = useState("");
@@ -158,6 +158,7 @@ export default function InboxThreadPage() {
   const [showAssign, setShowAssign] = useState(false);
 
   const load = useCallback(async () => {
+    setLoadError(null);
     try {
       setTh(await apiJson.get<InboxThread>(`/v1/inbox/${customerId}`));
     } catch (e) {
@@ -275,8 +276,8 @@ export default function InboxThreadPage() {
     }
   }
 
-  if (loadError) return <p className="text-danger">{loadError}</p>;
-  if (!th) return <p className="text-muted">{common("loading")}</p>;
+  if (loadError) return <ErrorState message={loadError} onRetry={load} />;
+  if (!th) return <LoadingSkeleton />;
 
   const canSend = th.window_open && !th.opted_out;
   const canTemplate = !th.window_open && !th.opted_out && th.consent_whatsapp;
