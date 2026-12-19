@@ -28,7 +28,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 ## S2 sprint branch
 
 - AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
-- DWEB-06, KM-05 web chat, and KM-06 consented routing are implemented. DWEB-01 and DWEB-04 are implemented and verified in focused tests. DWEB-07 and DWEB-02 are browser-verified. AGT-05 is approved and next.
+- DWEB-06, KM-05 web chat, and KM-06 consented routing are implemented. DWEB-01 and DWEB-04 are implemented and verified in focused tests. DWEB-07 and DWEB-02 are browser-verified. AGT-05 is implemented and verified. AGT-06 is next.
 
 ## Next (S1)
 
@@ -38,6 +38,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - MOB-02, MOB-03 Mobile sign-in and onboarding
 
 ## Blockers and waiting on outside parties
+
+- AGT-06 awaits approval for consented Dada notifications.
 
 - The REPO-01 draft awaits Python type-check fixes, web lint setup, staging validation, and human review.
 

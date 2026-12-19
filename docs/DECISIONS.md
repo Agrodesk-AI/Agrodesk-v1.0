@@ -424,3 +424,10 @@ Shared skeletons and retry controls cover workspace route boundaries and client 
 ## 2026-12-19 — DWEB-02 dealer mobile controls
 
 Enforce 48×48 CSS-pixel targets at mobile widths in the dealer shell. Native checkbox and radio labels provide the hit area. Scrolling stays within wide tables and tall sheets. Links styled as buttons retain a single interactive element.
+
+
+## 2026-12-19 — AGT-05 Munshi owner reports
+
+- Munshi uses a LangGraph with fixed reporting tools. The owner session supplies the dealer ID. Each data query is explicitly dealer-scoped and runs under the tenant’s row-level security context.
+- Common questions are handled without a model call. The versioned `munshi-v1` prompt receives only allowlisted generic topic words for other questions. Model calls use the dealer’s agent-token ledger. Answers are composed from the selected report, so model-generated reply text never becomes an owner answer.
+- `MUNSHI_ENABLED` controls the global switch. The dealer’s existing agent switch applies to both direct and model-assisted reporting.

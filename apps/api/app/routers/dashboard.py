@@ -21,8 +21,15 @@ from app.schemas.dashboard import (
     DealerProfileOut,
     SourceBreakdownOut,
 )
+from app.schemas.munshi import MunshiAnswerOut, MunshiAskIn
 from app.security.phone import normalize_phone
-from app.services import audit_service, brief_service, dashboard_service, usage_ledger
+from app.services import (
+    audit_service,
+    brief_service,
+    dashboard_service,
+    munshi_service,
+    usage_ledger,
+)
 
 router = APIRouter(prefix="/v1/dealer", tags=["dealer"])
 owner_only = require_role("owner")
@@ -50,6 +57,15 @@ async def dashboard(
     dashboard = await dashboard_service.build(session, dealer_id)
     dashboard.usage = await usage_ledger.get_usage_summary(session, dealer_id)
     return dashboard
+
+
+@router.post("/munshi/ask", response_model=MunshiAnswerOut)
+async def ask_munshi(
+    body: MunshiAskIn,
+    principal: dict = Depends(owner_only),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> MunshiAnswerOut:
+    return await munshi_service.ask(session, UUID(principal["dealer_id"]), body.question)
 
 
 @router.get("/analytics/funnel", response_model=ConversionFunnelOut)

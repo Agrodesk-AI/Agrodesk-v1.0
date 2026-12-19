@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""  # for llm_provider=anthropic
     # Mitra agent behaviour
     agent_enabled: bool = True  # global kill switch
+    munshi_enabled: bool = True  # owner assistant kill switch
     agent_model_cheap: str = "claude-haiku-5-5"  # routine queries, high KB confidence
     agent_model_strong: str = "claude-sonnet-5-5"  # weak KB hits, harder reasoning
     agent_kb_low_confidence: float = 0.4  # below this → use strong model

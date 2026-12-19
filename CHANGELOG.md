@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Dealer owners can ask Munshi about overdue work, this week’s leads, staff workload, service jobs, and dues.
 - Dealer controls have larger touch targets on mobile, with scrolling for long forms and tables.
 - Dealer and farmer screens distinguish loading, empty results, and failures. Retry controls let users recover failed page requests.
 - Stock and inbox photos upload directly to S3 in deployed environments. The API validates each photo and strips metadata before sharing it.
