@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowLeft, Camera, History, StickyNote, Star, Trash2 } from "lucide-react";
-import { apiJson, apiUpload, mediaUrl } from "@/lib/api";
+import { apiJson, apiMediaUpload, mediaUrl } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -141,7 +141,7 @@ export default function StockDetail() {
     for (let i = 0; i < list.length; i++) {
       setUploading(list.length - i);
       try {
-        setS(await apiUpload<StockItem>(`/v1/stock/${id}/photos`, list[i]));
+        setS(await apiMediaUpload<StockItem>(`/v1/stock/${id}/photos`, list[i]));
       } catch (e) {
         setError(errText(t, e));
         break;

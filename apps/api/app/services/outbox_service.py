@@ -11,6 +11,7 @@ from packages.channels.whatsapp import OptOutError, ProviderError, get_provider
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import media
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import Conversation, Customer, LeadEvent, Message, OutboxItem, User
@@ -182,15 +183,22 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
                 row.status = "rejected"
                 row.last_error = "outside_session_window"
                 return
+            image = media.refreshed_url(
+                row.payload.get("storage_key") or row.payload["image_url"], row.dealer_id
+            )
+            if image is None:
+                row.status = "rejected"
+                row.last_error = "image_missing"
+                return
             res = await provider.send_image(
                 to_phone=to_phone,
                 from_phone=from_phone,
-                image_url=row.payload["image_url"],
+                image_url=image,
                 caption=row.payload.get("caption", ""),
                 idempotency_key=row.idempotency_key,
             )
             content = row.payload.get("caption") or None
-            media_url = row.payload["image_url"]
+            media_url = row.payload.get("storage_key") or image
             template_name = None
             template_vars = None
         elif row.kind == "wa_template":
@@ -238,6 +246,7 @@ async def _dispatch_one(session: AsyncSession, row: OutboxItem) -> None:
         direction="outbound",
         content=content,
         media_url=media_url,
+        media_kind="image" if row.kind == "wa_image" else None,
         template_name=template_name,
         template_vars=template_vars,
         status="sent",

@@ -26,6 +26,8 @@ from app.models import (
     Lead,
     LeadEvent,
     LeadStockLink,
+    Message,
+    OutboxItem,
     ServiceJob,
     StockPhoto,
     UsedStock,
@@ -101,6 +103,24 @@ async def sweep_orphan_media(now: datetime | None = None) -> dict:
     async with SessionLocal() as s, s.begin():
         await set_tenant_context(s, dealer_id=None, is_platform_admin=True)
         known = set((await s.scalars(select(StockPhoto.storage_key))).all())
+        images = await s.execute(
+            select(OutboxItem.dealer_id, OutboxItem.payload).where(
+                OutboxItem.kind == "wa_image", OutboxItem.status == "pending"
+            )
+        )
+        for dealer_id, payload in images:
+            key = media.owned_key(payload.get("storage_key") or payload.get("image_url"), dealer_id)
+            if key:
+                known.add(key)
+        messages = await s.execute(
+            select(Message.dealer_id, Message.media_url).where(
+                Message.direction == "outbound", Message.media_url.is_not(None)
+            )
+        )
+        for dealer_id, url in messages:
+            key = media.owned_key(url, dealer_id)
+            if key:
+                known.add(key)
     deleted = tmp_deleted = kept_young = 0
     seen: set[str] = set()
     for key, mtime, is_tmp in storage.list_keys():

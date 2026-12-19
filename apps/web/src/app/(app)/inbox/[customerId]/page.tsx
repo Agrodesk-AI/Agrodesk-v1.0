@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Bot, ChevronDown, Clock, Hand, Image, Mail, Mic, Phone, Send, UserCheck } from "lucide-react";
-import { apiJson, apiFormUpload, ApiError } from "@/lib/api";
+import { apiJson, apiMediaUpload, ApiError } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -261,10 +261,9 @@ export default function InboxThreadPage() {
     setError(null);
     try {
       const fd = new FormData();
-      fd.append("file", file);
       fd.append("caption", body.trim());
       fd.append("client_key", ck);
-      await apiFormUpload(`/v1/inbox/${customerId}/reply-media`, fd);
+      await apiMediaUpload(`/v1/inbox/${customerId}/reply-media`, file, fd);
       setBody("");
       notifyInboxChanged();
       await load();

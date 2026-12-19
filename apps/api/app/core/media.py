@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import urlsplit
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -105,6 +106,7 @@ class S3Storage:
         prefix: str = "media/",
     ) -> None:
         import boto3
+        from botocore.config import Config
 
         kwargs: dict[str, str] = {"region_name": region}
         if endpoint_url:
@@ -112,7 +114,7 @@ class S3Storage:
         if access_key_id:
             kwargs["aws_access_key_id"] = access_key_id
             kwargs["aws_secret_access_key"] = secret_access_key
-        self._client = boto3.client("s3", **kwargs)
+        self._client = boto3.client("s3", config=Config(signature_version="s3v4"), **kwargs)
         self._bucket = bucket
         self._prefix = prefix
 
@@ -156,6 +158,37 @@ class S3Storage:
         tmp_key = self._obj_key(base).replace(".jpg", ".tmp")
         self._client.delete_object(Bucket=self._bucket, Key=tmp_key)
 
+    def presigned_upload(self, key: str, size: int, ttl: int) -> str:
+        return self._client.generate_presigned_url(
+            "put_object",
+            Params={
+                "Bucket": self._bucket,
+                "Key": self._obj_key(key).removesuffix(".jpg") + ".tmp",
+                "ContentType": "application/octet-stream",
+                "ContentLength": size,
+                "IfNoneMatch": "*",
+            },
+            ExpiresIn=ttl,
+        )
+
+    def read_staged(self, key: str, size: int) -> bytes:
+        try:
+            response = self._client.get_object(
+                Bucket=self._bucket, Key=self._obj_key(key).removesuffix(".jpg") + ".tmp"
+            )
+        except self._client.exceptions.NoSuchKey:
+            raise MediaError("media_upload_missing") from None
+        body = response["Body"]
+        try:
+            if response["ContentLength"] != size:
+                raise MediaError("media_upload_size_mismatch")
+            data = body.read(size + 1)
+            if len(data) != size:
+                raise MediaError("media_upload_size_mismatch")
+            return data
+        finally:
+            body.close()
+
     def presigned_url(self, key: str, ttl: int) -> str:
         """Generate a presigned GET URL for direct browser access."""
         return self._client.generate_presigned_url(
@@ -170,8 +203,12 @@ def get_storage() -> Storage:
     """Factory: returns LocalStorage or S3Storage based on MEDIA_STORAGE setting."""
     name = (settings.media_storage or "local").lower()
     if name == "local":
+        if settings.env in {"prod", "production", "staging"}:
+            raise RuntimeError("MEDIA_STORAGE=s3 is required for deployed environments")
         return LocalStorage(settings.media_dir)
     if name == "s3":
+        if not settings.s3_bucket:
+            raise RuntimeError("S3_BUCKET is required when MEDIA_STORAGE=s3")
         return S3Storage(
             bucket=settings.s3_bucket,
             region=settings.s3_region,
@@ -225,3 +262,20 @@ def signed_url(key: str, ttl: int | None = None) -> str:
 
 def verify(key: str, exp: int, sig: str) -> bool:
     return exp >= int(time.time()) and hmac.compare_digest(sig, _sig(key, exp))
+
+
+def owned_key(value: str | None, dealer_id: object) -> str | None:
+    """Extract an app-managed image key from either a key or a persisted URL."""
+    if not value:
+        return None
+    try:
+        path = urlsplit(value).path
+    except ValueError:
+        return None
+    key = "/".join(path.split("/")[-2:])
+    return key if KEY_RE.fullmatch(key) and key.startswith(f"{dealer_id}/") else None
+
+
+def refreshed_url(value: str | None, dealer_id: object) -> str | None:
+    key = owned_key(value, dealer_id)
+    return signed_url(key) if key else value

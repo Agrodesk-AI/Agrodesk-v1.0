@@ -150,3 +150,28 @@ export function mediaUrl(path: string): string {
 export function apiUrl(path: string): string {
   return `${BASE}${path}`;
 }
+
+
+/** Send photo bytes to the storage provider when the API issues a scoped upload ticket. */
+export async function apiMediaUpload<T>(path: string, file: File, fields?: FormData): Promise<T> {
+  const form = fields ?? new FormData();
+  const upload = await apiJson.post<{ ticket: string; url: string; headers: Record<string, string> } | null>(
+    `${path}/upload`,
+    { size: file.size },
+  );
+  if (!upload) {
+    form.set("file", file);
+  } else {
+    const response = await fetch(upload.url, {
+      method: "PUT",
+      headers: upload.headers,
+      body: file,
+      credentials: "omit",
+      redirect: "error",
+    });
+    if (!response.ok) throw new ApiError(502, "media_upload_failed");
+    form.delete("file");
+    form.set("ticket", upload.ticket);
+  }
+  return apiFormUpload<T>(path, form);
+}

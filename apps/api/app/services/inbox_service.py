@@ -337,7 +337,11 @@ async def get_thread(s: AsyncSession, customer_id: UUID) -> dict:
                 "author": author,
                 "staff_name": names.get(uid) if uid else None,
                 "text": _text(m),
-                "media_url": m.media_url,
+                "media_url": (
+                    media.refreshed_url(m.media_url, m.dealer_id)
+                    if m.direction == "outbound"
+                    else m.media_url
+                ),
                 "transcript": m.transcript,
                 "media_kind": _media_kind(m),
                 "status": m.status,
@@ -524,7 +528,6 @@ async def reply_media(
     img = media.clean_image(raw_image)
     storage_key = f"{cust.dealer_id}/{_uuid.uuid4()}.jpg"
     media.get_storage().put(storage_key, img.data)
-    image_url = media.signed_url(storage_key)
 
     lead = await open_lead(s, customer_id)
     if lead is not None:
@@ -540,7 +543,7 @@ async def reply_media(
         lead_id=lead.id if lead else None,
         kind="wa_image",
         payload={
-            "image_url": image_url,
+            "storage_key": storage_key,
             "caption": caption,
             "from_phone": (dealer.whatsapp_number if dealer else None) or "",
             "to_phone": cust.phone,

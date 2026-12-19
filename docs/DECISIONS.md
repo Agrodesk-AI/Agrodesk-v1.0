@@ -406,3 +406,11 @@
 ## 2026-12-18 — DWEB-01 dealer appearance
 
 The dealer shell owns a dark-default appearance backed by semantic CSS variables. The browser stores the dealer appearance choice. The public and farmer surfaces use the base palette, and workshop print output uses the light palette.
+
+
+## 2026-12-19 — DWEB-04 signed photo uploads
+
+- Deployed environments use a private S3 bucket. An actor- and tenant-bound ticket authorizes a five-minute PUT to a staging key with the expected length and a create-only condition. The API reads the staged object, removes EXIF and other metadata through the existing image pipeline, then publishes a separate JPEG key.
+- Inbox jobs retain the storage key and create a fresh signed URL at dispatch and when reading the thread. The existing sweep retains referenced photos and removes expired staging files. Local development retains its multipart path.
+- Apply revision 0031 before enabling inbox photos. The downgrade stops if image outbox records exist because the old constraint cannot represent them.
+- For rollout, configure `MEDIA_STORAGE=s3`, `S3_BUCKET`, `S3_REGION`, and `S3_PREFIX`. Allow the web origin to PUT with `Content-Type` and `If-None-Match` in [S3 bucket CORS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManageCorsUsing.html). Copy any existing sanitized JPEGs into the same relative keys under the configured prefix and verify reads and browser uploads on staging before switching storage.

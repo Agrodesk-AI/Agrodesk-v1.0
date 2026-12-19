@@ -8,9 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
 from app.core import media, pubsub
-from app.core.config import settings
 from app.deps.auth import require_role
 from app.deps.db import get_session_tenant
+from app.models import Customer
 from app.schemas.inbox import (
     AssignIn,
     InboxSummaryOut,
@@ -21,8 +21,9 @@ from app.schemas.inbox import (
     ThreadOut,
     ThreadSummaryOut,
 )
+from app.schemas.media import MediaUploadIn, MediaUploadOut
 from app.security.jwt import KIND_STAFF, decode_token
-from app.services import inbox_service
+from app.services import inbox_service, media_upload
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/inbox", tags=["inbox"])
@@ -86,19 +87,42 @@ async def reply(
     return ReplyOut(outbox_id=row.id, status=row.status)
 
 
+@router.post("/{customer_id}/reply-media/upload", response_model=MediaUploadOut | None)
+async def prepare_reply_media(
+    customer_id: UUID,
+    body: MediaUploadIn,
+    principal: dict = Depends(staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> MediaUploadOut | None:
+    customer = await session.get(Customer, customer_id)
+    if customer is None:
+        raise HTTPException(404, "not_found")
+    return media_upload.prepare(
+        body.size,
+        dealer=str(customer.dealer_id),
+        actor=str(principal["user_id"]),
+        target=f"inbox:{customer_id}",
+    )
+
+
 @router.post("/{customer_id}/reply-media", response_model=ReplyOut, status_code=201)
 async def reply_media(
     customer_id: UUID,
-    file: UploadFile = File(...),
+    file: UploadFile | None = File(None),
+    ticket: str | None = Form(None),
     caption: str = Form(""),
     client_key: str = Form(...),
     principal: dict = Depends(staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> ReplyOut:
     """Send a photo to a customer's WhatsApp thread."""
-    raw = await file.read()
-    if len(raw) > settings.media_max_upload_bytes:
-        raise HTTPException(413, "file_too_large")
+    raw, _ = await media_upload.read(
+        file,
+        ticket,
+        dealer=str(principal["dealer_id"]),
+        actor=str(principal["user_id"]),
+        target=f"inbox:{customer_id}",
+    )
     try:
         row = await inbox_service.reply_media(
             session,

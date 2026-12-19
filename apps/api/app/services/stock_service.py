@@ -177,7 +177,14 @@ async def linked_due_id(session: AsyncSession, stock_id: UUID) -> UUID | None:
 # ---------------- photos ----------------
 
 
-async def add_photo(session: AsyncSession, *, stock: UsedStock, raw: bytes) -> StockPhoto:
+async def add_photo(
+    session: AsyncSession, *, stock: UsedStock, raw: bytes, upload_id: UUID | None = None
+) -> StockPhoto:
+    await session.refresh(stock, with_for_update=True)
+    if upload_id is not None:
+        existing = await session.get(StockPhoto, upload_id)
+        if existing is not None and existing.stock_id == stock.id:
+            return existing
     if stock.status == "sold":
         raise ServiceError("stock_sold", 409)
     count = await session.scalar(select(func.count()).where(StockPhoto.stock_id == stock.id))
@@ -187,9 +194,10 @@ async def add_photo(session: AsyncSession, *, stock: UsedStock, raw: bytes) -> S
         img = media.clean_image(raw)
     except media.MediaError as e:
         raise ServiceError(e.code) from None
-    key = f"{stock.dealer_id}/{uuid.uuid4()}.jpg"
+    key = f"{stock.dealer_id}/{upload_id or uuid.uuid4()}.jpg"
     media.get_storage().put(key, img.data)
     photo = StockPhoto(
+        id=upload_id,
         dealer_id=stock.dealer_id,
         stock_id=stock.id,
         storage_key=key,

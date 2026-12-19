@@ -4,17 +4,17 @@ from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.core import media
-from app.core.config import settings
 from app.deps.auth import require_role
 from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Customer, Lead, StockPhoto, UsedStock
 from app.models.audit import AuditLog
+from app.schemas.media import MediaUploadIn, MediaUploadOut
 from app.schemas.stock import (
     BrowseOut,
     BulkImportOut,
@@ -36,7 +36,7 @@ from app.schemas.stock import (
     StockUpdateIn,
     WithdrawIn,
 )
-from app.services import audit_service, stock_match_service, stock_service
+from app.services import audit_service, media_upload, stock_match_service, stock_service
 from app.services.service_job_service import ServiceError, today_ist
 
 router = APIRouter(prefix="/v1/stock", tags=["stock"])
@@ -385,17 +385,40 @@ async def sell(
 # ---------------- photos ----------------
 
 
+@router.post("/{stock_id}/photos/upload", response_model=MediaUploadOut | None)
+async def prepare_photo(
+    stock_id: UUID,
+    body: MediaUploadIn,
+    principal: dict = Depends(stock_staff),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> MediaUploadOut | None:
+    stock = await _get(session, stock_id)
+    return media_upload.prepare(
+        body.size,
+        dealer=str(stock.dealer_id),
+        actor=str(principal["user_id"]),
+        target=f"stock:{stock_id}",
+    )
+
+
 @router.post("/{stock_id}/photos", response_model=StockOut, status_code=201)
 async def upload_photo(
     stock_id: UUID,
-    file: UploadFile = File(...),
+    file: UploadFile | None = File(None),
+    ticket: str | None = Form(None),
     principal: dict = Depends(stock_staff),
     session: AsyncSession = Depends(get_session_tenant),
 ) -> StockOut:
     s = await _get(session, stock_id)
-    raw = await file.read(settings.media_max_upload_bytes + 1)
+    raw, upload_id = await media_upload.read(
+        file,
+        ticket,
+        dealer=str(s.dealer_id),
+        actor=str(principal["user_id"]),
+        target=f"stock:{stock_id}",
+    )
     try:
-        await stock_service.add_photo(session, stock=s, raw=raw)
+        await stock_service.add_photo(session, stock=s, raw=raw, upload_id=upload_id)
     except ServiceError as e:
         _raise(e)
     return await _one(session, s.id, principal)
