@@ -27,8 +27,8 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] REPO-04 `S0` Verify `make up` on a clean Windows machine with Docker Desktop
 - [ ] REPO-05 `S0` Verify the Playwright smoke test with a seeded user
 - [ ] REPO-06 `S0` Audit "Built" lines in this file against the code; fix anything wrong
-- [ ] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR
-  - Workflow added 2026-12-19 OpenCode: Postgres/Redis services, least-privilege app role, migrations, ruff lint, scoped mypy (`app/models`, `app/schemas`, `app/data`), full pytest suite plus explicit cross-tenant run, offline eval-harness smoke, and web type-check. Remaining: full-tree mypy (REPO-09), web lint (REPO-10), live-provider eval gate (REPO-11), and the first green CI run on GitHub.
+- [x] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR — 2026-12-19 OpenCode (#15)
+  - Follow-ups tracked separately: full-tree mypy (REPO-09), web ESLint config (REPO-10), live-provider eval gate (REPO-11).
 - [ ] REPO-08 `S0` Set up pnpm workspaces for `apps/web`, `apps/mobile`, `packages/shared`
 - [ ] REPO-09 `S1` Clear the remaining mypy errors in `app/routers`, `app/services`, `app/agent`, `app/core`, `app/jobs`, `packages/llm` and `scripts`, then widen `make typecheck` to the full tree
 - [ ] REPO-10 `S1` Add an ESLint 9 flat config to `apps/web` and run `npm run lint` in CI

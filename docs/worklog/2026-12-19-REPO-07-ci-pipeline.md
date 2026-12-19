@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-19
 - **Who:** OpenCode
-- **Branch / PR:** `repo-07-ci-pipeline` / PR not opened yet
-- **Status:** partly done — workflow and baseline fixes in branch; first GitHub run and follow-ups pending
+- **Branch / PR:** `repo-07-ci-pipeline` / #15 — CI green (`api` 3m1s, `web` 26s)
+- **Status:** done — implemented and verified on GitHub Actions; pending human review and merge
 
 ## What was done
 
@@ -42,13 +42,16 @@ cd apps/api && python -m pytest tests/test_agent_eval.py -q   -> 13 passed
 python -m scripts.eval_mitra --cases docs/eval --fake --min-pass-rate 0 -> exit 0 (21/35 heuristic cases; smoke only)
 cd apps/web && npx tsc --noEmit                        -> exit 0
 YAML parse of .github/workflows/ci.yml                 -> valid, jobs: api, web
+GitHub Actions run 50516262185 on PR #15:
+  api -> pass in 3m1s (role setup, migrations, lint, typecheck, full pytest suite, cross-tenant run, eval smoke)
+  web -> pass in 26s  (npm ci, typecheck)
 ```
 
-- Full pytest suite not run in this session: the Docker daemon is stopped and the local Postgres on port 5433 rejects the `agrodesk_app` credentials. The first GitHub Actions run will exercise the DB-backed suite and migrations from a clean service container.
+- Before pushing, the full pytest suite could not run on the author's Windows machine (Docker daemon stopped; local Postgres on 5433 rejected the app-role credentials). The first GitHub Actions run executed migrations and the DB-backed suite from a clean service container and passed.
 
 ## Left to do / follow-ups
 
-- Open the PR, get human review, and confirm the first green CI run including migrations and the DB-backed suite.
+- Human review and merge of PR #15.
 - REPO-09: clear remaining mypy errors and widen `make typecheck` to the whole tree.
 - REPO-10: add ESLint 9 flat config to `apps/web` and run `npm run lint` in CI.
 - REPO-11: gate PRs on live-provider agent evals after AGT-01/AGT-02.
