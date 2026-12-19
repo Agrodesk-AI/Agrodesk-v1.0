@@ -2,7 +2,7 @@
 
 Short status for anyone (human or agent) opening the repo. History lives in `docs/worklog/`; the full checklist lives in `docs/ROADMAP.md`. Update this file only when Now, Next or Blockers change.
 
-**Last updated:** 2026-12-18 by Codex (S2 integration)
+**Last updated:** 2026-12-20 by OpenCode (post-merge status)
 **Current sprint:** S0 Stabilise (21 Dec 2026 – 1 Jan 2027)
 **Target:** production about 29 Mar 2027; early access to 23 Apr 2027; then open sign-up across India.
 
@@ -15,15 +15,18 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - Android app: design only, no code yet.
 - No AWS environment yet; local Docker Compose only.
 - The REPO-01 draft combines `Dealer-end-Features` with reviewed source from the preserved `local-docs-edits` stash.
+- CI is live on every PR (REPO-07): lint, scoped mypy + web type-check, Postgres 16 + pgvector + Redis, migrations, full pytest, explicit cross-tenant run, offline eval smoke.
+- Roadmap audited against the code (REPO-06, #17 merged): “Built” lines and tasks corrected; REPO-03, REPO-06, REPO-07 and DWEB-09 ticked; REPO-02 struck; partials annotated.
+- VOICE-01 decision recorded in `docs/DECISIONS.md` (#16 merged): one Pipecat + Sarvam stack, unmerged prototype is the VOICE-04 starting point; retiring the separate agrodesk.xyz agent awaits founder sign-off.
 
 ## Now (S0)
 
 - REPO-01 Verify and review the integration PR before merging to `main`
-- REPO-03 Add this workflow (AGENTS.md, ROADMAP, PROGRESS, DECISIONS, worklog)
 - AGT-01, KM-01, WA-01, VOICE-03 Vendor decisions (LLM, embeddings, BSP, telephony; voice STT/TTS is Sarvam)
 - AUTH-01, AUTH-02 Clerk instances and Google OAuth app
 - INFRA-01 AWS account setup
 - MOB-01 Expo scaffold
+- REPO-12 Restore `AGRODESK_PROJECT.md` (referenced by AGENTS.md but missing) or fix the reference
 
 ## S2 sprint branch
 
