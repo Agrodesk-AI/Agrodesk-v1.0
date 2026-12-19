@@ -438,6 +438,24 @@ Enforce 48×48 CSS-pixel targets at mobile widths in the dealer shell. Native ch
 Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outbox. It requires a recorded WhatsApp consent flag and a model, brand, or HP match. A dealer-scoped transaction lock protects the rolling seven-day cap, including pending messages. The worker rechecks consent, stock availability, match status, and sent count before delivery. Outside the WhatsApp session window, the dealer must configure an approved `DADA_STOCK_TEMPLATE` before Dada queues a message.
 
 
+## 2026-12-19 — VOICE-01 one voice stack: port the Pipecat prototype, retire the separate agent
+
+- **Status:** Proposed. The in-repo direction is decided; retiring the external agrodesk.xyz agent needs founder sign-off.
+- **Context:** `claude/pipecat-installation-review-40ee9a` (also `claude/agitated-sinoussi-febc08`) has four unmerged commits from 2026-12-15: a Pipecat 1.18 pipeline with Sarvam STT/TTS, Silero VAD, a Plivo WebSocket transport, four voice agents (Mitra, Kisan Mitra, customer support, money recovery), a `voice_call_logs` table with RLS, and a global kill switch. It has no tests, predates REPO-01 and the Mitra→Riva rename, and its migration number `0020` collides with `0020_link_revoke`.
+- **Decision:** Keep one voice stack: Pipecat + Sarvam, with telephony behind the voice interface (D-2026-12-17-08). Use the prototype as the starting point for VOICE-04, not as a merge candidate. Retire the separate agrodesk.xyz agent as a production path; reuse its recordings only with recorded consent and only as eval material.
+- **Why:** The prototype already matches the chosen Sarvam + Pipecat stack, keeps voice outside LangGraph, and has a working tenant-scoped DB helper, call logging and guardrail-oriented prompts. A second production voice stack would duplicate prompts, consent, cost controls and on-call ownership.
+- **Review findings that block a straight merge:**
+  - **Auth and tenancy:** the WebSocket takes `dealer_id`, caller phone, customer and farmer ids from query parameters, and neither the answer URL nor the socket verifies a Plivo signature. The RLS context is therefore built from caller-supplied data. Resolve the dealer from the called-number mapping and verify Plivo requests before setting tenant context.
+  - **Guardrails:** price, discount, delivery and subsidy rules exist only in the prompt, while text agents have tested code guards. Voice output goes straight to TTS. Add code-level output checks and a real handoff action.
+  - **Consent and legal:** `call_disclaimer_text` is configured but never spoken. There is no recording consent, DND/TRAI check, retention rule or transcript redaction (VOICE-02 and VOICE-05).
+  - **Tests:** none. Cross-tenant isolation, kill switch, tool authorization and consent have no coverage.
+  - **Architecture:** vendor code lives in `apps/api/app/voice`, not behind `packages/channels/voice`, so there is no interface or fake for tests and vendor swaps.
+  - **Cost and limits:** the pipeline bypasses `packages/llm`, the AGT-08 token ledger and usage limits; the call log's token and cost columns are never populated.
+  - **Scope and naming:** the four agents predate the current product agents (Riva, Munshi, Dada, Kisan Mitra); money recovery and customer support are not in the v1 roadmap.
+  - **Broken call setup:** `POST /voice/plivo/answer` emits `wss://{host}/voice/plivo/ws` with the placeholder never substituted, and forwards only `agent_type`, `language` and `dealer_name`. The WebSocket's `dealer_id`, `caller_phone`, `customer_id` and `farmer_id` therefore arrive empty on a real call, so the pipeline cannot resolve a tenant or log the call.
+- **Operations:** pin and verify `pipecat-ai[sarvam,silero,websocket]` and `plivo` on Python 3.12. The kill switch returns spoken XML plus `<Hangup/>` from the answer URL (not an HTTP 503); the WebSocket path has no kill-switch check of its own.
+- **Consequences:** VOICE-04 ports only the parts that fit the current scope: rebase, renumber the migration to `0032`, move Sarvam behind `packages/channels/voice`, verify Plivo requests, add guardrails and tests, and wire the call outcome to the lead transcript. VOICE-03 still needs a formal telephony vendor decision; Plivo is a candidate. The external agent's prompts and data are not merged.
+
 ## 2026-12-19 — REPO-07 CI pipeline
 
 - GitHub Actions starts `pgvector/pgvector:pg16` and Redis as service containers, then runs the repository's own `infra/postgres/initdb/10-app-role.sh` so tests execute as the non-superuser `agrodesk_app` role. Makefile database URLs take `DB_HOST` and `DB_PORT` (default `localhost:5433`) so CI can point at the service on `5432` without changing rules.
