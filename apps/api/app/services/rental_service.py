@@ -14,10 +14,9 @@ Booking state machine:
     in_progress | completed_by_both(<=7d) --dispute(either)--> disputed --resolve(admin)--> resolved
 """
 
+import logging
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
-
-import logging
 
 from sqlalchemy import Boolean, func, select
 from sqlalchemy.exc import IntegrityError
@@ -256,7 +255,8 @@ async def create_need(
 
 async def _notify_nearby_owners(session: AsyncSession, need: RentalNeed) -> None:
     """Find owners with matching equipment near the need and log the notification intent.
-    shortcut: logs only; actual WA delivery needs a farmer-facing outbox, upgrade when WA channel is ready."""
+    shortcut: logs only; actual WA delivery needs a farmer-facing outbox, upgrade when WA channel
+    is ready."""
     ranks = await _nearby(session, need.tehsil_id)
     owners = (
         await session.scalars(

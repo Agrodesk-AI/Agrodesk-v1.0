@@ -455,3 +455,10 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
   - **Broken call setup:** `POST /voice/plivo/answer` emits `wss://{host}/voice/plivo/ws` with the placeholder never substituted, and forwards only `agent_type`, `language` and `dealer_name`. The WebSocket's `dealer_id`, `caller_phone`, `customer_id` and `farmer_id` therefore arrive empty on a real call, so the pipeline cannot resolve a tenant or log the call.
 - **Operations:** pin and verify `pipecat-ai[sarvam,silero,websocket]` and `plivo` on Python 3.12. The kill switch returns spoken XML plus `<Hangup/>` from the answer URL (not an HTTP 503); the WebSocket path has no kill-switch check of its own.
 - **Consequences:** VOICE-04 ports only the parts that fit the current scope: rebase, renumber the migration to `0032`, move Sarvam behind `packages/channels/voice`, verify Plivo requests, add guardrails and tests, and wire the call outcome to the lead transcript. VOICE-03 still needs a formal telephony vendor decision; Plivo is a candidate. The external agent's prompts and data are not merged.
+
+## 2026-12-19 — REPO-07 CI pipeline
+
+- GitHub Actions starts `pgvector/pgvector:pg16` and Redis as service containers, then runs the repository's own `infra/postgres/initdb/10-app-role.sh` so tests execute as the non-superuser `agrodesk_app` role. Makefile database URLs take `DB_HOST` and `DB_PORT` (default `localhost:5433`) so CI can point at the service on `5432` without changing rules.
+- `make typecheck` is a ratchet: it checks the modules that are clean today (`app/models`, `app/schemas`, `app/data`) plus the web app via `tsc --noEmit`. Widening it to the remaining legacy mypy errors is REPO-09 rather than a CI waiver.
+- The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
+- Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
