@@ -419,3 +419,8 @@ The dealer shell owns a dark-default appearance backed by semantic CSS variables
 ## 2026-12-19 — DWEB-07 dealer and farmer screen states
 
 Shared skeletons and retry controls cover workspace route boundaries and client data requests. Empty states describe successful empty results. Existing form-action messages remain in place, and the global offline indicator announces connectivity changes while preserving the offline queue.
+
+
+## 2026-12-19 — DWEB-02 dealer mobile controls
+
+Enforce 48×48 CSS-pixel targets at mobile widths in the dealer shell. Native checkbox and radio labels provide the hit area. Scrolling stays within wide tables and tall sheets. Links styled as buttons retain a single interactive element.

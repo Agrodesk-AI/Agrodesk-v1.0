@@ -17,6 +17,7 @@
     "inbox": "इनबॉक्स"
   },
   "common": {
+    "close": "बंद करा",
     "screenLoadFailed": "हे पान लोड होऊ शकले नाही.",
     "tryAgain": "पुन्हा प्रयत्न करा",
     "loading": "लोड होत आहे…",
@@ -63,6 +64,7 @@
     "openChat": "चॅट उघडा"
   },
   "leads": {
+    "import": "आयात करा",
     "title": "लीड्स",
     "addBtn": "+ लीड जोडा",
     "filters": {

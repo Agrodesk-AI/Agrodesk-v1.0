@@ -17,6 +17,7 @@
     "inbox": "Inbox"
   },
   "common": {
+    "close": "Close",
     "screenLoadFailed": "This screen couldn’t load.",
     "tryAgain": "Try again",
     "loading": "Loading…",
@@ -63,6 +64,7 @@
     "openChat": "Open chat"
   },
   "leads": {
+    "import": "Import",
     "title": "Leads",
     "addBtn": "+ Add lead",
     "filters": {

@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Hand, IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { OutcomeSheet } from "@/components/outcome-sheet";
@@ -104,9 +104,7 @@ export default function TodayPage() {
         body={t("emptyBody")}
         action={
           ["owner", "sales"].includes(role) ? (
-            <Link href="/leads/new">
-              <Button>{t("addLead")}</Button>
-            </Link>
+            <ButtonLink href="/leads/new">{t("addLead")}</ButtonLink>
           ) : undefined
         }
       />
@@ -152,11 +150,9 @@ export default function TodayPage() {
                   </a>
                 )}
                 {subject?.href && subject.kind !== "handoff" && (
-                  <Link href={subject.href}>
-                    <Button variant="ghost" aria-label={t("open")}>
+                  <ButtonLink href={subject.href} variant="ghost" aria-label={t("open")}>
                       {subject.kind === "lead" ? <MessageCircle className="h-4 w-4" /> : t("open")}
-                    </Button>
-                  </Link>
+                    </ButtonLink>
                 )}
               </div>
             </Card>

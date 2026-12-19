@@ -64,7 +64,7 @@ Built: all-India locations model, farmer profiles (F0), dealer settings and staf
 Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planner, inbox with media and assignment, dashboard and brief, service jobs and job cards, parts, dues ledger, used stock, audit log.
 
 - [x] DWEB-01 `S2` Apply dark-first design system to dealer screens — 2026-12-18 Codex
-- [ ] DWEB-02 `S3` 360 px pass, 48 px touch targets (in progress: Codex)
+- [x] DWEB-02 `S3` 360 px pass, 48 px touch targets — 2026-12-19 Codex
 - [ ] DWEB-03 `S3` Ad spend entry and ad spend per delivery
 - [x] DWEB-04 `S2` Move media to S3 with signed URLs — 2026-12-19 Codex
 - [ ] DWEB-05 `S3` Admin console: create dealer, load KB, templates, usage

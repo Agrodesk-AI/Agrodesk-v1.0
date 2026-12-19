@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
@@ -41,11 +41,11 @@ export default function LeadsPage() {
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <div className="flex gap-2">
-          <Link href="/leads/import"><Button size="sm" variant="outline">Import</Button></Link>
-          <Link href="/leads/new"><Button size="sm">{t("addBtn")}</Button></Link>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/leads/import" size="sm" variant="outline">{t("import")}</ButtonLink>
+          <ButtonLink href="/leads/new" size="sm">{t("addBtn")}</ButtonLink>
         </div>
       </div>
       <div className="mb-3 flex gap-2 overflow-x-auto pb-2" data-testid="stage-filters">

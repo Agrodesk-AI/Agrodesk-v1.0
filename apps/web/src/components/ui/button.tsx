@@ -1,4 +1,5 @@
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import Link from "next/link";
+import { forwardRef, type ButtonHTMLAttributes, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
@@ -17,6 +18,21 @@ const sizes: Record<Size, string> = {
   lg: "h-12 px-5 text-base",
 };
 
+function buttonClasses(variant: Variant, size: Size, className?: string) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+    variants[variant],
+    sizes[size],
+    className,
+  );
+}
+
+type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: Variant; size?: Size };
+
+export function ButtonLink({ className, variant = "primary", size = "md", ...rest }: ButtonLinkProps) {
+  return <Link className={buttonClasses(variant, size, className)} {...rest} />;
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
@@ -29,12 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      className={buttonClasses(variant, size, className)}
       {...rest}
     />
   );

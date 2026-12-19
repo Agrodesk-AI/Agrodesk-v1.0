@@ -99,31 +99,33 @@ export default function JobCardPage() {
         </section>
 
         {lines.length > 0 && (
-          <table className="w-full border-collapse" data-testid="card-lines">
-            <thead>
-              <tr className="border-y border-border text-left text-xs uppercase text-muted">
-                <th className="py-1">{t("item")}</th>
-                <th className="py-1 text-right">{t("qty")}</th>
-                <th className="py-1 text-right">{t("unitPrice")}</th>
-                <th className="py-1 text-right">{t("amount")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((ln) => (
-                <tr key={ln.id} className="border-b border-border align-top">
-                  <td className="py-1">
-                    {ln.description}
-                    <span className="block text-xs text-muted">
-                      {t(`kind.${ln.kind}`)}{ln.part_no ? ` · ${ln.part_no}` : ""}
-                    </span>
-                  </td>
-                  <td className="py-1 text-right tabular-nums">{Number(ln.qty)}</td>
-                  <td className="py-1 text-right tabular-nums">{fmtInr(ln.unit_price)}</td>
-                  <td className="py-1 text-right tabular-nums">{fmtInr(ln.amount)}</td>
+          <div className="max-w-full overflow-x-auto">
+            <table className="w-full border-collapse" data-testid="card-lines">
+              <thead>
+                <tr className="border-y border-border text-left text-xs uppercase text-muted">
+                  <th className="py-1">{t("item")}</th>
+                  <th className="py-1 text-right">{t("qty")}</th>
+                  <th className="py-1 text-right">{t("unitPrice")}</th>
+                  <th className="py-1 text-right">{t("amount")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {lines.map((ln) => (
+                  <tr key={ln.id} className="border-b border-border align-top">
+                    <td className="py-1">
+                      {ln.description}
+                      <span className="block text-xs text-muted">
+                        {t(`kind.${ln.kind}`)}{ln.part_no ? ` · ${ln.part_no}` : ""}
+                      </span>
+                    </td>
+                    <td className="py-1 text-right tabular-nums">{Number(ln.qty)}</td>
+                    <td className="py-1 text-right tabular-nums">{fmtInr(ln.unit_price)}</td>
+                    <td className="py-1 text-right tabular-nums">{fmtInr(ln.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         <section className="ml-auto w-full max-w-xs space-y-1">

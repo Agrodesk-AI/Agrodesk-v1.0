@@ -55,7 +55,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 48px tap targets by default on mobile */
+/* Base mobile controls outside the dealer workspace. */
 @media (max-width: 640px) {
   button, a[role="button"] { min-height: 44px; }
+}
+
+
+@media screen and (max-width: 767px) {
+  [data-dealer-theme] :where(
+    button, a[href], select, textarea, summary, [role="button"],
+    input:not([type="hidden"], [type="checkbox"], [type="radio"]),
+    label:has(input:is([type="checkbox"], [type="radio"]))
+  ) {
+    min-inline-size: 48px;
+    min-block-size: 48px;
+  }
+
+  :where([data-dealer-theme] a[href], [data-dealer-theme] label:has(input:is([type="checkbox"], [type="radio"]))) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where([data-dealer-theme] a[href]):not([class]) {
+    vertical-align: middle;
+  }
+
+  [data-dealer-theme] main {
+    overflow-wrap: anywhere;
+  }
+
+  [data-dealer-theme] [data-sheet-panel] {
+    max-block-size: calc(100dvh - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }

@@ -10,7 +10,7 @@ import { apiJson, apiMediaUpload, ApiError } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fmtDateTime, fmtPhone, fmtTime } from "@/lib/dates";
 import { newClientKey, notifyInboxChanged, reasonText } from "@/lib/inbox";
@@ -297,7 +297,7 @@ export default function InboxThreadPage() {
               <Button variant="ghost" aria-label={t("call")}><Phone className="h-4 w-4" /></Button>
             </a>
             {th.lead_id && (
-              <Link href={`/leads/${th.lead_id}`}><Button variant="outline" size="sm">{t("openLead")}</Button></Link>
+              <ButtonLink href={`/leads/${th.lead_id}`} variant="outline" size="sm">{t("openLead")}</ButtonLink>
             )}
           </div>
         </div>

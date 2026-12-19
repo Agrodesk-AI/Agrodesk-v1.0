@@ -563,32 +563,34 @@ export default function DashboardPage() {
 
         <Card className="space-y-3" data-testid="staff-card">
           <h2 className="font-medium">{t("teamTitle")}</h2>
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted">
-              <tr>
-                <th className="py-1 text-left font-normal">{t("colName")}</th>
-                <th className="py-1 text-right font-normal">{t("colOpen")}</th>
-                <th className="py-1 text-right font-normal">{t("colOverdue")}</th>
-                <th className="py-1 text-right font-normal">{t("colToday")}</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {data.staff.map((s) => (
-                <tr key={s.user_id} className="border-t border-border">
-                  <td className="py-1.5">
-                    {s.name} <span className="text-xs text-muted">{s.role}</span>
-                  </td>
-                  <td className="text-right">{s.open_leads}</td>
-                  <td className={cn("text-right", s.overdue > 0 && "font-medium text-danger")}>
-                    {s.overdue}
-                  </td>
-                  <td className="text-right">
-                    {s.done_today}/{s.done_today + s.due_today}
-                  </td>
+          <div className="max-w-full overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-xs text-muted">
+                <tr>
+                  <th className="py-1 text-left font-normal">{t("colName")}</th>
+                  <th className="py-1 text-right font-normal">{t("colOpen")}</th>
+                  <th className="py-1 text-right font-normal">{t("colOverdue")}</th>
+                  <th className="py-1 text-right font-normal">{t("colToday")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="tabular-nums">
+                {data.staff.map((s) => (
+                  <tr key={s.user_id} className="border-t border-border">
+                    <td className="py-1.5">
+                      {s.name} <span className="text-xs text-muted">{s.role}</span>
+                    </td>
+                    <td className="text-right">{s.open_leads}</td>
+                    <td className={cn("text-right", s.overdue > 0 && "font-medium text-danger")}>
+                      {s.overdue}
+                    </td>
+                    <td className="text-right">
+                      {s.done_today}/{s.done_today + s.due_today}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Card>
       </div>
 
