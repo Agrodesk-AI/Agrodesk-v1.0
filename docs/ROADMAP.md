@@ -117,12 +117,15 @@ Built: KB tables, shared catalogue, hybrid search, expired-offer filter, subsidy
 
 ## VOICE: Calling bot (dealer side)
 
-Built: nothing in this repo (older agrodesk.xyz voice agent exists).
+Built: unmerged Pipecat + Plivo + Sarvam prototype on `claude/pipecat-installation-review-40ee9a` (four agents, call log with RLS, no tests); not on `main`. An older agrodesk.xyz agent exists outside this repo.
 
 - [ ] VOICE-01 `S0` Decide reuse or retire agrodesk.xyz voice agent
+  - Decision recorded 2026-12-19 OpenCode: keep one in-repo Pipecat stack and retire the separate agrodesk.xyz agent as a production path, pending founder sign-off. See DECISIONS.
 - [ ] VOICE-02 `S0` Start legal review: TRAI/DND, recording consent
 - [ ] VOICE-03 `S1` Choose telephony provider; Sarvam STT/TTS adapter behind the voice interface (decided, D-2026-12-17-08)
+  - The prototype uses Plivo; treat it as a candidate, not a decision. Commercial terms, DLT and TRAI checks remain open.
 - [ ] VOICE-04 `S4` Voice runtime on Pipecat (with Sarvam), separate from LangGraph
+  - Port, do not merge as-is: rebase, renumber the prototype migration to 0032, move Sarvam behind `packages/channels/voice`, verify Plivo webhooks and resolve the dealer from the called number, add code-level guardrails and tests. Drop the prototype's customer-support and money-recovery agents until they are in scope.
 - [ ] VOICE-05 `S4` AI disclosure + recording consent; human takeover; transcript on the lead
 - [ ] VOICE-06 `EA` Pilot on 20–30 consenting leads; go/no-go
 
