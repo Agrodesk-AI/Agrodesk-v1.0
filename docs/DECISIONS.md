@@ -436,3 +436,11 @@ Enforce 48×48 CSS-pixel targets at mobile widths in the dealer shell. Native ch
 ## 2026-12-19 — AGT-06 Dada stock notices
 
 Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outbox. It requires a recorded WhatsApp consent flag and a model, brand, or HP match. A dealer-scoped transaction lock protects the rolling seven-day cap, including pending messages. The worker rechecks consent, stock availability, match status, and sent count before delivery. Outside the WhatsApp session window, the dealer must configure an approved `DADA_STOCK_TEMPLATE` before Dada queues a message.
+
+
+## 2026-12-19 — REPO-07 CI pipeline
+
+- GitHub Actions starts `pgvector/pgvector:pg16` and Redis as service containers, then runs the repository's own `infra/postgres/initdb/10-app-role.sh` so tests execute as the non-superuser `agrodesk_app` role. Makefile database URLs take `DB_HOST` and `DB_PORT` (default `localhost:5433`) so CI can point at the service on `5432` without changing rules.
+- `make typecheck` is a ratchet: it checks the modules that are clean today (`app/models`, `app/schemas`, `app/data`) plus the web app via `tsc --noEmit`. Widening it to the remaining legacy mypy errors is REPO-09 rather than a CI waiver.
+- The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
+- Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
