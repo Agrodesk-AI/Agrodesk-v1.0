@@ -33,7 +33,8 @@ Four commits from 2026-12-15, about 2,029 added lines:
 - **Cost:** bypasses `packages/llm`, the AGT-08 token ledger and usage limits; call-log token/cost columns are never populated.
 - **Stale scope:** predates REPO-01 and the Mitra→Riva rename; customer support and money recovery are not in the v1 roadmap.
 - **Migration:** `0020` collides with `0020_link_revoke`; porting must renumber it to `0032`.
-- **Operations:** heavy Pipecat/Plivo dependencies need pinning and Python 3.12 verification; kill-switch behaviour disagrees with the AGENTS text (spoken XML vs 503).
+- **Broken call setup:** the answer URL emits `wss://{host}/voice/plivo/ws` with the placeholder never substituted and forwards only `agent_type`, `language`, `dealer_name`; `dealer_id`, `caller_phone`, `customer_id` and `farmer_id` reach the WebSocket empty.
+- **Operations:** Pipecat/Plivo dependencies need pinning and Python 3.12 verification. The kill switch returns spoken XML plus `<Hangup/>` from the answer URL (not HTTP 503), and the WebSocket path has no kill-switch check.
 
 ## Files changed (main ones)
 
