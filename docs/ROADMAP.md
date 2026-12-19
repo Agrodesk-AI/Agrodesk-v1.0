@@ -28,8 +28,12 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] REPO-05 `S0` Verify the Playwright smoke test with a seeded user
   - `apps/web/e2e/quick-add.spec.ts` exists but skips unless `E2E_OWNER_FIXED_CODE` is supplied; no seed script yet.
 - [x] REPO-06 `S0` Audit "Built" lines in this file against the code; fix anything wrong — 2026-12-19 OpenCode (#17)
-- [ ] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR
+- [x] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR — 2026-12-19 OpenCode (#15)
+  - Follow-ups tracked separately: full-tree mypy (REPO-09), web ESLint config (REPO-10), live-provider eval gate (REPO-11).
 - [ ] REPO-08 `S0` Set up pnpm workspaces for `apps/web`, `apps/mobile`, `packages/shared`
+- [ ] REPO-09 `S1` Clear the remaining mypy errors in `app/routers`, `app/services`, `app/agent`, `app/core`, `app/jobs`, `packages/llm` and `scripts`, then widen `make typecheck` to the full tree
+- [ ] REPO-10 `S1` Add an ESLint 9 flat config to `apps/web` and run `npm run lint` in CI
+- [ ] REPO-11 `S2` Gate PRs on the live-provider agent eval once AGT-01 and AGT-02 wire the chosen LLM provider (CI runs only the offline `--fake` smoke today)
 - [ ] REPO-12 `S0` Restore the missing `AGRODESK_PROJECT.md` master brief referenced by `AGENTS.md` (or remove the reference); decide the fate of the stale root `PROGRESS.md` (deletion needs approval)
 
 ## AUTH: Clerk authentication

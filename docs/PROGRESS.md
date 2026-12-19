@@ -15,7 +15,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - Android app: design only, no code yet.
 - No AWS environment yet; local Docker Compose only.
 - The REPO-01 draft combines `Dealer-end-Features` with reviewed source from the preserved `local-docs-edits` stash.
-- REPO-06 roadmap audit corrected the “Built” lines and stale tasks against the code. Open PRs awaiting review: #15 (CI), #16 (VOICE-01 ADR), #17 (REPO-06 audit).
+- REPO-06 roadmap audit corrected the “Built” lines and stale tasks against the code. CI is on (REPO-07, #15 merged); PRs #16 (VOICE-01 ADR) and #17 (REPO-06 audit) await merge.
 
 ## Now (S0)
 

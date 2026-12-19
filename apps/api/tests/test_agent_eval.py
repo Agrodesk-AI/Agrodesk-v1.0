@@ -14,6 +14,7 @@ import pytest
 from packages.llm import FakeLLMProvider
 
 from app.agent.evals import Case, GoldenSet, evaluate, load_cases, run_case
+from app.core.config import settings
 
 EVAL_DIR = Path(__file__).resolve().parents[3] / "docs" / "eval"
 GOOD = {
@@ -103,7 +104,8 @@ async def test_good_reply_passes_and_records_usage():
     assert result.outcome == "replied" and result.intent == "product_question"
     assert result.reply == GOOD["reply"]
     assert result.tokens_in == 100 and result.tokens_out == 40
-    assert result.model == "riva-strong"  # no KB snippets -> the strong model, same as the graph
+    # no KB snippets -> the strong model, same as the graph
+    assert result.model == settings.agent_model_strong
 
 
 @pytest.mark.asyncio
