@@ -2,7 +2,7 @@
 
 Short status for anyone (human or agent) opening the repo. History lives in `docs/worklog/`; the full checklist lives in `docs/ROADMAP.md`. Update this file only when Now, Next or Blockers change.
 
-**Last updated:** 2026-12-18 by Codex (S2 integration)
+**Last updated:** 2026-12-19 by OpenCode (REPO-06 roadmap audit)
 **Current sprint:** S0 Stabilise (21 Dec 2026 – 1 Jan 2027)
 **Target:** production about 29 Mar 2027; early access to 23 Apr 2027; then open sign-up across India.
 
@@ -15,15 +15,16 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - Android app: design only, no code yet.
 - No AWS environment yet; local Docker Compose only.
 - The REPO-01 draft combines `Dealer-end-Features` with reviewed source from the preserved `local-docs-edits` stash.
+- REPO-06 roadmap audit corrected the “Built” lines and stale tasks against the code. Open PRs awaiting review: #15 (CI), #16 (VOICE-01 ADR), #17 (REPO-06 audit).
 
 ## Now (S0)
 
 - REPO-01 Verify and review the integration PR before merging to `main`
-- REPO-03 Add this workflow (AGENTS.md, ROADMAP, PROGRESS, DECISIONS, worklog)
 - AGT-01, KM-01, WA-01, VOICE-03 Vendor decisions (LLM, embeddings, BSP, telephony; voice STT/TTS is Sarvam)
 - AUTH-01, AUTH-02 Clerk instances and Google OAuth app
 - INFRA-01 AWS account setup
 - MOB-01 Expo scaffold
+- REPO-12 Restore `AGRODESK_PROJECT.md` (referenced by AGENTS.md but missing) or fix the reference
 
 ## S2 sprint branch
 

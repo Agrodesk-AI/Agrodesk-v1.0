@@ -32,4 +32,5 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Agent handoff acknowledgements and attachment labels for the dealer inbox, plus a conversation evaluation suite.
 
 ### Changed
+- Roadmap audited against the code (REPO-06): stale “Built” lines and tasks corrected, REPO-03 and DWEB-09 ticked, and partial-progress notes added to partially built items.
 - v1 scope is an all-India launch with web and Android for both farmers and dealers (see DECISIONS D-2026-12-17-01).
