@@ -3,11 +3,13 @@ changes and the outbox reply commit together or not at all."""
 
 from __future__ import annotations
 
+import logging
 import time
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from packages.llm import get_llm_provider
+from packages.observability import TraceEvent, get_tracer
 from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +20,8 @@ from app.core.db import SessionLocal
 from app.models import AgentRun, Conversation, Customer, Dealer, Message
 from app.security.tenant import set_tenant_context
 from app.services import usage_ledger
+
+log = logging.getLogger("services.agent_service")
 
 
 def _usage_month() -> date:
@@ -48,6 +52,32 @@ async def _record(session: AsyncSession, msg: Message, outcome: str, **fields) -
     return run
 
 
+async def _trace(run: AgentRun) -> None:
+    """Send one trace to the configured tracer; failures are swallowed (AGT-07)."""
+    try:
+        await get_tracer().trace_agent_run(
+            TraceEvent(
+                name="riva.agent_run",
+                dealer_id=str(run.dealer_id),
+                customer_id=str(run.customer_id) if run.customer_id else None,
+                prompt_version=run.prompt_version,
+                environment=settings.env,
+                model=run.model,
+                outcome=run.outcome,
+                reason=run.reason,
+                intent=run.intent,
+                tokens_in=run.tokens_in,
+                tokens_out=run.tokens_out,
+                cost_usd=run.cost_usd,
+                latency_ms=run.latency_ms,
+                trace=list(run.trace or []),
+                trace_id=str(run.id),
+            )
+        )
+    except Exception:  # pragma: no cover - defensive, tracer already catches its own errors
+        log.warning("agent trace failed", exc_info=True)
+
+
 async def run_for_message(message_id: UUID) -> dict:
     async with SessionLocal() as s, s.begin():
         return await _run(s, message_id)
@@ -75,7 +105,7 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
 
     base = {"customer_id": customer.id}
     if not settings.agent_enabled or not dealer.agent_enabled:
-        await _record(s, msg, "disabled", reason="kill_switch", **base)
+        await _trace(await _record(s, msg, "disabled", reason="kill_switch", **base))
         return {"outcome": "disabled"}
 
     newer = await s.scalar(
@@ -88,18 +118,22 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         .limit(1)
     )
     if newer is not None:  # the latest message answers with full history
-        await _record(s, msg, "superseded", reason="newer_inbound", **base)
+        await _trace(await _record(s, msg, "superseded", reason="newer_inbound", **base))
         return {"outcome": "superseded"}
 
     month = _usage_month()
     used = dealer.tokens_used_this_month if dealer.token_usage_month == month else 0
     if dealer.token_budget_monthly is not None and used >= dealer.token_budget_monthly:
-        await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        await _trace(
+            await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        )
         return {"outcome": "budget_exceeded"}
 
     ledger, allowed = await usage_ledger.check_usage(s, dealer.id, "agent_tokens", month=month)
     if not allowed:
-        await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        await _trace(
+            await _record(s, msg, "budget_exceeded", reason="monthly_token_budget", **base)
+        )
         return {"outcome": "budget_exceeded"}
 
     started = time.monotonic()
@@ -135,6 +169,7 @@ async def _run(s: AsyncSession, message_id: UUID) -> dict:
         summary_updated=state.get("summary_updated", False),
         **base,
     )
+    await _trace(run)
     tokens = run.tokens_in + run.tokens_out
     if tokens:
         usage_ledger.record_usage(ledger, tokens)

@@ -468,3 +468,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - **Decision:** `FallbackLLMProvider` wraps the configured primary and a secondary provider (`LLM_FALLBACK_ENABLED`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL_CHEAP`/`STRONG`). The fallback runs only when the primary fails with a transient error: timeout, network error, 429/5xx, or `llm_retries_exhausted`. Prompt and configuration errors (400/401/403/404, invalid JSON) propagate unchanged.
 - **Why:** An unhealthy vendor should not take Riva offline, but a wrong key, retired model id or malformed prompt must surface immediately instead of being masked by a second vendor.
 - **Interfaces:** `LLMResult.provider` identifies the adapter that answered (`anthropic`, `openai_compatible`, or `primary->fallback`). `AnthropicLLMProvider` now shares the OpenAI-compatible contract: timeout, bounded retries, `LLM_PRICING`, stable `LLMError` codes, per-call httpx client.
+
+## 2026-12-20 - AGT-07 Langfuse tracing behind a Tracer interface
+
+- **Decision:** Agent tracing goes through a `Tracer` protocol (`packages/observability`). With `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set (and `TRACING_ENABLED=true`), `LangfuseTracer` posts one `trace-create` ingestion event per agent run; otherwise `NoOpTracer` is used. Traces include `prompt_version`, model, outcome, reason, intent, token/cost/latency and the step trace.
+- **Privacy:** `userId` is `dealer:<uuid>`; `sessionId` is a truncated SHA-256 of the customer UUID. Message bodies, replies, names and phone numbers are never sent. Tracing errors are logged and never fail the run.
+- **Status:** Staging/production verification is pending deployment credentials; code and mocked-HTTP tests are complete.

@@ -97,6 +97,7 @@ Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock sug
 - [x] AGT-05 `S3` Munshi answers owner questions ("what is overdue") — 2026-12-19 Codex
 - [x] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap) — 2026-12-19 Codex
 - [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version
+  - 2026-12-20 OpenCode: `Tracer` interface, no-op default and Langfuse ingestion adapter implemented (`packages/observability`); every Riva run sends a trace with `prompt_version`, model, outcome, tokens/cost, dealer id and hashed customer id, no message text. Config via `LANGFUSE_HOST`/`LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY`/`TRACING_ENABLED`. Tested against a mocked ingestion endpoint. Left: deploy to staging/prod and confirm traces arrive in Langfuse (blocked on AWS/Langfuse credentials).
 - [x] AGT-08 `S2` Per-dealer token budget; global kill switch per agent — 2026-12-18 Codex
 - [ ] AGT-09 `S3` Customer support backend: triage, service status, parts enquiries, complaint/callback handoff
 - [ ] AGT-10 `S3` Customer support web chat + dealer inbox handoff
