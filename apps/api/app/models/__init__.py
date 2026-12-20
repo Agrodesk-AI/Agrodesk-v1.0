@@ -53,6 +53,7 @@ from app.models.service import CustomerDue, DuePayment, ServiceJob, ServiceJobLi
 from app.models.stock import LeadStockLink, StockPhoto, UsedStock
 from app.models.subscription import Subscription
 from app.models.subsidy import SubsidyScheme
+from app.models.support import SupportCase, SupportCaseEvent
 from app.models.task import Task
 from app.models.trust import FarmerBadge, TrustFlag
 from app.models.usage import FarmerUsageCounter, UsageCounter, UsageEvent
@@ -67,6 +68,8 @@ __all__ = [
     "DuePayment",
     "ServiceJob",
     "ServiceJobLine",
+    "SupportCase",
+    "SupportCaseEvent",
     "Account",
     "AgentRun",
     "AuditLog",

@@ -26,6 +26,7 @@ from app.routers import (
     routing,
     service,
     stock,
+    support,
     tasks,
     trust,
     usage,
@@ -75,6 +76,8 @@ app.include_router(stock.router)
 app.include_router(stock.media_router)
 app.include_router(stock.public_router)
 app.include_router(inbox.router)
+app.include_router(support.farmer_router)
+app.include_router(support.dealer_router)
 app.include_router(audit.router)
 app.include_router(onboarding.router)
 app.include_router(onboarding.admin_router)

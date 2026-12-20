@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- Customer support backend: farmers can raise complaints, service requests, parts enquiries and callbacks with deterministic en/hi/mr triage and an immediate acknowledgement; dealer staff get a tenant-scoped support inbox with take-over, assignment, idempotent replies and status transitions, and farmer lookups of own service jobs and parts availability never expose prices.
 - CI now provisions Postgres and Redis and runs API lint, scoped type-checking, the full test suite with explicit cross-tenant coverage, the offline agent-eval harness smoke check, and web type-checking on every PR.
 - The Riva golden eval set now has 113 conversations across English, Hindi, Marathi and code-mixed messages from six states, including 53 deterministic guardrail cases.
 - Every Riva run can be traced to Langfuse with its prompt version, model, outcome, token usage and cost when Langfuse credentials are configured; traces contain no message text or phone numbers.

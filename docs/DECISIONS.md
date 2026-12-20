@@ -479,3 +479,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - **Decision:** Keep the original 35 curated cases in `docs/eval/mitra_conversations.cases.json` and add `docs/eval/mitra_extended.cases.json` (78 cases). Total 113 cases: en 49, hi 34, mr 30, 11 code-mixed; six states tagged `state:*`; 53 deterministic guardrail cases (input guards + opt-out) that must pass 100% without an LLM call.
 - **Why:** The eval harness is the gate for prompt/model changes. A larger multilingual, multi-state set catches regressions in indirect escalation classification and Devanagari grounding while keeping the guardrail bar deterministic for CI.
+
+## 2026-12-20 - AGT-09 customer support cases and handoff backend
+
+- **Decision:** Support requests are stored in dealer-scoped `support_cases` and append-only `support_case_events` (`0032_support_cases`, RLS tenant + platform-admin policies). Farmer endpoints use the platform session plus explicit ownership checks: the signed-in account's phone is matched to its own `customers` rows, and `dealer_id` comes only from the resolved customer row. Dealer inbox endpoints use the tenant session and roles `owner, sales, service`.
+- **Triage:** Deterministic keyword rules in en/hi/mr (explicit category wins); acknowledgements are fixed templates with the case number and never mention price, discount, delivery, subsidy or a resolution time. No LLM call, so triage is reproducible and testable without a provider.
+- **Idempotency:** Case creation is keyed by `(dealer_id, farmer:<customer_id>:<client_key>)`; staff replies by `(case_id, staff:<user_id>:<client_key>)`. Parts results expose availability only (never prices), and service job status omits estimate/final amounts.

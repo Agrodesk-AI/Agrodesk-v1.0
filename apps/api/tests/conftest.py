@@ -34,6 +34,7 @@ async def truncate_db():
                 "conversations, job_runs, tasks, "
                 "due_payments, customer_dues, "
                 "lead_stock_links, stock_photos, "
+                "support_case_events, support_cases, "
                 "used_stock, service_job_lines, "
                 "service_jobs, lead_events, "
                 "trust_flags, farmer_badges, "

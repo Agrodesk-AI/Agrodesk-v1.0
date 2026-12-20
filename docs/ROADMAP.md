@@ -100,7 +100,8 @@ Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock sug
 - [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version
   - 2026-12-20 OpenCode: `Tracer` interface, no-op default and Langfuse ingestion adapter implemented (`packages/observability`); every Riva run sends a trace with `prompt_version`, model, outcome, tokens/cost, dealer id and hashed customer id, no message text. Config via `LANGFUSE_HOST`/`LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY`/`TRACING_ENABLED`. Tested against a mocked ingestion endpoint. Left: deploy to staging/prod and confirm traces arrive in Langfuse (blocked on AWS/Langfuse credentials).
 - [x] AGT-08 `S2` Per-dealer token budget; global kill switch per agent — 2026-12-18 Codex
-- [ ] AGT-09 `S3` Customer support backend: triage, service status, parts enquiries, complaint/callback handoff
+- [x] AGT-09 `S3` Customer support backend: triage, service status, parts enquiries, complaint/callback handoff — 2026-12-20 OpenCode (sprint/agt-support-recovery)
+  - `0032_support_cases` (`support_cases`, `support_case_events`, dealer RLS), deterministic en/hi/mr triage + acknowledgement, farmer endpoints authorised via the signed-in account's phone (own dealers, cases, service jobs without amounts, parts availability without prices), dealer inbox endpoints (summary, views, take-over, assign, idempotent reply, status transitions).
 - [ ] AGT-10 `S3` Customer support web chat + dealer inbox handoff
 - [ ] AGT-11 `S3` Money recovery policy and safe scheduling on the existing dues ledger
 - [ ] AGT-12 `S3` Dealer web review of recovery recommendations and outcomes
