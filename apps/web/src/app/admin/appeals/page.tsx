@@ -13,8 +13,22 @@ import {
 
 export default function AppealsPage() {
   const t = useTranslations("appeal");
-  const [items, setItems] = useState<AdminAppealOut[] | null>(null);
   const [reviewed, setReviewed] = useState(false);
+  return (
+    <div className="space-y-3">
+      <h1 className="text-xl font-semibold">{t("queue")}</h1>
+      <div className="flex gap-2">
+        <Button aria-pressed={!reviewed} variant={reviewed ? "outline" : "primary"} onClick={() => setReviewed(false)}>{t("pending")}</Button>
+        <Button aria-pressed={reviewed} variant={reviewed ? "primary" : "outline"} onClick={() => setReviewed(true)}>{t("reviewed")}</Button>
+      </div>
+      <AppealQueue key={String(reviewed)} reviewed={reviewed} />
+    </div>
+  );
+}
+
+function AppealQueue({ reviewed }: { reviewed: boolean }) {
+  const t = useTranslations("appeal");
+  const [items, setItems] = useState<AdminAppealOut[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     setFailed(false);
@@ -28,16 +42,11 @@ export default function AppealsPage() {
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <div className="space-y-3">
-      <h1 className="text-xl font-semibold">{t("queue")}</h1>
-      <div className="flex gap-2">
-        <Button variant={reviewed ? "outline" : "primary"} onClick={() => setReviewed(false)}>{t("pending")}</Button>
-        <Button variant={reviewed ? "primary" : "outline"} onClick={() => setReviewed(true)}>{t("reviewed")}</Button>
-      </div>
+    <>
       {failed ? <ErrorState onRetry={load} /> : items === null ? <LoadingSkeleton /> :
         items.length === 0 ? <EmptyState title={t("empty")} /> :
           items.map((item) => <AppealReview key={item.id} item={item} onReviewed={load} />)}
-    </div>
+    </>
   );
 }
 

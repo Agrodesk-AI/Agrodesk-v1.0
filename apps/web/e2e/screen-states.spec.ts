@@ -90,3 +90,37 @@ test("community keeps delayed pagination within its original category", async ({
   await expect(page.getByText("ask page 2")).toBeVisible();
   await expect(page.getByText("all page 2")).toHaveCount(0);
 });
+
+test("admin appeal tabs ignore a delayed response from the previous tab", async ({ page }) => {
+  const token = `test.${Buffer.from(JSON.stringify({
+    kind: "staff", role: "platform_admin", exp: Math.floor(Date.now() / 1000) + 600,
+  })).toString("base64url")}.test`;
+  await page.addInitScript((value) => {
+    localStorage.setItem("agrodesk.access", value);
+    localStorage.setItem("agrodesk.locale", "en");
+  }, token);
+  let release = () => {};
+  const delayed = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/v1/admin/farmers/appeals**", async (route) => {
+    const reviewed = new URL(route.request().url()).searchParams.has("status");
+    if (!reviewed) await delayed;
+    await route.fulfill({ json: [{
+      id: "fixture-appeal", farmer_name: "Fixture farmer", farmer_status: "warned",
+      reason: reviewed ? "Reviewed fixture appeal" : "Pending fixture appeal",
+      decision: reviewed ? "uphold" : null,
+    }] });
+  });
+
+  const pending = page.waitForRequest("**/v1/admin/farmers/appeals");
+  await page.goto("/admin/appeals");
+  await pending;
+  await page.getByRole("button", { name: en.appeal.reviewed }).click();
+  await expect(page.getByText("Reviewed fixture appeal")).toBeVisible();
+  const oldResponse = page.waitForResponse("**/v1/admin/farmers/appeals");
+  release();
+  await (await oldResponse).finished();
+  await page.evaluate(() => new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(page.getByText("Reviewed fixture appeal")).toBeVisible();
+  await expect(page.getByText("Pending fixture appeal")).toHaveCount(0);
+});

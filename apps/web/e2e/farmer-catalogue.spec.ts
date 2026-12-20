@@ -40,7 +40,7 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
 
     await page.goto("/farm");
     await page.getByRole("link", { name: copy.farm.tileBuy }).click();
-    await expect(page.getByRole("heading", { name: copy.catalogue.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: copy.catalogue.title })).toHaveCSS("font-size", "20px");
     await expect(page.getByTestId("screen-error")).toBeVisible();
     unavailable = false;
     await page.getByRole("button", { name: copy.common.tryAgain }).click();

@@ -22,7 +22,13 @@ from app.schemas.farmer_appeal import (
 )
 from app.schemas.farmer_chat import FarmerChatIn, FarmerChatOut
 from app.schemas.subsidy import SchemeMatchOut, SubsidyGuidanceOut
-from app.services import catalogue_service, farmer_appeal_service, farmer_chat, farmer_service, subsidy_service
+from app.services import (
+    catalogue_service,
+    farmer_appeal_service,
+    farmer_chat,
+    farmer_service,
+    subsidy_service,
+)
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
 admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])

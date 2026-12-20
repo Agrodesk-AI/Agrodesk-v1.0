@@ -36,6 +36,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Agent handoff acknowledgements and attachment labels for the dealer inbox, plus a conversation evaluation suite.
 
 ### Changed
+- The web app loads the Tailwind animation plugin with an ES module import, fixing the stylesheet build on Node 24.
 - Switching community categories while more posts are loading keeps results in their original category.
 - Roadmap audited against the code (REPO-06): stale “Built” lines and tasks corrected, REPO-03 and DWEB-09 ticked, and partial-progress notes added to partially built items.
 - Voice direction documented: one Pipecat + Sarvam stack; the unmerged Plivo prototype is the starting point for VOICE-04, and the separate agrodesk.xyz agent is proposed for retirement.
