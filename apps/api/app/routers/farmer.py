@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,9 +12,16 @@ from app.models import Account, Farmer
 from app.routers.auth import account_for_principal, tokens_for_account
 from app.schemas.auth import TokenPair
 from app.schemas.farmer import FarmerOnboardIn, FarmerOut, FarmerUpdateIn
+from app.schemas.farmer_appeal import (
+    AdminAppealOut,
+    AppealDecisionIn,
+    AppealIn,
+    AppealOut,
+    AppealReceipt,
+)
 from app.schemas.farmer_chat import FarmerChatIn, FarmerChatOut
 from app.schemas.subsidy import SchemeMatchOut, SubsidyGuidanceOut
-from app.services import farmer_chat, farmer_service, subsidy_service
+from app.services import farmer_appeal_service, farmer_chat, farmer_service, subsidy_service
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
 admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])
@@ -113,10 +121,6 @@ class StatusChangeIn(BaseModel):
     reason: str = Field(min_length=3, max_length=1000)
 
 
-class AppealIn(BaseModel):
-    reason: str = Field(min_length=10, max_length=2000)
-
-
 @admin_router.post("/{farmer_id}/warn")
 async def warn_farmer(
     farmer_id: UUID,
@@ -163,16 +167,45 @@ async def reinstate_farmer(
     return {"id": str(f.id), "status": f.status}
 
 
-@router.post("/appeal")
+@router.get("/appeal", response_model=AppealOut | None)
+async def latest_appeal(
+    principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> AppealOut | None:
+    row = await farmer_appeal_service.latest(session, UUID(principal["farmer_id"]))
+    return AppealOut.model_validate(row) if row is not None else None
+
+
+@router.post("/appeal", response_model=AppealReceipt)
 async def appeal(
     body: AppealIn,
     principal: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> AppealReceipt:
+    farmer = await farmer_appeal_service.submit(session, UUID(principal["farmer_id"]), body.reason)
+    return AppealReceipt(status=farmer.status)
+
+
+@admin_router.get("/appeals", response_model=list[AdminAppealOut])
+async def appeal_queue(
+    status: Literal["pending", "reviewed"] = "pending",
+    _: dict = Depends(require_role("platform_admin")),
     session: AsyncSession = Depends(get_session_platform),
-) -> dict:
-    f = await session.get(Farmer, principal["farmer_id"])
-    if f is None:
-        raise HTTPException(404, "not_found")
-    if f.status not in ("warned", "suspended"):
-        raise HTTPException(409, "not_actionable")
-    # shortcut: store appeal as a status note; a real queue comes later
-    return {"status": f.status, "appeal_received": True}
+) -> list[AdminAppealOut]:
+    return [
+        AdminAppealOut(**AppealOut.model_validate(row).model_dump(), farmer_name=name)
+        for row, name in await farmer_appeal_service.queue(session, reviewed=status == "reviewed")
+    ]
+
+
+@admin_router.post("/appeals/{appeal_id}/decide", response_model=AdminAppealOut)
+async def decide_appeal(
+    appeal_id: UUID,
+    body: AppealDecisionIn,
+    principal: dict = Depends(require_role("platform_admin")),
+    session: AsyncSession = Depends(get_session_platform),
+) -> AdminAppealOut:
+    row, name = await farmer_appeal_service.decide(
+        session, appeal_id, UUID(principal["user_id"]), body
+    )
+    return AdminAppealOut(**AppealOut.model_validate(row).model_dump(), farmer_name=name)

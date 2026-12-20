@@ -448,6 +448,24 @@
     "verified": "Verified",
     "disclaimer": "Agrodesk connects farmers directly. We do not inspect equipment, guarantee availability, or mediate payments. Both parties deal at their own risk. By listing or booking you accept these terms."
   },
+  "appeal": {
+    "title": "Moderation appeal",
+    "reason": "Explain why you’re appealing",
+    "submit": "Submit appeal",
+    "pending": "Awaiting review",
+    "reviewed": "Reviewed",
+    "reinstate": "Your account access was restored.",
+    "uphold": "The moderation decision was upheld.",
+    "saveError": "Couldn’t save the appeal. Try again.",
+    "queue": "Farmer appeals",
+    "empty": "No appeals in this queue",
+    "decisionReason": "Decision reason shown to the farmer",
+    "restoreAction": "Restore access",
+    "upholdAction": "Uphold decision",
+    "statusChanged": "The account status changed after this appeal was filed.",
+    "warned": "Warning",
+    "suspended": "Suspension"
+  },
   "community": {
     "title": "Community",
     "newPost": "New post",

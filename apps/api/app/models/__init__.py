@@ -23,6 +23,7 @@ from app.models.customer import Customer
 from app.models.dealer import Dealer
 from app.models.dealer_model import DealerModel
 from app.models.farmer import Farmer
+from app.models.farmer_appeal import FarmerAppeal
 from app.models.job_run import JobRun
 from app.models.kb_chunk import KbChunk
 from app.models.kb_document import KbDocument
@@ -89,6 +90,7 @@ __all__ = [
     "DealerServiceArea",
     "District",
     "Farmer",
+    "FarmerAppeal",
     "State",
     "Tehsil",
     "TehsilNeighbour",

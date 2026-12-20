@@ -21,7 +21,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Rental terms are visible on the browse page and before farmers submit a listing or booking (en/hi/mr).
 - Farmers can update rental rates and inclusions from My equipment. Renters see those details before sending a request.
 - Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
-- Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
+- Warned or suspended farmers can submit a private appeal, track its status, and read the platform moderator’s decision.
 - Dealer agent renamed from Mitra to Riva across code, prompts, UI, i18n (en/hi/mr), and tests. Prompt version bumped to riva-v1.
 - Tractor catalogue seed data: 96 models across 19 major Indian brands (Mahindra, Massey Ferguson, Sonalika, Swaraj, John Deere, New Holland, Escorts Kubota, Eicher, VST, Preet, Captain, Indo Farm, Force, ACE, Same Deutz-Fahr, Digitrac, Kartar, Standard, Kubota).
 - WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
