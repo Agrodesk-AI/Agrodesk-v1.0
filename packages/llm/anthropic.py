@@ -18,7 +18,7 @@ from packages.llm.base import LLMError, LLMResult, parse_json_object
 log = logging.getLogger("llm.anthropic")
 
 API_URL = "https://api.anthropic.com/v1/messages"
-API_VERSION = "2024-10-22"
+API_VERSION = "2023-06-01"
 
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 

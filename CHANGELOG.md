@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- LLM provider chosen (AGT-01): Anthropic Claude `claude-haiku-5-5` for routine turns and `claude-sonnet-5-5` for weak-retrieval turns, benchmarked live on the 113-case eval set (both 100% guardrail pass; 91% and 93% overall). Fixed the Anthropic `anthropic-version` header to `2023-06-01`.
 - Farmers get a Support screen (en/hi/mr) to raise complaints, service requests, parts enquiries and callbacks, see the acknowledgement and dealer replies, check their own service job status and parts availability; dealer staff get a Support inbox to take over, assign, reply and resolve cases.
 - Customer support backend: farmers can raise complaints, service requests, parts enquiries and callbacks with deterministic en/hi/mr triage and an immediate acknowledgement; dealer staff get a tenant-scoped support inbox with take-over, assignment, idempotent replies and status transitions, and farmer lookups of own service jobs and parts availability never expose prices.
 - CI now provisions Postgres and Redis and runs API lint, scoped type-checking, the full test suite with explicit cross-tenant coverage, the offline agent-eval harness smoke check, and web type-checking on every PR.

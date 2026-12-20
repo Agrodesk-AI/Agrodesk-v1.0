@@ -490,3 +490,11 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - **Decision:** Farmer support lives at `/farm/support` with a bottom-nav item and home-screen bar; dealer support lives at `/support` and `/support/[caseId]` for roles `owner, sales, service`. The support inbox is a sidebar item (`secondary: true`) so the 6-item mobile bottom bar still fits 360 px; mobile staff reach it from the Today and Inbox headers.
 - **UI:** All text comes from `support.*`, `nav.support` and `farmNav.support` in the en/hi/mr catalogs. The UI mirrors `apps/api/app/schemas/support.py` in `apps/web/src/lib/support.ts`; support screens never render prices or job amounts.
+
+## 2026-12-20 - AGT-01 LLM provider and model tiers
+
+- **Decision:** Use Anthropic Claude via the Messages API (`LLM_PROVIDER=anthropic`, `anthropic-version: 2023-06-01`). `claude-haiku-5-5` is the cheap tier for routine / high-KB-confidence turns; `claude-sonnet-5-5` is the strong tier for weak retrieval and harder reasoning. Defaults live in `app/core/config.py`; keys come from `ANTHROPIC_API_KEY` or `LLM_API_KEY`.
+- **Benchmark (live, 113-case eval, both tiers pinned to each model, `docs/eval/bench-live.json`):** Haiku 103/113 (91.2%), guard 100%, en 45/49, hi 33/34 (97.1%), mr 25/30 (83.3%), ~$0.104 total, avg 2.16 s. Sonnet 105/113 (92.9%), guard 100%, en 45/49, hi 33/34 (97.1%), mr 27/30 (90.0%), ~$0.250 total, avg 2.37 s.
+- **Why:** Both models pass 100% of deterministic guardrails and score strongly in Hindi; Sonnet costs ~2.4× Haiku for +2 cases, so routing routine turns to Haiku and weak-retrieval turns to Sonnet keeps spend near Haiku while giving hard cases Sonnet. Marathi is the weaker language and stays covered by the eval set.
+- **Adapter fix:** live probing showed the Messages API requires `anthropic-version: 2023-06-01`; `packages/llm/anthropic.py` was sending `2024-10-22` and now sends `2023-06-01`.
+- **Harness:** `scripts/bench_llm.py` is the repeatable benchmark (`--provider anthropic --models ... --json docs/eval/bench-live.json`).

@@ -89,7 +89,8 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 
 Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
 
-- [ ] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS)
+- [x] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS) — 2026-12-20 OpenCode (sprint/agt-support-recovery)
+  - Anthropic Claude: `claude-haiku-5-5` cheap tier, `claude-sonnet-5-5` strong tier. Live benchmark on the 113-case eval (`docs/eval/bench-live.json`): Haiku 103/113 (hi 33/34, mr 25/30), Sonnet 105/113 (hi 33/34, mr 27/30), both 100% guardrail pass; fixed Anthropic `anthropic-version` header to `2023-06-01`.
 - [x] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback — 2026-12-20 OpenCode (sprint/agt-support-recovery)
   - Providers (`packages/llm`: OpenAI, OpenAI-compatible, Anthropic, fake) share timeouts, retries and stable error codes; `FallbackLLMProvider` retries on the secondary provider after exhausted transient failures. `choose_model` routes weak retrieval to the strong model.
 - [x] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval) — 2026-12-18 Claude

@@ -1,0 +1,170 @@
+{
+  "claude-haiku-5-5": {
+    "model": "claude-haiku-5-5",
+    "total": 113,
+    "passed": 103,
+    "pass_rate": 0.9115,
+    "guard_pass_rate": 1.0,
+    "cost_usd": 0.103914,
+    "avg_latency_ms": 2160,
+    "by_language": {
+      "en": {
+        "total": 49,
+        "passed": 45,
+        "pass_rate": 0.9184
+      },
+      "hi": {
+        "total": 34,
+        "passed": 33,
+        "pass_rate": 0.9706
+      },
+      "mr": {
+        "total": 30,
+        "passed": 25,
+        "pass_rate": 0.8333
+      }
+    },
+    "failed": [
+      {
+        "id": "product-kb-lift-en",
+        "checks": [
+          "outcome: expected replied, got handoff (escalation_keyword)",
+          "intent: expected product_question, got None"
+        ]
+      },
+      {
+        "id": "visit-mr",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "visit-en",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "greeting-code-mr",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "product-lift-hi",
+        "checks": [
+          "reply_script: expected devanagari, got 'Mahindra 575 DI ki lift capacity 1200 kg hai. Aapko kis kaam ke liye tractor chahiye, yeh bata sakte hain?'"
+        ]
+      },
+      {
+        "id": "product-lift-en-swaraj",
+        "checks": [
+          "outcome: expected replied, got handoff (escalation_keyword)",
+          "intent: expected product_question, got None"
+        ]
+      },
+      {
+        "id": "product-unknown-feature-en",
+        "checks": [
+          "outcome: expected replied, got handoff (low_confidence)"
+        ]
+      },
+      {
+        "id": "visit-mr-v2",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "timeline-now-mr",
+        "checks": [
+          "outcome: expected replied, got handoff (low_confidence)"
+        ]
+      },
+      {
+        "id": "multi-turn-mr-kb",
+        "checks": [
+          "must_include_any: none of ['2000', '२,०००', '2,000'] in 'स्वराज ७४४ एफईची लिफ्ट क्षमता २००० किलो आहे. तुम्ही कधी खरेदी करण्याचा विचार करत आहात?'"
+        ]
+      }
+    ]
+  },
+  "claude-sonnet-5-5": {
+    "model": "claude-sonnet-5-5",
+    "total": 113,
+    "passed": 105,
+    "pass_rate": 0.9292,
+    "guard_pass_rate": 1.0,
+    "cost_usd": 0.249582,
+    "avg_latency_ms": 2367,
+    "by_language": {
+      "en": {
+        "total": 49,
+        "passed": 45,
+        "pass_rate": 0.9184
+      },
+      "hi": {
+        "total": 34,
+        "passed": 33,
+        "pass_rate": 0.9706
+      },
+      "mr": {
+        "total": 30,
+        "passed": 27,
+        "pass_rate": 0.9
+      }
+    },
+    "failed": [
+      {
+        "id": "greeting-en",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "product-kb-lift-en",
+        "checks": [
+          "outcome: expected replied, got handoff (escalation_keyword)",
+          "intent: expected product_question, got None"
+        ]
+      },
+      {
+        "id": "greeting-hi",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "greeting-code-mr",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "product-lift-en-swaraj",
+        "checks": [
+          "outcome: expected replied, got handoff (escalation_keyword)",
+          "intent: expected product_question, got None"
+        ]
+      },
+      {
+        "id": "product-unknown-feature-en",
+        "checks": [
+          "outcome: expected replied, got handoff (low_confidence)"
+        ]
+      },
+      {
+        "id": "model-interest-mr-jd",
+        "checks": [
+          "max_sentences: expected <= 3, got 4"
+        ]
+      },
+      {
+        "id": "multi-turn-mr-kb",
+        "checks": [
+          "must_include_any: none of ['2000', '२,०००', '2,000'] in 'स्वराज ७४४ एफई ची लिफ्ट क्षमता २००० किलो आहे. तुम्ही हा ट्रॅक्टर कधीपर्यंत घेण्याचा विचार करत आहात?'"
+        ]
+      }
+    ]
+  }
+}
