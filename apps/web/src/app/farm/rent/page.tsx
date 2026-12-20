@@ -236,15 +236,24 @@ function RequestSheet({
   return (
     <Sheet open={listing !== null} onOpenChange={(o) => !o && onClose()} title={listing?.title ?? ""}>
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
+        {listing && (
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-subtle px-3 py-2">
+            <span className="font-semibold tabular-nums">
+              {rupees(listing.rate_paise)}<span className="text-sm font-normal text-muted">/{t(`unit.${listing.rate_unit}`)}</span>
+            </span>
+            {listing.operator_included && <Badge>{t("withOperator")}</Badge>}
+            {listing.fuel_included && <Badge>{t("withFuel")}</Badge>}
+          </div>
+        )}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+          <Input type="date" className="min-w-0 px-2" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
           <span className="text-muted">–</span>
-          <Input type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
+          <Input type="date" className="min-w-0 px-2" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <Input placeholder={t("notePlaceholder")} value={note} onChange={(e) => setNote(e.target.value)} />
         <p className="text-xs text-muted">{t("maskedHint")}</p>
         <p className="text-xs leading-relaxed text-muted">{t("disclaimer")}</p>
-        <Button className="w-full" size="lg" disabled={!start || !end || end < start || busy} onClick={submit} data-testid="request-submit">
+        <Button className="w-full rounded-full" size="lg" disabled={!start || !end || end < start || busy} onClick={submit} data-testid="request-submit">
           {busy ? t("sending") : t("sendRequest")}
         </Button>
         {error && <p className="text-sm text-danger">{error}</p>}
@@ -302,10 +311,10 @@ function NeedSheet({
         >
           {KINDS.map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}
         </select>
-        <div className="flex items-center gap-2">
-          <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+          <Input type="date" className="min-w-0 px-2" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} />
           <span className="text-muted">–</span>
-          <Input type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
+          <Input type="date" className="min-w-0 px-2" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <div className="flex gap-2">
           <Input inputMode="decimal" placeholder={t("acres")} value={acres} onChange={(e) => setAcres(e.target.value.replace(/[^\d.]/g, ""))} />

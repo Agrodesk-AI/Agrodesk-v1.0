@@ -372,6 +372,7 @@
     "acres": "acres",
     "budget": "Budget ₹",
     "addListing": "Add",
+    "editListing": "Edit listing",
     "listingStatus": {
       "active": "Active",
       "paused": "Paused",

@@ -24,7 +24,7 @@ const listing: Listing = {
   owner_badges: [],
 };
 
-test("farmer sees verified rentals and terms before requesting or listing equipment", async ({ page }) => {
+test("farmer edits rental terms and sees them before requesting equipment", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const principal = Buffer.from(JSON.stringify({
     kind: "farmer",
@@ -35,11 +35,21 @@ test("farmer sees verified rentals and terms before requesting or listing equipm
     localStorage.setItem("agrodesk.access", "fixture." + payload + ".fixture");
     localStorage.setItem("agrodesk.locale", "en");
   }, principal);
+  let saved = listing;
   await page.route("**/api/backend/**", async (route) => {
     const pathname = new URL(route.request().url()).pathname;
+    if (route.request().method() === "PATCH" && pathname.endsWith("/" + listing.id)) {
+      const terms = route.request().postDataJSON();
+      expect(terms).toEqual({
+        rate_paise: 95000, rate_unit: "day", operator_included: true, fuel_included: false,
+      });
+      saved = { ...saved, ...terms };
+      await route.fulfill({ json: saved });
+      return;
+    }
     const rows = pathname.endsWith("/v1/rentals/listings")
-      ? [listing, { ...listing, id: "unverified-listing", title: "Other fixture tractor", verified: false }]
-      : [];
+      ? [saved, { ...listing, id: "unverified-listing", title: "Other fixture tractor", verified: false }]
+      : pathname.endsWith("/v1/rentals/listings/mine") ? [saved] : [];
     await route.fulfill({ json: rows });
   });
 
@@ -55,4 +65,21 @@ test("farmer sees verified rentals and terms before requesting or listing equipm
   await page.goto("/farm/rent/mine");
   await page.getByTestId("add-listing").click();
   await expect(page.getByText(messages.rent.disclaimer)).toBeVisible();
+  await page.getByRole("button", { name: messages.rent.cancel }).click();
+
+  await page.getByRole("button", { name: messages.rent.editListing }).click();
+  await expect(page.getByTestId("listing-rate")).toHaveValue("700");
+  await page.getByTestId("listing-rate").fill("950");
+  await page.getByRole("button", { name: "/" + messages.rent.unit.day, exact: true }).click();
+  await page.getByRole("checkbox", { name: messages.rent.withOperator }).check();
+  await page.getByTestId("listing-save").click();
+  await expect(page.getByText(/950/)).toBeVisible();
+
+  await page.goto("/farm/rent");
+  await listings.getByTestId("listing-request").first().click();
+  const booking = page.locator("[data-sheet-panel]");
+  await expect(booking.getByText(/950/)).toBeVisible();
+  await expect(booking.getByText(messages.rent.withOperator)).toBeVisible();
+  await expect(booking.getByText(messages.rent.withFuel)).toHaveCount(0);
+  await expect(booking.locator('input[type="date"]').last()).toBeInViewport({ ratio: 1 });
 });
