@@ -137,7 +137,8 @@ Built: rentals (listings, needs, bookings, masked contact, ratings), community f
 - [x] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need — 2026-12-18 Claude Opus
   - Hook + owner identification done; actual WA delivery pending farmer-facing outbox
 - [x] FARM-03 `S3` Real LLM moderation classifier for community — 2026-12-18 Claude Opus
-- [x] FARM-04 `S4` Warn, suspend and appeal flow — 2026-12-18 Claude Opus
+- [ ] FARM-04 `S4` Warn, suspend and appeal flow (in progress: Codex)
+  - Warning and suspension were implemented 2026-12-18. The appeal must be stored and reviewed.
 - [x] FARM-05 `S4` Admin UI for trust flags and revokes — 2026-12-18 Claude Opus (pre-existing)
 - [x] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar) — 2026-12-18 Claude Opus
 - [x] FARM-07 Show rental listing verification and terms at the point of listing or booking — 2026-12-20 Codex
