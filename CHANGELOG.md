@@ -18,7 +18,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Riva respects each dealer’s monthly token budget and shows when the budget has been reached in the inbox.
 - Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.
 - Rental host verification: admin can verify equipment listings, verified badge shown to renters.
-- Legal disclaimer on the rental browse page (en/hi/mr).
+- Rental terms are visible on the browse page and before farmers submit a listing or booking (en/hi/mr).
 - Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
 - Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
 - Dealer agent renamed from Mitra to Riva across code, prompts, UI, i18n (en/hi/mr), and tests. Prompt version bumped to riva-v1.

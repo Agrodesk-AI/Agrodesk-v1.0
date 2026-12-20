@@ -140,7 +140,7 @@ Built: rentals (listings, needs, bookings, masked contact, ratings), community f
 - [x] FARM-04 `S4` Warn, suspend and appeal flow — 2026-12-18 Claude Opus
 - [x] FARM-05 `S4` Admin UI for trust flags and revokes — 2026-12-18 Claude Opus (pre-existing)
 - [x] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar) — 2026-12-18 Claude Opus
-- [ ] FARM-07 Show rental listing verification and terms at the point of listing or booking (in progress: Codex)
+- [x] FARM-07 Show rental listing verification and terms at the point of listing or booking — 2026-12-20 Codex
 
 ## WA: WhatsApp channel
 

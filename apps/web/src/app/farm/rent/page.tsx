@@ -128,6 +128,7 @@ export default function RentPage() {
                   <p className="text-xs text-muted">
                     {t(`kind.${l.kind}`)}{l.hp ? ` · ${l.hp} HP` : ""} · {l.owner_name} · {l.tehsil_name}
                   </p>
+                  {l.verified && <Badge tone="primary">{t("verified")}</Badge>}
                   <TrustBadges badges={l.owner_badges} />
                 </div>
                 <p className="shrink-0 font-semibold">
@@ -242,6 +243,7 @@ function RequestSheet({
         </div>
         <Input placeholder={t("notePlaceholder")} value={note} onChange={(e) => setNote(e.target.value)} />
         <p className="text-xs text-muted">{t("maskedHint")}</p>
+        <p className="text-xs leading-relaxed text-muted">{t("disclaimer")}</p>
         <Button className="w-full" size="lg" disabled={!start || !end || end < start || busy} onClick={submit} data-testid="request-submit">
           {busy ? t("sending") : t("sendRequest")}
         </Button>

@@ -165,6 +165,7 @@ function ListingForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
         <input type="checkbox" checked={fuel} onChange={(e) => setFuel(e.target.checked)} className="h-5 w-5" />
         {t("withFuel")}
       </label>
+      <p className="text-xs leading-relaxed text-muted">{t("disclaimer")}</p>
       <div className="flex gap-2">
         <Button variant="outline" className="flex-1" onClick={onCancel}>{t("cancel")}</Button>
         <Button className="flex-1" disabled={!valid || busy} onClick={submit} data-testid="listing-save">{t("save")}</Button>
