@@ -36,7 +36,7 @@ async def truncate_db():
                 "lead_stock_links, stock_photos, "
                 "used_stock, service_job_lines, "
                 "service_jobs, lead_events, "
-                "trust_flags, farmer_badges, "
+                "trust_flags, farmer_badges, farmer_appeals, "
                 "moderation_queue, content_reports, "
                 "post_helpful, post_replies, posts, "
                 "rental_ratings, rental_booking_events, rental_bookings, rental_needs, "

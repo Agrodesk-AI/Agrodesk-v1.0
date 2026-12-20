@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FarmerAppeal } from "@/components/farmer-appeal";
 import { ProfileSwitcher } from "@/components/profile-switcher";
 import { MyTrustCard } from "@/components/trust-badges";
 import { apiJson } from "@/lib/api";
@@ -77,6 +78,7 @@ export default function FarmProfilePage() {
         <ProfileSwitcher />
         <Button variant="outline" onClick={logout} className="w-full">{common("signOut")}</Button>
       </Card>
+      <FarmerAppeal canAppeal={me.status === "warned" || me.status === "suspended"} />
     </>
   );
 }
