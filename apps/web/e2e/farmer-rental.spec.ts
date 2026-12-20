@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import messages from "../src/messages/en.json";
+import hi from "../src/messages/hi.json";
+import mr from "../src/messages/mr.json";
 import type { Listing } from "../src/lib/rentals";
+
+test.use({ channel: process.env.E2E_CHROMIUM_CHANNEL, serviceWorkers: "block" });
 
 const listing: Listing = {
   id: "fixture-listing",
@@ -83,3 +87,38 @@ test("farmer edits rental terms and sees them before requesting equipment", asyn
   await expect(booking.getByText(messages.rent.withFuel)).toHaveCount(0);
   await expect(booking.locator('input[type="date"]').last()).toBeInViewport({ ratio: 1 });
 });
+
+for (const [locale, copy] of Object.entries({ en: messages, hi, mr })) {
+  test(`${locale} farmer can retry cancellation of a posted rental need`, async ({ page }) => {
+    const token = `test.${Buffer.from(JSON.stringify({
+      kind: "farmer", exp: Math.floor(Date.now() / 1000) + 600,
+    })).toString("base64url")}.test`;
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.addInitScript(({ value, locale }) => {
+      localStorage.setItem("agrodesk.access", value);
+      localStorage.setItem("agrodesk.locale", locale);
+    }, { value: token, locale });
+    const date = new Date().toISOString().slice(0, 10);
+    const need = { id: "fixture-need", kind: "tractor", start_date: date, end_date: date };
+    let attempts = 0;
+    await page.route("**/api/backend/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/needs/mine")) {
+        return route.fulfill({ json: [{ ...need, status: attempts === 2 ? "cancelled" : "open" }] });
+      }
+      if (path.endsWith(`/needs/${need.id}/cancel`)) {
+        return ++attempts === 1 ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: {} });
+      }
+      return route.fulfill({ json: [] });
+    });
+    await page.goto("/farm/rent");
+    const cancel = page.getByRole("button", { name: copy.rent.cancelNeed });
+    await cancel.click();
+    await expect(page.getByText(copy.rent.cancelNeedFailed)).toBeVisible();
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("empty-state")).toBeVisible();
+    await expect(cancel).toHaveCount(0);
+  });
+}

@@ -15,7 +15,7 @@ import { TrustBadges } from "@/components/trust-badges";
 import { ApiError, apiJson } from "@/lib/api";
 import {
   KINDS, fmtDate, isoDay, rupees,
-  type Booking, type Kind, type Listing,
+  type Booking, type Kind, type Listing, type Need,
 } from "@/lib/rentals";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export default function RentPage() {
   const [bookingFailed, setBookingFailed] = useState(false);
   const [picked, setPicked] = useState<Listing | null>(null);
   const [needOpen, setNeedOpen] = useState(false);
-  const [needPosted, setNeedPosted] = useState(false);
+  const [needVersion, setNeedVersion] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -108,11 +108,13 @@ export default function RentPage() {
       </div>
 
       <Card className="flex items-center justify-between gap-2 py-3">
-        <p className="text-sm text-muted">{needPosted ? t("needPosted") : t("postNeedHint")}</p>
+        <p className="text-sm text-muted">{needVersion > 0 ? t("needPosted") : t("postNeedHint")}</p>
         <Button size="sm" variant="outline" onClick={() => setNeedOpen(true)} data-testid="post-need">
           {t("postNeed")}
         </Button>
       </Card>
+
+      <OpenNeeds key={needVersion} />
 
       {bookingFailed && <ErrorState onRetry={loadBookings} />}
       {listingFailed ? <ErrorState onRetry={() => setListingAttempt((n) => n + 1)} /> :
@@ -158,7 +160,7 @@ export default function RentPage() {
         onClose={() => setNeedOpen(false)}
         onDone={() => {
           setNeedOpen(false);
-          setNeedPosted(true);
+          setNeedVersion((version) => version + 1);
         }}
       />
       <RequestSheet
@@ -174,6 +176,61 @@ export default function RentPage() {
 
       <p className="text-xs text-muted-foreground leading-relaxed">{t("disclaimer")}</p>
     </div>
+  );
+}
+
+function OpenNeeds() {
+  const t = useTranslations("rent");
+  const [needs, setNeeds] = useState<Need[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [pending, setPending] = useState<string | null>(null);
+  const [cancelFailed, setCancelFailed] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiJson.get<Need[]>("/v1/rentals/needs/mine")
+      .then((rows) => { if (active) setNeeds(rows.filter((need) => need.status === "open")); })
+      .catch(() => { if (active) setLoadFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  async function cancel(need: Need) {
+    setPending(need.id);
+    setCancelFailed(null);
+    try {
+      await apiJson.post(`/v1/rentals/needs/${need.id}/cancel`, {});
+      setNeeds((rows) => rows.filter((row) => row.id !== need.id));
+    } catch {
+      setCancelFailed(need.id);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  if (loadFailed) return <ErrorState onRetry={() => {
+    setLoadFailed(false);
+    setAttempt((value) => value + 1);
+  }} />;
+  if (!needs.length) return null;
+  return (
+    <section className="space-y-2" aria-label={t("myOpenNeeds")}>
+      <p className="text-xs text-muted">{t("myOpenNeeds")}</p>
+      {needs.map((need) => (
+        <Card key={need.id} className="space-y-2 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium">{t(`kind.${need.kind}`)}</p>
+              <p className="text-xs text-muted">{fmtDate(need.start_date)}–{fmtDate(need.end_date)}</p>
+            </div>
+            <Button size="sm" variant="outline" disabled={pending !== null} onClick={() => cancel(need)}>
+              {t("cancelNeed")}
+            </Button>
+          </div>
+          {cancelFailed === need.id && <p role="alert" className="text-xs text-danger">{t("cancelNeedFailed")}</p>}
+        </Card>
+      ))}
+    </section>
   );
 }
 

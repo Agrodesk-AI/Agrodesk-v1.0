@@ -144,6 +144,8 @@ Built: rentals (listings, needs, bookings, masked contact, ratings), community f
 - [x] FARM-07 Show rental listing verification and terms at the point of listing or booking — 2026-12-20 Codex
 - [x] FARM-09 Let owners edit rental rates and inclusions and show those details before booking — 2026-12-20 Codex
 
+- [x] FARM-10 Let farmers view and cancel open rental needs — 2026-12-20 Codex
+
 ## WA: WhatsApp channel
 
 Built: outbox, BSP adapter interface (Meta Cloud API and Gupshup adapters), signed webhook, 24-hour window.
