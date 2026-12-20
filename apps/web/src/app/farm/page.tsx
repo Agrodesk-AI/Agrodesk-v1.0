@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  MapPin, MessageCircle, ShoppingBag, Tractor, Users,
+  LifeBuoy, MapPin, MessageCircle, ShoppingBag, Tractor, Users,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { InterestList } from "@/components/interest-list";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export default function FarmHome() {
   const t = useTranslations("farm");
+  const st = useTranslations("support");
   const { locale, setLocale } = useLocaleCtx();
   const [me, setMe] = useState<FarmerMe | null>(null);
   const [nearby, setNearby] = useState<NearbyTehsil[]>([]);
@@ -102,6 +103,19 @@ export default function FarmHome() {
           <div className="min-w-0">
             <p className="font-medium">{t("kisanMitraTitle")}</p>
             <p className="truncate text-sm text-muted">{t("kisanMitraBody")}</p>
+          </div>
+        </Card>
+      </Link>
+
+      {/* Dealer support: complaints, service and parts availability */}
+      <Link href="/farm/support" data-testid="support-bar">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-subtle">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle">
+            <LifeBuoy className="h-5 w-5 text-primary" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-medium">{st("title")}</p>
+            <p className="truncate text-sm text-muted">{st("supportBarBody")}</p>
           </div>
         </Card>
       </Link>

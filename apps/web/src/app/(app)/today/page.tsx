@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Hand, IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
+import { Hand, Headset, IndianRupee, MessageCircle, Phone, Wrench } from "lucide-react";
 import { apiJson } from "@/lib/api";
 import { authStore, decodePrincipal } from "@/lib/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -73,11 +73,19 @@ const ICONS = { service: Wrench, dues: IndianRupee, handoff: Hand } as const;
 
 export default function TodayPage() {
   const t = useTranslations("today");
+  const st = useTranslations("support");
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [outcomeFor, setOutcomeFor] = useState<Task | null>(null);
+  const role = decodePrincipal(authStore.access)?.role ?? "";
+  const canSupport = ["owner", "sales", "service"].includes(role);
+  const supportLink = canSupport ? (
+    <ButtonLink href="/support" size="sm" variant="outline" data-testid="open-support-inbox">
+      <Headset className="h-4 w-4" /> {st("openSupport")}
+    </ButtonLink>
+  ) : null;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,23 +105,28 @@ export default function TodayPage() {
   if (loadFailed) return <ErrorState onRetry={load} />;
   if (loading) return <LoadingSkeleton />;
   if (items.length === 0) {
-    const role = decodePrincipal(authStore.access)?.role ?? "";
     return (
-      <Empty
-        title={t("empty")}
-        body={t("emptyBody")}
-        action={
-          ["owner", "sales"].includes(role) ? (
-            <ButtonLink href="/leads/new">{t("addLead")}</ButtonLink>
-          ) : undefined
-        }
-      />
+      <>
+        {supportLink && <header className="mb-3 flex items-start justify-between gap-2"><h1 className="text-xl font-semibold">{t("title")}</h1>{supportLink}</header>}
+        <Empty
+          title={t("empty")}
+          body={t("emptyBody")}
+          action={
+            ["owner", "sales"].includes(role) ? (
+              <ButtonLink href="/leads/new">{t("addLead")}</ButtonLink>
+            ) : undefined
+          }
+        />
+      </>
     );
   }
 
   return (
     <>
-      <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
+      <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        {supportLink}
+      </header>
       <div className="space-y-3">
         {items.map(({ task, subject }) => {
           const Icon = subject && subject.kind !== "lead" ? ICONS[subject.kind] : null;

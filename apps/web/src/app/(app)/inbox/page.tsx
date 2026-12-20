@@ -4,9 +4,10 @@ import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Bot, Clock, Hand, MessagesSquare, UserCheck } from "lucide-react";
+import { Bot, Clock, Hand, Headset, MessagesSquare, UserCheck } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Empty } from "@/components/ui/empty";
@@ -58,6 +59,7 @@ function ThreadRow({ th }: { th: InboxThreadSummary }) {
 
 export default function InboxPage() {
   const t = useTranslations("inbox");
+  const st = useTranslations("support");
   const [view, setView] = useState<View>("needs_human");
   const [rows, setRows] = useState<InboxThreadSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,11 +87,16 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-4 pb-4">
-      <header>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <MessagesSquare className="h-5 w-5" /> {t("title")}
-        </h1>
-        <p className="text-sm text-muted">{t("subtitle")}</p>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="flex items-center gap-2 text-xl font-semibold">
+            <MessagesSquare className="h-5 w-5" /> {t("title")}
+          </h1>
+          <p className="text-sm text-muted">{t("subtitle")}</p>
+        </div>
+        <ButtonLink href="/support" size="sm" variant="outline" data-testid="open-support-inbox">
+          <Headset className="h-4 w-4" /> {st("openSupport")}
+        </ButtonLink>
       </header>
       <div className="flex gap-2">
         {(["needs_human", "all"] as View[]).map((v) => (

@@ -14,7 +14,8 @@
     "settings": "Settings",
     "stock": "Used stock",
     "parts": "Parts",
-    "inbox": "Inbox"
+    "inbox": "Inbox",
+    "support": "Support"
   },
   "common": {
     "close": "Close",
@@ -263,7 +264,8 @@
     "home": "Home",
     "profile": "Profile",
     "rent": "Rent",
-    "community": "Community"
+    "community": "Community",
+    "support": "Support"
   },
   "farm": {
     "chatShareTitle": "Share your details with a dealer?",
@@ -1035,12 +1037,8 @@
       "system": "Auto message"
     },
     "media": {
-      "audio": "Voice message",
-      "image": "Photo",
-      "video": "Video",
-      "document": "Document",
-      "sticker": "Sticker",
-      "unknown": "Attachment"
+      "photo": "Photo",
+      "attachment": "Attachment"
     },
     "humanOwned": "Staff",
     "rivaOwned": "Riva",
@@ -1080,10 +1078,6 @@
     "queued": "sending…",
     "notSent": "not sent",
     "offline": "No connection. Your reply was not sent; try again.",
-    "media": {
-      "photo": "Photo",
-      "attachment": "Attachment"
-    },
     "saveFailed": "Could not save. Try again.",
     "why": "Why?",
     "intent": "Intent",
@@ -1297,5 +1291,143 @@
     "minutesShort": "{n}m",
     "hoursShort": "{n}h",
     "daysShort": "{n}d"
+  },
+  "support": {
+    "title": "Support & complaints",
+    "subtitle": "Ask your dealer about service, parts or a problem.",
+    "noDealers": "No dealer record found for your phone",
+    "noDealersBody": "Ask your dealer to save your phone number, then try again.",
+    "dealer": "Dealer",
+    "chooseDealer": "Choose dealer",
+    "newRequest": "New request",
+    "category": "Category",
+    "categories": {
+      "auto": "Detect automatically",
+      "complaint": "Complaint",
+      "service_request": "Service request",
+      "parts_inquiry": "Parts enquiry",
+      "callback": "Callback request",
+      "general": "General"
+    },
+    "categoryLabel": {
+      "complaint": "Complaint",
+      "service_request": "Service request",
+      "parts_inquiry": "Parts enquiry",
+      "callback": "Callback request",
+      "general": "General"
+    },
+    "subject": "Subject",
+    "subjectPlaceholder": "Short summary",
+    "description": "Describe the issue",
+    "descriptionPlaceholder": "What happened?",
+    "relatedJob": "Related service job (optional)",
+    "noJob": "None",
+    "submit": "Submit request",
+    "submitting": "Submitting...",
+    "submitFailed": "Could not submit the request. Please try again.",
+    "ackTitle": "Request registered",
+    "myCases": "My cases",
+    "noCases": "No cases yet",
+    "noCasesBody": "Your requests will appear here with updates from the dealer.",
+    "caseNo": "Case #{no}",
+    "loadFailed": "Could not load. Please try again.",
+    "noAccess": "You do not have access to this screen.",
+    "back": "Back",
+    "refresh": "Refresh",
+    "serviceJobs": "Your service jobs",
+    "noJobs": "No service jobs found.",
+    "partsTitle": "Check parts availability",
+    "partsPlaceholder": "Part name or number",
+    "search": "Search",
+    "searching": "Searching...",
+    "noParts": "No matching parts found.",
+    "partsNote": "Availability only. Ask the dealer for prices.",
+    "availability": {
+      "in_stock": "In stock",
+      "low_stock": "Low stock",
+      "out_of_stock": "Out of stock"
+    },
+    "jobStatus": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "ready": "Ready",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "waiting_customer": "Waiting for you",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "timeline": "Updates",
+    "addMessage": "Add a message",
+    "messagePlaceholder": "Type your message",
+    "sendMessage": "Send",
+    "sending": "Sending...",
+    "messageFailed": "Could not send the message. Please try again.",
+    "events": {
+      "created": "Request created",
+      "acknowledged": "Acknowledged",
+      "triaged": "Triaged",
+      "assigned": "Assigned",
+      "taken_over": "Taken over",
+      "status_changed": "Status changed",
+      "staff_reply": "Dealer reply",
+      "customer_message": "You",
+      "resolved": "Resolved",
+      "reopened": "Reopened"
+    },
+    "inboxTitle": "Support cases",
+    "inboxSubtitle": "Customer requests handed off to dealer staff",
+    "openSupport": "Support cases",
+    "views": {
+      "open": "Open",
+      "unassigned": "Unassigned",
+      "mine": "Mine",
+      "all": "All"
+    },
+    "emptyCases": "No support cases",
+    "emptyCasesBody": "New customer requests will appear here.",
+    "unassigned": "Unassigned",
+    "assignedTo": "Assigned to {name}",
+    "needsHuman": "Needs staff",
+    "takeOver": "Take over",
+    "takingOver": "Taking over...",
+    "assign": "Assign",
+    "assignTo": "Assign to",
+    "replyPlaceholder": "Reply to the customer",
+    "reply": "Send reply",
+    "replying": "Sending...",
+    "replyFailed": "Could not send the reply. Please try again.",
+    "actionFailed": "Action failed. Please try again.",
+    "statusLabel": "Status",
+    "markInProgress": "In progress",
+    "markWaiting": "Waiting for customer",
+    "markResolved": "Mark resolved",
+    "markClosed": "Close case",
+    "reopen": "Reopen",
+    "customer": "Customer",
+    "phone": "Phone",
+    "language": "Language",
+    "serviceJob": "Service job",
+    "notFound": "Case not found",
+    "allCases": "All cases",
+    "caseDetail": "Case #{no}",
+    "priorityLabel": "Priority",
+    "summaryOpen": "Open",
+    "summaryUnassigned": "Unassigned",
+    "summaryUrgent": "Urgent",
+    "summaryNeedsHuman": "Needs staff",
+    "viewCase": "View case",
+    "jobNo": "Job #{no}",
+    "supportBarBody": "Service, parts or a complaint"
   }
 }

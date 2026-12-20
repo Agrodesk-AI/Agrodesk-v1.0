@@ -14,7 +14,8 @@
     "settings": "सेटिंग्ज",
     "stock": "जुना स्टॉक",
     "parts": "पार्ट्स",
-    "inbox": "इनबॉक्स"
+    "inbox": "इनबॉक्स",
+    "support": "मदत"
   },
   "common": {
     "close": "बंद करा",
@@ -263,7 +264,8 @@
     "home": "मुख्य",
     "profile": "प्रोफाइल",
     "rent": "भाडे",
-    "community": "समुदाय"
+    "community": "समुदाय",
+    "support": "मदत"
   },
   "farm": {
     "chatShareTitle": "तुमची माहिती डीलरला द्यायची का?",
@@ -1035,12 +1037,8 @@
       "system": "ऑटो संदेश"
     },
     "media": {
-      "audio": "व्हॉइस मेसेज",
-      "image": "फोटो",
-      "video": "व्हिडिओ",
-      "document": "दस्तऐवज",
-      "sticker": "स्टिकर",
-      "unknown": "अटॅचमेंट"
+      "photo": "फोटो",
+      "attachment": "अटॅचमेंट"
     },
     "humanOwned": "स्टाफ",
     "rivaOwned": "रीवा",
@@ -1080,10 +1078,6 @@
     "queued": "पाठवत आहे…",
     "notSent": "पाठवले नाही",
     "offline": "कनेक्शन नाही. उत्तर गेले नाही, पुन्हा प्रयत्न करा.",
-    "media": {
-      "photo": "फोटो",
-      "attachment": "अटॅचमेंट"
-    },
     "saveFailed": "सेव्ह झाले नाही. पुन्हा प्रयत्न करा.",
     "why": "का?",
     "intent": "हेतू",
@@ -1297,5 +1291,143 @@
     "minutesShort": "{n}मि",
     "hoursShort": "{n}ता",
     "daysShort": "{n}दि"
+  },
+  "support": {
+    "title": "मदत आणि तक्रारी",
+    "subtitle": "सर्व्हिस, पार्ट्स किंवा कोणत्याही अडचणीबद्दल तुमच्या डीलरला विचारा.",
+    "noDealers": "तुमच्या फोनसाठी कोणतीही डीलर नोंद सापडली नाही",
+    "noDealersBody": "तुमच्या डीलरला तुमचा फोन नंबर सेव्ह करायला सांगा, मग पुन्हा प्रयत्न करा.",
+    "dealer": "डीलर",
+    "chooseDealer": "डीलर निवडा",
+    "newRequest": "नवीन तक्रार",
+    "category": "प्रकार",
+    "categories": {
+      "auto": "स्वतः ओळखा",
+      "complaint": "तक्रार",
+      "service_request": "सर्व्हिस विनंती",
+      "parts_inquiry": "पार्ट्स चौकशी",
+      "callback": "कॉलबॅक विनंती",
+      "general": "सामान्य"
+    },
+    "categoryLabel": {
+      "complaint": "तक्रार",
+      "service_request": "सर्व्हिस विनंती",
+      "parts_inquiry": "पार्ट्स चौकशी",
+      "callback": "कॉलबॅक विनंती",
+      "general": "सामान्य"
+    },
+    "subject": "विषय",
+    "subjectPlaceholder": "थोडक्यात माहिती",
+    "description": "अडचण सांगा",
+    "descriptionPlaceholder": "काय झाले?",
+    "relatedJob": "संबंधित सर्व्हिस जॉब (ऐच्छिक)",
+    "noJob": "काही नाही",
+    "submit": "विनंती पाठवा",
+    "submitting": "पाठवत आहे...",
+    "submitFailed": "विनंती पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+    "ackTitle": "विनंती नोंदवली गेली",
+    "myCases": "माझे केस",
+    "noCases": "अजून कोणतेही केस नाही",
+    "noCasesBody": "तुमच्या विनंत्या आणि डीलरचे अपडेट येथे दिसतील.",
+    "caseNo": "केस #{no}",
+    "loadFailed": "लोड करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+    "noAccess": "तुम्हाला या स्क्रीनचा प्रवेश नाही.",
+    "back": "मागे",
+    "refresh": "रिफ्रेश",
+    "serviceJobs": "तुमचे सर्व्हिस जॉब",
+    "noJobs": "कोणताही सर्व्हिस जॉब सापडला नाही.",
+    "partsTitle": "पार्ट्सची उपलब्धता पहा",
+    "partsPlaceholder": "पार्टचे नाव किंवा नंबर",
+    "search": "शोधा",
+    "searching": "शोधत आहे...",
+    "noParts": "जुळणारा पार्ट सापडला नाही.",
+    "partsNote": "फक्त उपलब्धता. किंमतीसाठी डीलरला विचारा.",
+    "availability": {
+      "in_stock": "स्टॉकमध्ये",
+      "low_stock": "स्टॉक कमी",
+      "out_of_stock": "स्टॉकमध्ये नाही"
+    },
+    "jobStatus": {
+      "open": "सुरू",
+      "in_progress": "चालू आहे",
+      "ready": "तयार",
+      "delivered": "डिलिव्हर झाले",
+      "cancelled": "रद्द"
+    },
+    "status": {
+      "open": "सुरू",
+      "in_progress": "चालू आहे",
+      "waiting_customer": "तुमच्या उत्तराची प्रतीक्षा",
+      "resolved": "निकाली",
+      "closed": "बंद"
+    },
+    "priority": {
+      "low": "कमी",
+      "normal": "सामान्य",
+      "high": "जास्त",
+      "urgent": "तातडीचे"
+    },
+    "timeline": "अपडेट",
+    "addMessage": "संदेश जोडा",
+    "messagePlaceholder": "तुमचा संदेश लिहा",
+    "sendMessage": "पाठवा",
+    "sending": "पाठवत आहे...",
+    "messageFailed": "संदेश पाठवता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+    "events": {
+      "created": "विनंती तयार झाली",
+      "acknowledged": "दखल घेतली",
+      "triaged": "वर्गीकरण झाले",
+      "assigned": "सोपवले",
+      "taken_over": "काम सुरू केले",
+      "status_changed": "स्थिती बदलली",
+      "staff_reply": "डीलरचे उत्तर",
+      "customer_message": "तुम्ही",
+      "resolved": "निकाली",
+      "reopened": "पुन्हा उघडले"
+    },
+    "inboxTitle": "सपोर्ट केस",
+    "inboxSubtitle": "डीलर स्टाफला पाठवलेल्या ग्राहक विनंत्या",
+    "openSupport": "सपोर्ट केस",
+    "views": {
+      "open": "सुरू",
+      "unassigned": "न सोपवलेले",
+      "mine": "माझे",
+      "all": "सर्व"
+    },
+    "emptyCases": "कोणतेही सपोर्ट केस नाही",
+    "emptyCasesBody": "नवीन ग्राहक विनंत्या येथे दिसतील.",
+    "unassigned": "न सोपवलेले",
+    "assignedTo": "{name} यांना सोपवले",
+    "needsHuman": "स्टाफ हवा",
+    "takeOver": "काम घ्या",
+    "takingOver": "काम घेत आहे...",
+    "assign": "सोपवा",
+    "assignTo": "कोणाला सोपवायचे",
+    "replyPlaceholder": "ग्राहकाला उत्तर लिहा",
+    "reply": "उत्तर पाठवा",
+    "replying": "पाठवत आहे...",
+    "replyFailed": "उत्तर पाठवता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+    "actionFailed": "कृती अयशस्वी. कृपया पुन्हा प्रयत्न करा.",
+    "statusLabel": "स्थिती",
+    "markInProgress": "चालू आहे",
+    "markWaiting": "ग्राहकाची प्रतीक्षा",
+    "markResolved": "निकाली म्हणून चिन्हांकित करा",
+    "markClosed": "केस बंद करा",
+    "reopen": "पुन्हा उघडा",
+    "customer": "ग्राहक",
+    "phone": "फोन",
+    "language": "भाषा",
+    "serviceJob": "सर्व्हिस जॉब",
+    "notFound": "केस सापडला नाही",
+    "allCases": "सर्व केस",
+    "caseDetail": "केस #{no}",
+    "priorityLabel": "प्राधान्य",
+    "summaryOpen": "सुरू",
+    "summaryUnassigned": "न सोपवलेले",
+    "summaryUrgent": "तातडीचे",
+    "summaryNeedsHuman": "स्टाफ हवा",
+    "viewCase": "केस पहा",
+    "jobNo": "जॉब #{no}",
+    "supportBarBody": "सर्व्हिस, पार्ट्स किंवा तक्रार"
   }
 }

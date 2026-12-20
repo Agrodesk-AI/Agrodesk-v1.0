@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { LoadingSkeleton } from "@/components/ui/screen-state";
 import {
   CheckSquare,
+  Headset,
   IndianRupee,
   LayoutDashboard,
   List,
@@ -32,6 +33,7 @@ type NavKey =
   | "today"
   | "leads"
   | "inbox"
+  | "support"
   | "add"
   | "service"
   | "dues"
@@ -52,12 +54,14 @@ type NavItem = {
 
 const LEADS_ROLES = ["owner", "sales", "platform_admin"];
 const INBOX_ROLES = ["owner", "sales"];
+const SUPPORT_ROLES = ["owner", "sales", "service"];
 const allNavItems: NavItem[] = [
   { href: "/dashboard", key: "dashboard", Icon: LayoutDashboard, roles: ["owner"] },
   { href: "/today", key: "today", Icon: CheckSquare },
   { href: "/leads", key: "leads", Icon: List, roles: LEADS_ROLES },
   { href: "/leads/new", key: "add", Icon: Plus, primary: true, roles: LEADS_ROLES },
   { href: "/inbox", key: "inbox", Icon: MessagesSquare, roles: INBOX_ROLES },
+  { href: "/support", key: "support", Icon: Headset, roles: SUPPORT_ROLES, secondary: true },
   { href: "/service", key: "service", Icon: Wrench, roles: ["owner", "service"], secondary: true },
   { href: "/dues", key: "dues", Icon: IndianRupee, roles: ["owner", "recovery"], secondary: true },
   { href: "/stock", key: "stock", Icon: Tractor, roles: ["owner", "sales"], secondary: true },

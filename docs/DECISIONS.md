@@ -485,3 +485,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - **Decision:** Support requests are stored in dealer-scoped `support_cases` and append-only `support_case_events` (`0032_support_cases`, RLS tenant + platform-admin policies). Farmer endpoints use the platform session plus explicit ownership checks: the signed-in account's phone is matched to its own `customers` rows, and `dealer_id` comes only from the resolved customer row. Dealer inbox endpoints use the tenant session and roles `owner, sales, service`.
 - **Triage:** Deterministic keyword rules in en/hi/mr (explicit category wins); acknowledgements are fixed templates with the case number and never mention price, discount, delivery, subsidy or a resolution time. No LLM call, so triage is reproducible and testable without a provider.
 - **Idempotency:** Case creation is keyed by `(dealer_id, farmer:<customer_id>:<client_key>)`; staff replies by `(case_id, staff:<user_id>:<client_key>)`. Parts results expose availability only (never prices), and service job status omits estimate/final amounts.
+
+## 2026-12-20 - AGT-10 support web chat and dealer inbox UI
+
+- **Decision:** Farmer support lives at `/farm/support` with a bottom-nav item and home-screen bar; dealer support lives at `/support` and `/support/[caseId]` for roles `owner, sales, service`. The support inbox is a sidebar item (`secondary: true`) so the 6-item mobile bottom bar still fits 360 px; mobile staff reach it from the Today and Inbox headers.
+- **UI:** All text comes from `support.*`, `nav.support` and `farmNav.support` in the en/hi/mr catalogs. The UI mirrors `apps/api/app/schemas/support.py` in `apps/web/src/lib/support.ts`; support screens never render prices or job amounts.

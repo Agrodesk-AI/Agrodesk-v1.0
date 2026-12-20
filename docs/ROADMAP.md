@@ -102,7 +102,8 @@ Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock sug
 - [x] AGT-08 `S2` Per-dealer token budget; global kill switch per agent — 2026-12-18 Codex
 - [x] AGT-09 `S3` Customer support backend: triage, service status, parts enquiries, complaint/callback handoff — 2026-12-20 OpenCode (sprint/agt-support-recovery)
   - `0032_support_cases` (`support_cases`, `support_case_events`, dealer RLS), deterministic en/hi/mr triage + acknowledgement, farmer endpoints authorised via the signed-in account's phone (own dealers, cases, service jobs without amounts, parts availability without prices), dealer inbox endpoints (summary, views, take-over, assign, idempotent reply, status transitions).
-- [ ] AGT-10 `S3` Customer support web chat + dealer inbox handoff
+- [x] AGT-10 `S3` Customer support web chat + dealer inbox handoff — 2026-12-20 OpenCode (sprint/agt-support-recovery)
+  - Farmer `/farm/support` screen (new request with acknowledgement, case timeline and messages, own service job status, parts availability) and dealer `/support` inbox + `/support/[caseId]` review screen (take-over, assign, status transitions, idempotent reply), localised in en/hi/mr.
 - [ ] AGT-11 `S3` Money recovery policy and safe scheduling on the existing dues ledger
 - [ ] AGT-12 `S3` Dealer web review of recovery recommendations and outcomes
 - [ ] AGT-13 `S5` Stage and sign off both new web agents (en/hi/mr, 360×800 and desktop)

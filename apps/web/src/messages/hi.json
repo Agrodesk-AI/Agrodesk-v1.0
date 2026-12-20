@@ -14,7 +14,8 @@
     "settings": "सेटिंग्स",
     "stock": "पुराना स्टॉक",
     "parts": "पार्ट्स",
-    "inbox": "इनबॉक्स"
+    "inbox": "इनबॉक्स",
+    "support": "सहायता"
   },
   "common": {
     "close": "बंद करें",
@@ -263,7 +264,8 @@
     "home": "होम",
     "profile": "प्रोफ़ाइल",
     "rent": "किराया",
-    "community": "समुदाय"
+    "community": "समुदाय",
+    "support": "सहायता"
   },
   "farm": {
     "chatShareTitle": "अपनी जानकारी डीलर को दें?",
@@ -1035,12 +1037,8 @@
       "system": "ऑटो संदेश"
     },
     "media": {
-      "audio": "वॉइस मैसेज",
-      "image": "फ़ोटो",
-      "video": "वीडियो",
-      "document": "दस्तावेज़",
-      "sticker": "स्टिकर",
-      "unknown": "अटैचमेंट"
+      "photo": "फ़ोटो",
+      "attachment": "अटैचमेंट"
     },
     "humanOwned": "स्टाफ़",
     "rivaOwned": "रीवा",
@@ -1080,10 +1078,6 @@
     "queued": "भेजा जा रहा है…",
     "notSent": "नहीं भेजा गया",
     "offline": "कनेक्शन नहीं है। जवाब नहीं गया, फिर कोशिश करें।",
-    "media": {
-      "photo": "फ़ोटो",
-      "attachment": "अटैचमेंट"
-    },
     "saveFailed": "सेव नहीं हुआ। फिर कोशिश करें।",
     "why": "क्यों?",
     "intent": "इरादा",
@@ -1297,5 +1291,143 @@
     "minutesShort": "{n}मि",
     "hoursShort": "{n}घं",
     "daysShort": "{n}दि"
+  },
+  "support": {
+    "title": "सहायता और शिकायत",
+    "subtitle": "सर्विस, पार्ट्स या किसी समस्या के बारे में अपने डीलर से पूछें।",
+    "noDealers": "आपके फ़ोन के लिए कोई डीलर रिकॉर्ड नहीं मिला",
+    "noDealersBody": "अपने डीलर से कहें कि वह आपका फ़ोन नंबर सेव करे, फिर दोबारा कोशिश करें।",
+    "dealer": "डीलर",
+    "chooseDealer": "डीलर चुनें",
+    "newRequest": "नई शिकायत",
+    "category": "श्रेणी",
+    "categories": {
+      "auto": "स्वयं पहचानें",
+      "complaint": "शिकायत",
+      "service_request": "सर्विस अनुरोध",
+      "parts_inquiry": "पार्ट्स पूछताछ",
+      "callback": "कॉलबैक अनुरोध",
+      "general": "सामान्य"
+    },
+    "categoryLabel": {
+      "complaint": "शिकायत",
+      "service_request": "सर्विस अनुरोध",
+      "parts_inquiry": "पार्ट्स पूछताछ",
+      "callback": "कॉलबैक अनुरोध",
+      "general": "सामान्य"
+    },
+    "subject": "विषय",
+    "subjectPlaceholder": "छोटा सारांश",
+    "description": "समस्या बताएं",
+    "descriptionPlaceholder": "क्या हुआ?",
+    "relatedJob": "संबंधित सर्विस जॉब (वैकल्पिक)",
+    "noJob": "कोई नहीं",
+    "submit": "अनुरोध भेजें",
+    "submitting": "भेजा जा रहा है...",
+    "submitFailed": "अनुरोध नहीं भेजा जा सका। कृपया दोबारा कोशिश करें।",
+    "ackTitle": "अनुरोध दर्ज हुआ",
+    "myCases": "मेरे केस",
+    "noCases": "अभी कोई केस नहीं",
+    "noCasesBody": "आपके अनुरोध और डीलर के अपडेट यहाँ दिखेंगे।",
+    "caseNo": "केस #{no}",
+    "loadFailed": "लोड नहीं हो सका। कृपया दोबारा कोशिश करें।",
+    "noAccess": "आपको इस स्क्रीन का एक्सेस नहीं है।",
+    "back": "वापस",
+    "refresh": "रीफ़्रेश",
+    "serviceJobs": "आपके सर्विस जॉब",
+    "noJobs": "कोई सर्विस जॉब नहीं मिला।",
+    "partsTitle": "पार्ट्स की उपलब्धता देखें",
+    "partsPlaceholder": "पार्ट का नाम या नंबर",
+    "search": "खोजें",
+    "searching": "खोजा जा रहा है...",
+    "noParts": "कोई मिलता पार्ट नहीं मिला।",
+    "partsNote": "केवल उपलब्धता। कीमत के लिए डीलर से पूछें।",
+    "availability": {
+      "in_stock": "स्टॉक में",
+      "low_stock": "स्टॉक कम",
+      "out_of_stock": "स्टॉक में नहीं"
+    },
+    "jobStatus": {
+      "open": "खुला",
+      "in_progress": "चल रहा है",
+      "ready": "तैयार",
+      "delivered": "डिलीवर हुआ",
+      "cancelled": "रद्द"
+    },
+    "status": {
+      "open": "खुला",
+      "in_progress": "चल रहा है",
+      "waiting_customer": "आपके जवाब का इंतज़ार",
+      "resolved": "हल हुआ",
+      "closed": "बंद"
+    },
+    "priority": {
+      "low": "कम",
+      "normal": "सामान्य",
+      "high": "ज़्यादा",
+      "urgent": "तत्काल"
+    },
+    "timeline": "अपडेट",
+    "addMessage": "संदेश जोड़ें",
+    "messagePlaceholder": "अपना संदेश लिखें",
+    "sendMessage": "भेजें",
+    "sending": "भेजा जा रहा है...",
+    "messageFailed": "संदेश नहीं भेजा जा सका। कृपया दोबारा कोशिश करें।",
+    "events": {
+      "created": "अनुरोध बनाया गया",
+      "acknowledged": "स्वीकृति दी गई",
+      "triaged": "वर्गीकृत",
+      "assigned": "सौंपा गया",
+      "taken_over": "काम शुरू किया",
+      "status_changed": "स्थिति बदली",
+      "staff_reply": "डीलर का जवाब",
+      "customer_message": "आप",
+      "resolved": "हल हुआ",
+      "reopened": "दोबारा खुला"
+    },
+    "inboxTitle": "सहायता केस",
+    "inboxSubtitle": "डीलर स्टाफ़ को भेजे गए ग्राहक अनुरोध",
+    "openSupport": "सहायता केस",
+    "views": {
+      "open": "खुले",
+      "unassigned": "बिना असाइन",
+      "mine": "मेरे",
+      "all": "सभी"
+    },
+    "emptyCases": "कोई सहायता केस नहीं",
+    "emptyCasesBody": "नए ग्राहक अनुरोध यहाँ दिखेंगे।",
+    "unassigned": "बिना असाइन",
+    "assignedTo": "{name} को सौंपा गया",
+    "needsHuman": "स्टाफ़ चाहिए",
+    "takeOver": "काम लें",
+    "takingOver": "काम लिया जा रहा है...",
+    "assign": "सौंपें",
+    "assignTo": "किसे सौंपें",
+    "replyPlaceholder": "ग्राहक को जवाब लिखें",
+    "reply": "जवाब भेजें",
+    "replying": "भेजा जा रहा है...",
+    "replyFailed": "जवाब नहीं भेजा जा सका। कृपया दोबारा कोशिश करें।",
+    "actionFailed": "कार्रवाई विफल रही। कृपया दोबारा कोशिश करें।",
+    "statusLabel": "स्थिति",
+    "markInProgress": "चल रहा है",
+    "markWaiting": "ग्राहक का इंतज़ार",
+    "markResolved": "हल हुआ चिह्नित करें",
+    "markClosed": "केस बंद करें",
+    "reopen": "दोबारा खोलें",
+    "customer": "ग्राहक",
+    "phone": "फ़ोन",
+    "language": "भाषा",
+    "serviceJob": "सर्विस जॉब",
+    "notFound": "केस नहीं मिला",
+    "allCases": "सभी केस",
+    "caseDetail": "केस #{no}",
+    "priorityLabel": "प्राथमिकता",
+    "summaryOpen": "खुले",
+    "summaryUnassigned": "बिना असाइन",
+    "summaryUrgent": "तत्काल",
+    "summaryNeedsHuman": "स्टाफ़ चाहिए",
+    "viewCase": "केस देखें",
+    "jobNo": "जॉब #{no}",
+    "supportBarBody": "सर्विस, पार्ट्स या शिकायत"
   }
 }
