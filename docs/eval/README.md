@@ -18,6 +18,20 @@ Exit code is 0 when the pass rate is at or above `--min-pass-rate` (default 0.9)
 run in CI once a provider is wired in. `--fake` is a smoke test: it proves the harness runs end
 to end with no key, not that Mitra is good.
 
+## Coverage (AGT-04)
+
+`mitra_conversations.cases.json` (35 cases) and `mitra_extended.cases.json` (78 cases)
+together hold 113 golden cases:
+
+- languages: en, hi, mr, including 11 code-mixed (Hinglish / Marathi-English) cases;
+- states: Maharashtra, Punjab, Karnataka, Uttar Pradesh, Tamil Nadu, Gujarat (tagged
+  `state:<name>`, KB snippets and crop/model context differ per state);
+- 53 deterministic guardrail cases (price, discount, EMI, loan, delivery, complaint,
+  subsidy, prompt injection, opt-out) that must pass 100% without calling the model;
+- indirect intent escalations (`intent:price_or_discount`, `intent:delivery`,
+  `intent:complaint`) and sales cases (greeting, KB grounding, visit, timeline,
+  model interest, multi-turn).
+
 ## What it does and does not cover
 
 Covered:

@@ -6,6 +6,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ### Added
 - CI now provisions Postgres and Redis and runs API lint, scoped type-checking, the full test suite with explicit cross-tenant coverage, the offline agent-eval harness smoke check, and web type-checking on every PR.
+- The Riva golden eval set now has 113 conversations across English, Hindi, Marathi and code-mixed messages from six states, including 53 deterministic guardrail cases.
 - Every Riva run can be traced to Langfuse with its prompt version, model, outcome, token usage and cost when Langfuse credentials are configured; traces contain no message text or phone numbers.
 - The agent LLM layer now falls back to a configured secondary provider after the primary exhausts its retries on timeouts, network errors or 429/5xx, without retrying configuration errors on another vendor.
 - Dada can share matching used stock with leads who consent to WhatsApp, with a cap of three automated messages per lead in seven days.

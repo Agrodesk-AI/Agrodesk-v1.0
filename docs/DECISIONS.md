@@ -474,3 +474,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - **Decision:** Agent tracing goes through a `Tracer` protocol (`packages/observability`). With `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set (and `TRACING_ENABLED=true`), `LangfuseTracer` posts one `trace-create` ingestion event per agent run; otherwise `NoOpTracer` is used. Traces include `prompt_version`, model, outcome, reason, intent, token/cost/latency and the step trace.
 - **Privacy:** `userId` is `dealer:<uuid>`; `sessionId` is a truncated SHA-256 of the customer UUID. Message bodies, replies, names and phone numbers are never sent. Tracing errors are logged and never fail the run.
 - **Status:** Staging/production verification is pending deployment credentials; code and mocked-HTTP tests are complete.
+
+## 2026-12-20 - AGT-04 golden eval set expanded to 113 cases
+
+- **Decision:** Keep the original 35 curated cases in `docs/eval/mitra_conversations.cases.json` and add `docs/eval/mitra_extended.cases.json` (78 cases). Total 113 cases: en 49, hi 34, mr 30, 11 code-mixed; six states tagged `state:*`; 53 deterministic guardrail cases (input guards + opt-out) that must pass 100% without an LLM call.
+- **Why:** The eval harness is the gate for prompt/model changes. A larger multilingual, multi-state set catches regressions in indirect escalation classification and Devanagari grounding while keeping the guardrail bar deterministic for CI.

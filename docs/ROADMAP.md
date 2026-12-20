@@ -93,7 +93,8 @@ Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock sug
 - [x] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback — 2026-12-20 OpenCode (sprint/agt-support-recovery)
   - Providers (`packages/llm`: OpenAI, OpenAI-compatible, Anthropic, fake) share timeouts, retries and stable error codes; `FallbackLLMProvider` retries on the secondary provider after exhausted transient failures. `choose_model` routes weak retrieval to the strong model.
 - [x] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval) — 2026-12-18 Claude
-- [ ] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass
+- [x] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass — 2026-12-20 OpenCode (sprint/agt-support-recovery)
+  - 113 cases across `docs/eval/mitra_conversations.cases.json` + `mitra_extended.cases.json`: en/hi/mr + 11 code-mixed, six states, 53 guardrail cases passing 53/53 deterministically.
 - [x] AGT-05 `S3` Munshi answers owner questions ("what is overdue") — 2026-12-19 Codex
 - [x] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap) — 2026-12-19 Codex
 - [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version

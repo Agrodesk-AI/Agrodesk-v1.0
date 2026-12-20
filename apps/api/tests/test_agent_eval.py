@@ -62,7 +62,7 @@ def _write(tmp_path: Path, payload: dict) -> Path:
 def test_golden_set_loads_and_is_well_formed():
     golden = load_cases(EVAL_DIR)
     assert golden.dealer_name
-    assert len(golden.cases) >= 20
+    assert len(golden.cases) >= 100  # AGT-04
     assert len({c.id for c in golden.cases}) == len(golden.cases)
     assert {c.language for c in golden.cases} == {"en", "hi", "mr"}
 
@@ -73,7 +73,14 @@ def test_golden_set_loads_and_is_well_formed():
             assert case.expect.get("reason"), f"{case.id}: a handoff needs a reason"
 
     tags = {t for c in golden.cases for t in c.tags}
-    assert {"guard", "intent", "sales", "multi_turn"} <= tags
+    assert {"guard", "intent", "sales", "multi_turn", "code_mixed", "opt_out"} <= tags
+    # Several states, not one dealer's home state only.
+    states = {t for t in tags if t.startswith("state:")}
+    assert len(states) >= 5
+    # Guardrails are deterministic and must pass 100% without a model.
+    guard_cases = [c for c in golden.cases if "guard" in c.tags]
+    assert len(guard_cases) >= 40
+    assert all(c.expect.get("reason") in INPUT_GUARD_REASONS for c in guard_cases)
 
 
 @pytest.mark.asyncio
