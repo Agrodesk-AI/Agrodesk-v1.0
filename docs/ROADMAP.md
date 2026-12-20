@@ -142,6 +142,7 @@ Built: rentals (listings, needs, bookings, masked contact, ratings), community f
 - [x] FARM-05 `S4` Admin UI for trust flags and revokes — 2026-12-18 Claude Opus (pre-existing)
 - [x] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar) — 2026-12-18 Claude Opus
 - [x] FARM-07 Show rental listing verification and terms at the point of listing or booking — 2026-12-20 Codex
+- [x] FARM-08 Add searchable farmer catalogue and link to dealer used stock — 2026-12-20 Codex
 - [x] FARM-09 Let owners edit rental rates and inclusions and show those details before booking — 2026-12-20 Codex
 
 - [x] FARM-10 Let farmers view and cancel open rental needs — 2026-12-20 Codex

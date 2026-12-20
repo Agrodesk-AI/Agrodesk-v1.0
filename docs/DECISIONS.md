@@ -462,3 +462,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - `make typecheck` is a ratchet: it checks the modules that are clean today (`app/models`, `app/schemas`, `app/data`) plus the web app via `tsc --noEmit`. Widening it to the remaining legacy mypy errors is REPO-09 rather than a CI waiver.
 - The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
 - Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
+
+## 2026-12-20 — Farmer tractor catalogue
+
+- The farmer catalogue reads shared model data under the existing farmer session. Its response exposes brand, model, horsepower and supported drivetrain. Dealer prices and offers stay on the dealer catalogue path.
+- Stored catalogue models override seed entries with the same brand and model, case-insensitively. The catalogue and Kisan Mitra reuse this shared source.
+- Use existing public dealer stock and consented buying-interest pages for the farmer's next action.

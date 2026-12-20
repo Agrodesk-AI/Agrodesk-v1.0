@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.data.tractor_catalogue import CATALOGUE
 from app.models import DealerModel, TractorCatalogue
+from app.schemas.catalogue import SharedTractorOut
 
 
 async def list_for_dealer(session: AsyncSession, dealer_id: UUID) -> list[dict]:
@@ -89,6 +90,35 @@ async def upsert_dealer_overlay(
     return row
 
 
+def _shared_tractor(brand: str, model: str, hp: int | None, specs: dict) -> SharedTractorOut:
+    drive = specs.get("drive")
+    return SharedTractorOut(
+        brand=brand,
+        model=model,
+        hp=hp,
+        drive=drive if drive in ("2WD", "4WD") else None,
+    )
+
+
+async def list_shared_models(session: AsyncSession) -> list[SharedTractorOut]:
+    """Return shared specifications only, with database rows taking precedence."""
+    models = {
+        (brand.casefold(), model.casefold()): _shared_tractor(brand, model, hp, specs)
+        for brand, model, hp, specs in CATALOGUE
+    }
+    rows = await session.execute(
+        select(
+            TractorCatalogue.brand,
+            TractorCatalogue.model,
+            TractorCatalogue.hp,
+            TractorCatalogue.specs,
+        )
+    )
+    for brand, model, hp, specs in rows:
+        models[(brand.casefold(), model.casefold())] = _shared_tractor(brand, model, hp, specs)
+    return [models[key] for key in sorted(models)]
+
+
 async def find_shared_models(
     session: AsyncSession, question: str
 ) -> list[tuple[str, str, int | None]]:
@@ -98,18 +128,9 @@ async def find_shared_models(
     }
     if not words:
         return []
-    rows = await session.execute(
-        select(TractorCatalogue.brand, TractorCatalogue.model, TractorCatalogue.hp)
-    )
-    candidates: dict[tuple[str, str], tuple[str, str, int | None]] = {
-        (brand.casefold(), model.casefold()): (brand, model, hp)
-        for brand, model, hp, _specs in CATALOGUE
-    }
-    candidates.update(
-        {(brand.casefold(), model.casefold()): (brand, model, hp) for brand, model, hp in rows}
-    )
     matches = []
-    for brand, model, hp in candidates.values():
+    for candidate in await list_shared_models(session):
+        brand, model, hp = candidate.brand, candidate.model, candidate.hp
         brand_words = set(re.findall(r"[^\W_]+", brand.casefold()))
         model_words = set(re.findall(r"[^\W_]+", model.casefold()))
         model_match = any(word.isdigit() for word in (model_words & words))

@@ -30,6 +30,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## S2 sprint branch
 
+- FARM-08 farmer tractor catalogue is verified on its local feature branch and awaits review.
+
 - AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
 - DWEB-06, KM-05 web chat, and KM-06 consented routing are implemented. DWEB-01 and DWEB-04 are implemented and verified in focused tests. DWEB-07 and DWEB-02 are browser-verified. AGT-05 and AGT-06 are implemented and verified. KM-07 is next.
 

@@ -11,6 +11,7 @@ from app.deps.db import get_session_platform, get_session_tenant
 from app.models import Account, Farmer
 from app.routers.auth import account_for_principal, tokens_for_account
 from app.schemas.auth import TokenPair
+from app.schemas.catalogue import SharedTractorOut
 from app.schemas.farmer import FarmerOnboardIn, FarmerOut, FarmerUpdateIn
 from app.schemas.farmer_appeal import (
     AdminAppealOut,
@@ -21,7 +22,7 @@ from app.schemas.farmer_appeal import (
 )
 from app.schemas.farmer_chat import FarmerChatIn, FarmerChatOut
 from app.schemas.subsidy import SchemeMatchOut, SubsidyGuidanceOut
-from app.services import farmer_appeal_service, farmer_chat, farmer_service, subsidy_service
+from app.services import catalogue_service, farmer_appeal_service, farmer_chat, farmer_service, subsidy_service
 
 router = APIRouter(prefix="/v1/farmer", tags=["farmer"])
 admin_router = APIRouter(prefix="/v1/admin/farmers", tags=["admin"])
@@ -79,6 +80,14 @@ async def patch_me(
     except farmer_service.FarmerError as e:
         _raise(e)
     return await farmer_service.to_out(session, farmer, account.phone, farmer.language)
+
+
+@router.get("/catalogue", response_model=list[SharedTractorOut])
+async def catalogue(
+    _: dict = Depends(get_current_farmer),
+    session: AsyncSession = Depends(get_session_tenant),
+) -> list[SharedTractorOut]:
+    return await catalogue_service.list_shared_models(session)
 
 
 @router.post("/chat", response_model=FarmerChatOut)

@@ -309,7 +309,7 @@
     "anyBrand": "Any brand",
     "tileRent": "Rent",
     "tileCommunity": "Community",
-    "tileBuy": "Buy tractor",
+    "tileBuy": "Tractor catalogue",
     "kisanMitraTitle": "Kisan Mitra",
     "kisanMitraBody": "Ask about tractors, subsidies, or farming help",
     "suspended": "Your account is suspended. Contact support if you think this is a mistake.",
@@ -320,6 +320,14 @@
     "mayBeEligible": "May be eligible",
     "checkDetails": "Check details",
     "subsidySource": "Source: {source}"
+  },
+  "catalogue": {
+    "title": "Tractor catalogue",
+    "search": "Search by brand or model",
+    "empty": "No tractors match your search",
+    "power": "{hp, number} HP",
+    "used": "Browse used tractors",
+    "contact": "Find a dealer"
   },
   "buy": {
     "title": "Buying a tractor",

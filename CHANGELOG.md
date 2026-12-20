@@ -6,6 +6,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ### Added
 - Farmers can view and cancel their open rental needs from the rental page.
+- Farmers can search shared tractor models, view horsepower and drivetrain, browse dealer used tractors, and open the existing dealer contact flow from the catalogue.
 - CI now provisions Postgres and Redis and runs API lint, scoped type-checking, the full test suite with explicit cross-tenant coverage, the offline agent-eval harness smoke check, and web type-checking on every PR.
 - Dada can share matching used stock with leads who consent to WhatsApp, with a cap of three automated messages per lead in seven days.
 - Dealer owners can ask Munshi about overdue work, this week’s leads, staff workload, service jobs, and dues.
