@@ -29,22 +29,16 @@ class FakeLLMProvider:
             if isinstance(item, Exception):
                 raise item
             return LLMResult(data=item, model=model, tokens_in=100, tokens_out=40)
-        last_user = next(
-            (m["content"] for m in reversed(messages) if m["role"] == "user"), ""
-        )
+        last_user = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
         if "summary" in schema.get("properties", {}):
             # Rolling-summary call: deterministic, no draft fields.
             return LLMResult(
-                data={
-                    "summary": "Earlier messages: the customer asked about tractor models."
-                },
+                data={"summary": "Earlier messages: the customer asked about tractor models."},
                 model=model,
                 tokens_in=100,
                 tokens_out=40,
             )
-        return LLMResult(
-            data=self._heuristic(last_user), model=model, tokens_in=100, tokens_out=40
-        )
+        return LLMResult(data=self._heuristic(last_user), model=model, tokens_in=100, tokens_out=40)
 
     @staticmethod
     def _heuristic(text: str) -> dict:

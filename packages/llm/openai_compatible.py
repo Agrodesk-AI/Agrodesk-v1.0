@@ -10,25 +10,22 @@ must become an `LLMError` so the agent can hand off instead of replying garbage.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
-import re
 
 import httpx
 
-from packages.llm.base import LLMError, LLMResult
+from packages.llm.base import LLMError, LLMResult, parse_json_object
 
 log = logging.getLogger("llm.openai_compatible")
 
 # Transient failures worth another attempt: throttling, timeouts, upstream outages.
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
-# Some models still answer with ```json ... ``` even in JSON mode.
-_FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
-
 
 class OpenAICompatibleProvider:
     """Implements `LLMProvider` against a configurable base URL."""
+
+    name = "openai_compatible"
 
     def __init__(
         self,
@@ -80,6 +77,7 @@ class OpenAICompatibleProvider:
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             cost_usd=self._cost(model, tokens_in, tokens_out),
+            provider=self.name,
         )
 
     async def _post(self, body: dict) -> dict:
@@ -93,11 +91,12 @@ class OpenAICompatibleProvider:
                 async with httpx.AsyncClient(
                     transport=self._transport, timeout=self._timeout
                 ) as client:
-                    res = await client.post(
-                        self._url, json=body, headers=self._headers()
-                    )
+                    res = await client.post(self._url, json=body, headers=self._headers())
             except httpx.HTTPError as e:
-                last_error = f"network:{type(e).__name__}"
+                if isinstance(e, httpx.TimeoutException):
+                    last_error = "llm_timeout"
+                else:
+                    last_error = f"network:{type(e).__name__}"
                 log.warning("llm attempt %s failed: %s", attempt + 1, last_error)
                 continue
 
@@ -140,26 +139,13 @@ class OpenAICompatibleProvider:
     @staticmethod
     def _parse(content: str, model: str) -> dict:
         """Accept bare JSON or a fenced block; anything else is a failed draft."""
-        text = content.strip()
-        fenced = _FENCE.match(text)
-        if fenced:
-            text = fenced.group(1)
-        try:
-            parsed = json.loads(text)
-        except ValueError as e:
-            log.warning("llm returned non-JSON for %s", model)
-            raise LLMError("llm_invalid_json") from e
-        if not isinstance(parsed, dict):
-            raise LLMError("llm_json_not_object")
-        return parsed
+        return parse_json_object(content, model)
 
     @staticmethod
     def _usage(data: dict) -> tuple[int, int]:
         usage = data.get("usage") or {}
         try:
-            return int(usage.get("prompt_tokens") or 0), int(
-                usage.get("completion_tokens") or 0
-            )
+            return int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
         except (TypeError, ValueError):
             return 0, 0
 

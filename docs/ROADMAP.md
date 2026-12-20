@@ -90,14 +90,19 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
 
 - [ ] AGT-01 `S0` Choose LLM provider (cheap + strong model), tested on hi and mr (DECISIONS)
-- [ ] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback
-  - Providers implemented and tested (`packages/llm`: OpenAI, OpenAI-compatible, Anthropic, fake; timeouts and retries on OpenAI-compatible; `choose_model` routes weak retrieval to the strong model). Provider-level fallback after exhausted retries is missing; production provider pending AGT-01.
+- [x] AGT-02 `S1` Real `LLMProvider` with timeouts, retries, fallback — 2026-12-20 OpenCode (sprint/agt-support-recovery)
+  - Providers (`packages/llm`: OpenAI, OpenAI-compatible, Anthropic, fake) share timeouts, retries and stable error codes; `FallbackLLMProvider` retries on the secondary provider after exhausted transient failures. `choose_model` routes weak retrieval to the strong model.
 - [x] AGT-03 `S1` Rename Mitra → Riva in code, prompts, templates, UI (prompt version bump + eval) — 2026-12-18 Claude
 - [ ] AGT-04 `S2` Eval set ≥ 100 cases (en, hi, mr, code-mixed, several states); 100% guardrail pass
 - [x] AGT-05 `S3` Munshi answers owner questions ("what is overdue") — 2026-12-19 Codex
 - [x] AGT-06 `S3` Dada pushes matching used stock to interested leads (consent, 3-message cap) — 2026-12-19 Codex
 - [ ] AGT-07 `S2` Langfuse tracing in staging and prod with prompt version
 - [x] AGT-08 `S2` Per-dealer token budget; global kill switch per agent — 2026-12-18 Codex
+- [ ] AGT-09 `S3` Customer support backend: triage, service status, parts enquiries, complaint/callback handoff
+- [ ] AGT-10 `S3` Customer support web chat + dealer inbox handoff
+- [ ] AGT-11 `S3` Money recovery policy and safe scheduling on the existing dues ledger
+- [ ] AGT-12 `S3` Dealer web review of recovery recommendations and outcomes
+- [ ] AGT-13 `S5` Stage and sign off both new web agents (en/hi/mr, 360×800 and desktop)
 
 ## KM: Kisan Mitra (farmer RAG assistant)
 

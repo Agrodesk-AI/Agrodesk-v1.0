@@ -462,3 +462,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - `make typecheck` is a ratchet: it checks the modules that are clean today (`app/models`, `app/schemas`, `app/data`) plus the web app via `tsc --noEmit`. Widening it to the remaining legacy mypy errors is REPO-09 rather than a CI waiver.
 - The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
 - Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
+
+## 2026-12-20 - AGT-02 LLM fallback after exhausted retries
+
+- **Decision:** `FallbackLLMProvider` wraps the configured primary and a secondary provider (`LLM_FALLBACK_ENABLED`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL_CHEAP`/`STRONG`). The fallback runs only when the primary fails with a transient error: timeout, network error, 429/5xx, or `llm_retries_exhausted`. Prompt and configuration errors (400/401/403/404, invalid JSON) propagate unchanged.
+- **Why:** An unhealthy vendor should not take Riva offline, but a wrong key, retired model id or malformed prompt must surface immediately instead of being masked by a second vendor.
+- **Interfaces:** `LLMResult.provider` identifies the adapter that answered (`anthropic`, `openai_compatible`, or `primary->fallback`). `AnthropicLLMProvider` now shares the OpenAI-compatible contract: timeout, bounded retries, `LLM_PRICING`, stable `LLMError` codes, per-call httpx client.

@@ -111,6 +111,21 @@ class Settings(BaseSettings):
     agent_history_turns: int = 8
     # Summarise older turns once this many have fallen out of the verbatim window.
     agent_summary_batch_turns: int = 8
+    # LLM fallback (AGT-02): used only after the primary exhausts its own retries on a
+    # transient failure (timeout / network / 429 / 5xx). Config errors never fall back.
+    llm_fallback_enabled: bool = False
+    llm_fallback_provider: str = ""  # anthropic | openai | openai_compatible
+    llm_fallback_base_url: str = ""
+    llm_fallback_api_key: str = ""
+    # Optional model ids on the fallback vendor; empty = reuse the primary model ids
+    # (two OpenAI-compatible endpoints serving the same models).
+    llm_fallback_model_cheap: str = ""
+    llm_fallback_model_strong: str = ""
+    # Observability (AGT-07): Langfuse tracing. Off unless host + keys are configured.
+    langfuse_host: str = ""
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    tracing_enabled: bool = True
 
 
 @lru_cache
