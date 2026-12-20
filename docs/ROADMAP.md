@@ -146,6 +146,8 @@ Built: rentals (listings, needs, bookings, masked contact, ratings), community f
 
 - [x] FARM-10 Let farmers view and cancel open rental needs — 2026-12-20 Codex
 
+- [x] FARM-11 Keep community pagination scoped to the selected category — 2026-12-20 Codex
+
 ## WA: WhatsApp channel
 
 Built: outbox, BSP adapter interface (Meta Cloud API and Gupshup adapters), signed webhook, 24-hour window.

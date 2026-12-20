@@ -53,3 +53,40 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
     });
   }
 }
+
+// A delayed result from another tab must not modify the currently selected feed.
+test("community keeps delayed pagination within its original category", async ({ page }) => {
+  const token = `test.${Buffer.from(JSON.stringify({
+    kind: "farmer", exp: Math.floor(Date.now() / 1000) + 600,
+  })).toString("base64url")}.test`;
+  await page.addInitScript((value) => {
+    localStorage.setItem("agrodesk.access", value);
+    localStorage.setItem("agrodesk.locale", "en");
+  }, token);
+  let release = () => {};
+  const delayed = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/v1/community/feed?**", async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const tab = query.get("tab");
+    const number = Number(query.get("page"));
+    if (tab === "all" && number === 2) await delayed;
+    const body = `${tab} page ${number}`;
+    await route.fulfill({ json: { page: number, has_more: number === 1, items: [{
+      id: body, kind: "ask", body, author_name: "Fixture", tehsil_name: "Fixture tehsil",
+      author_badges: [], tags: {}, status: "published", created_at: new Date().toISOString(),
+    }] } });
+  });
+
+  await page.goto("/farm/community");
+  const oldPage = page.waitForRequest("**/v1/community/feed?tab=all&page=2");
+  await page.getByRole("button", { name: en.community.more }).click();
+  await oldPage;
+  await page.getByRole("button", { name: en.community.tab.ask, exact: true }).click();
+  await expect(page.getByText("ask page 1")).toBeVisible();
+  const oldResponse = page.waitForResponse("**/v1/community/feed?tab=all&page=2");
+  release();
+  await oldResponse;
+  await page.getByRole("button", { name: en.community.more }).click();
+  await expect(page.getByText("ask page 2")).toBeVisible();
+  await expect(page.getByText("all page 2")).toHaveCount(0);
+});
