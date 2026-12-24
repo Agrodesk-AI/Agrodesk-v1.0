@@ -1,6 +1,8 @@
-"""Langfuse tracing adapter (AGT-07). HTTP is mocked; nothing reaches a vendor."""
+"""AGT-07 tracing checks. The live Claude test requires explicit opt-in."""
 
 import json
+import os
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -13,14 +15,18 @@ from packages.observability import (
     reset_tracer,
 )
 from packages.observability.tracer import hash_customer
+from sqlalchemy import select
 
 from app.core.config import settings
+from app.core.db import SessionLocal
+from app.models import AgentRun
+from app.security.tenant import set_tenant_context
 from app.services import agent_service
 from tests.test_agent import GOOD, _inbound, _setup
 
 
 def _event(**overrides) -> TraceEvent:
-    base = dict(
+    base = TraceEvent(
         name="riva.agent_run",
         dealer_id="11111111-1111-1111-1111-111111111111",
         customer_id="22222222-2222-2222-2222-222222222222",
@@ -35,8 +41,7 @@ def _event(**overrides) -> TraceEvent:
         latency_ms=850,
         trace=["load_context", "draft:ok:attempt1", "respond"],
     )
-    base.update(overrides)
-    return TraceEvent(**base)
+    return replace(base, **overrides)
 
 
 async def test_langfuse_tracer_posts_ingestion_batch_with_prompt_version():
@@ -139,3 +144,25 @@ async def test_agent_run_emits_trace_with_prompt_version(client, monkeypatch):
     # No customer message text or reply body is part of the trace event.
     assert "50 HP tractor" not in repr(event)
     assert GOOD["reply"] not in repr(event)
+
+
+@pytest.mark.skipif(os.getenv("AGT07_LIVE") != "1", reason="Requires a paid Claude request")
+async def test_live_claude_agent_run(client):
+    assert settings.llm_provider == "anthropic"
+    assert settings.whatsapp_provider == "fake"
+    assert settings.tracing_enabled is False
+    dealer_id = await _setup("TraceCo", "9006000091")
+    mid = await _inbound(client, "I want a 50 HP tractor", msg_id="trace-live")
+    result = await agent_service.run_for_message(mid)
+    async with SessionLocal() as session, session.begin():
+        await set_tenant_context(session, dealer_id=dealer_id, is_platform_admin=False)
+        runs = await session.scalars(select(AgentRun).where(AgentRun.trigger_message_id == mid))
+        run = runs.one()
+        assert run.prompt_version == "riva-v2"
+        assert run.model in (settings.agent_model_cheap, settings.agent_model_strong)
+        assert run.tokens_in > 0 and run.tokens_out > 0
+        assert run.outcome == result["outcome"]
+        assert run.outcome == "replied" or (
+            run.outcome == "handoff" and run.reason == "low_confidence"
+        )
+        print(run.model, run.prompt_version, run.outcome, run.tokens_in, run.tokens_out)

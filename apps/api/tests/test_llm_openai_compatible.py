@@ -175,6 +175,7 @@ def test_factory_rejects_placeholder_model_ids(monkeypatch):
 
 def test_factory_allows_local_server_without_key(monkeypatch):
     reset_llm_provider()
+    monkeypatch.setattr(settings, "llm_fallback_enabled", False)
     monkeypatch.setattr(settings, "llm_provider", "openai_compatible")
     monkeypatch.setattr(settings, "llm_base_url", "http://localhost:11434/v1")
     monkeypatch.setattr(settings, "llm_api_key", "")

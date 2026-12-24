@@ -234,10 +234,24 @@ def test_factory_without_fallback_returns_primary(monkeypatch):
     reset_llm_provider()
 
 
+def test_factory_uses_anthropic_key(monkeypatch):
+    reset_llm_provider()
+    monkeypatch.setattr(settings, "llm_provider", "anthropic")
+    monkeypatch.setattr(settings, "llm_fallback_enabled", False)
+    monkeypatch.setattr(settings, "llm_api_key", "other-provider")
+    monkeypatch.setattr(settings, "anthropic_api_key", "anthropic-test")
+    try:
+        provider = get_llm_provider()
+        assert isinstance(provider, AnthropicLLMProvider)
+        assert provider._api_key == "anthropic-test"
+    finally:
+        reset_llm_provider()
+
+
 def test_factory_anthropic_requires_key(monkeypatch):
     reset_llm_provider()
     monkeypatch.setattr(settings, "llm_provider", "anthropic")
-    monkeypatch.setattr(settings, "llm_api_key", "")
+    monkeypatch.setattr(settings, "llm_api_key", "other-provider")
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         get_llm_provider()

@@ -120,9 +120,11 @@ def get_llm_provider() -> LLMProvider:
             primary = _build_provider(
                 name=name,
                 base_url=settings.llm_base_url,
-                api_key=settings.llm_api_key
-                if name in ("openai_compatible", "anthropic")
-                else settings.openai_api_key,
+                api_key={
+                    "anthropic": settings.anthropic_api_key,
+                    "openai": settings.openai_api_key,
+                    "openai_compatible": settings.llm_api_key,
+                }.get(name, ""),
                 models=(settings.agent_model_cheap, settings.agent_model_strong),
                 label="LLM",
             )
