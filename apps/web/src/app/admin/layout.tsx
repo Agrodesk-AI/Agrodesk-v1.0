@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 // Internal ops console: English-only until the ops team asks otherwise.
 const items: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/admin/moderation", label: "Moderation", Icon: Flag },
+  { href: "/admin/appeals", label: "Appeals", Icon: Scale },
   { href: "/admin/dealers", label: "Dealers", Icon: Store },
   { href: "/admin/disputes", label: "Disputes", Icon: Scale },
   { href: "/admin/trust", label: "Trust", Icon: ShieldCheck },

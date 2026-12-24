@@ -311,7 +311,7 @@
     "anyBrand": "Any brand",
     "tileRent": "Rent",
     "tileCommunity": "Community",
-    "tileBuy": "Buy tractor",
+    "tileBuy": "Tractor catalogue",
     "kisanMitraTitle": "Kisan Mitra",
     "kisanMitraBody": "Ask about tractors, subsidies, or farming help",
     "suspended": "Your account is suspended. Contact support if you think this is a mistake.",
@@ -322,6 +322,14 @@
     "mayBeEligible": "May be eligible",
     "checkDetails": "Check details",
     "subsidySource": "Source: {source}"
+  },
+  "catalogue": {
+    "title": "Tractor catalogue",
+    "search": "Search by brand or model",
+    "empty": "No tractors match your search",
+    "power": "{hp, number} HP",
+    "used": "Browse used tractors",
+    "contact": "Find a dealer"
   },
   "buy": {
     "title": "Buying a tractor",
@@ -367,6 +375,9 @@
     "maskedHint": "Phone numbers stay hidden until both of you choose to share.",
     "sending": "Sending…",
     "sendRequest": "Send request",
+    "myOpenNeeds": "My open rental needs",
+    "cancelNeed": "Cancel need",
+    "cancelNeedFailed": "Could not cancel this need. Try again.",
     "postNeed": "Post a need",
     "postNeedHint": "Can't find it? Tell owners near you.",
     "needPosted": "Posted — nearby owners can see it.",
@@ -374,6 +385,7 @@
     "acres": "acres",
     "budget": "Budget ₹",
     "addListing": "Add",
+    "editListing": "Edit listing",
     "listingStatus": {
       "active": "Active",
       "paused": "Paused",
@@ -448,6 +460,24 @@
     },
     "verified": "Verified",
     "disclaimer": "Agrodesk connects farmers directly. We do not inspect equipment, guarantee availability, or mediate payments. Both parties deal at their own risk. By listing or booking you accept these terms."
+  },
+  "appeal": {
+    "title": "Moderation appeal",
+    "reason": "Explain why you’re appealing",
+    "submit": "Submit appeal",
+    "pending": "Awaiting review",
+    "reviewed": "Reviewed",
+    "reinstate": "Your account access was restored.",
+    "uphold": "The moderation decision was upheld.",
+    "saveError": "Couldn’t save the appeal. Try again.",
+    "queue": "Farmer appeals",
+    "empty": "No appeals in this queue",
+    "decisionReason": "Decision reason shown to the farmer",
+    "restoreAction": "Restore access",
+    "upholdAction": "Uphold decision",
+    "statusChanged": "The account status changed after this appeal was filed.",
+    "warned": "Warning",
+    "suspended": "Suspension"
   },
   "community": {
     "title": "Community",

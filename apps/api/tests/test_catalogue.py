@@ -5,6 +5,8 @@ from sqlalchemy import text
 
 from app.core.db import SessionLocal
 from tests._helpers import make_dealer_and_owner, token_for
+from tests.test_farmer import _seed_locations
+from tests.test_farmer_chat import farmer_headers
 
 
 async def _seed_catalogue(brand: str, model: str, hp: int) -> str:
@@ -94,3 +96,34 @@ async def test_dealer_a_cannot_see_dealer_b_overlay(client):
     r = await client.get("/v1/catalogue", headers=hdr_a)
     row = next(r_ for r_ in r.json() if r_["catalogue_id"] == cid)
     assert row["price_min"] is None  # B's overlay is invisible to A
+
+
+@pytest.mark.asyncio
+async def test_farmer_catalogue_uses_shared_data_without_dealer_overlays(client):
+    await _seed_locations()
+    farmer_a = await farmer_headers(client, "9876000204", 904101)
+    farmer_b = await farmer_headers(client, "9876000205", 905201)
+    model_id = await _seed_catalogue("Mahindra", "575 DI", 49)
+    dealer, owner, _, _ = await make_dealer_and_owner("A", "9009000006")
+    staff = {"Authorization": f"Bearer {token_for(owner, 'owner', dealer)}"}
+    overlay = await client.post(
+        f"/v1/catalogue/{model_id}/dealer-prices",
+        headers=staff,
+        json={"price_min": 765000, "offers": {"private": "Dealer-only offer"}},
+    )
+    assert overlay.status_code == 200, overlay.text
+    assert overlay.json()["price_min"] == 765000
+
+    url = "/v1/farmer/catalogue"
+    assert (await client.get(url)).status_code == 401
+    assert (await client.get(url, headers=staff)).status_code == 403
+    first = await client.get(url, headers=farmer_a)
+    second = await client.get(url, headers=farmer_b)
+    assert first.status_code == second.status_code == 200
+    rows = first.json()
+    assert rows == second.json()
+    assert [row for row in rows if (row["brand"], row["model"]) == ("Mahindra", "575 DI")] == [
+        {"brand": "Mahindra", "model": "575 DI", "hp": 49, "drive": None}
+    ]
+    assert any(row["brand"] == "John Deere" and row["drive"] == "4WD" for row in rows)
+    assert all(set(row) == {"brand", "model", "hp", "drive"} for row in rows)

@@ -1,8 +1,16 @@
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel
+
+
+class SharedTractorOut(BaseModel):
+    brand: str
+    model: str
+    hp: int | None
+    drive: Literal["2WD", "4WD"] | None
 
 
 class CatalogueRowOut(BaseModel):

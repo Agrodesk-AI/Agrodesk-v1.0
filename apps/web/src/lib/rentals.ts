@@ -23,6 +23,7 @@ export interface Listing {
   fuel_included: boolean;
   notes: string | null;
   status: "active" | "paused" | "removed";
+  verified: boolean;
   owner_rating: number | null;
   owner_rating_count: number;
   owner_badges: string[];

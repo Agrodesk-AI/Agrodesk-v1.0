@@ -5,11 +5,14 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
-- LLM provider chosen (AGT-01): Anthropic Claude `claude-haiku-5-5` for routine turns and `claude-sonnet-5-5` for weak-retrieval turns, benchmarked live on the 113-case eval set (both 100% guardrail pass; 91% and 93% overall). Fixed the Anthropic `anthropic-version` header to `2023-06-01`.
-- AGT-07: Claude now authenticates with `ANTHROPIC_API_KEY`. An opt-in integration test checks the stored prompt version and token counts.
+- LLM provider chosen (AGT-01): Anthropic Claude claude-haiku-5-5 for routine turns and claude-sonnet-5-5 for weak-retrieval turns, benchmarked live on the 113-case eval set (both 100% guardrail pass; 91% and 93% overall). Fixed the Anthropic nthropic-version header to 2023-06-01.
+- AGT-07: Claude now authenticates with ANTHROPIC_API_KEY. An opt-in integration test checks the stored prompt version and token counts.
 
 - Farmers get a Support screen (en/hi/mr) to raise complaints, service requests, parts enquiries and callbacks, see the acknowledgement and dealer replies, check their own service job status and parts availability; dealer staff get a Support inbox to take over, assign, reply and resolve cases.
 - Customer support backend: farmers can raise complaints, service requests, parts enquiries and callbacks with deterministic en/hi/mr triage and an immediate acknowledgement; dealer staff get a tenant-scoped support inbox with take-over, assignment, idempotent replies and status transitions, and farmer lookups of own service jobs and parts availability never expose prices.
+- Farmers can view and cancel their open rental needs from the rental page.
+- Farmers can search shared tractor models, view horsepower and drivetrain, browse dealer used tractors, and open the existing dealer contact flow from the catalogue.
+in
 - CI now provisions Postgres and Redis and runs API lint, scoped type-checking, the full test suite with explicit cross-tenant coverage, the offline agent-eval harness smoke check, and web type-checking on every PR.
 - The Riva golden eval set now has 113 conversations across English, Hindi, Marathi and code-mixed messages from six states, including 53 deterministic guardrail cases.
 - Every Riva run can be traced to Langfuse with its prompt version, model, outcome, token usage and cost when Langfuse credentials are configured; traces contain no message text or phone numbers.
@@ -26,9 +29,10 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Riva respects each dealer’s monthly token budget and shows when the budget has been reached in the inbox.
 - Farmer home redesign: quick-access tiles (Rent, Community, Buy) and Kisan Mitra chat bar.
 - Rental host verification: admin can verify equipment listings, verified badge shown to renters.
-- Legal disclaimer on the rental browse page (en/hi/mr).
+- Rental terms are visible on the browse page and before farmers submit a listing or booking (en/hi/mr).
+- Farmers can update rental rates and inclusions from My equipment. Renters see those details before sending a request.
 - Real LLM moderation classifier for community posts (LLMClassifier using LLMProvider).
-- Warn/suspend/appeal flow for farmer accounts: admin endpoints, farmer appeal, status banners.
+- Warned or suspended farmers can submit a private appeal, track its status, and read the platform moderator’s decision.
 - Dealer agent renamed from Mitra to Riva across code, prompts, UI, i18n (en/hi/mr), and tests. Prompt version bumped to riva-v1.
 - Tractor catalogue seed data: 96 models across 19 major Indian brands (Mahindra, Massey Ferguson, Sonalika, Swaraj, John Deere, New Holland, Escorts Kubota, Eicher, VST, Preet, Captain, Indo Farm, Force, ACE, Same Deutz-Fahr, Digitrac, Kartar, Standard, Kubota).
 - WhatsApp notification hook on new rental needs (identifies nearby owners; delivery pending).
@@ -41,6 +45,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 - Agent handoff acknowledgements and attachment labels for the dealer inbox, plus a conversation evaluation suite.
 
 ### Changed
+- The web app loads the Tailwind animation plugin with an ES module import, fixing the stylesheet build on Node 24.
+- Switching community categories while more posts are loading keeps results in their original category.
 - Roadmap audited against the code (REPO-06): stale “Built” lines and tasks corrected, REPO-03 and DWEB-09 ticked, and partial-progress notes added to partially built items.
 - Voice direction documented: one Pipecat + Sarvam stack; the unmerged Plivo prototype is the starting point for VOICE-04, and the separate agrodesk.xyz agent is proposed for retirement.
 - v1 scope is an all-India launch with web and Android for both farmers and dealers (see DECISIONS D-2026-12-17-01).

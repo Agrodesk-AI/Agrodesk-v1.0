@@ -30,6 +30,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## S2 sprint branch
 
+- Farmer rental listing and need management, community appeals and pagination, and the tractor catalogue are verified together on the farmer integration branch.
+
 - AGT-08 implemented on the reconciled farmer and REPO-01 baseline.
 - DWEB-06, KM-05 web chat, and KM-06 consented routing are implemented. DWEB-01 and DWEB-04 are implemented and verified in focused tests. DWEB-07 and DWEB-02 are browser-verified. AGT-05 and AGT-06 are implemented and verified. KM-07 is next.
 
@@ -46,7 +48,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 - The REPO-01 draft awaits Python type-check fixes, web lint setup, staging validation, and human review.
 
-- WhatsApp BSP approval and Meta business verification (start in S0)
+- Gupshup sandbox testing is deferred until the wallet is recharged. Live rental alerts also need sender onboarding, approved templates, and verified delivery and opt-out (FARM-02, WA-01/02).
 - Google OAuth brand verification for production
 - Legal review for the calling bot (TRAI/DND, recording)
 - Check Clerk SMS delivery and DLT needs for Indian numbers (AUTH-11)

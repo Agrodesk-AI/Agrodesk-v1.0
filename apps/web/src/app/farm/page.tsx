@@ -46,7 +46,7 @@ export default function FarmHome() {
   const tiles = [
     { href: "/farm/rent", key: "tileRent" as const, Icon: Tractor, color: "text-emerald-600 dark:text-emerald-400" },
     { href: "/farm/community", key: "tileCommunity" as const, Icon: Users, color: "text-blue-600 dark:text-blue-400" },
-    { href: "/farm/buy", key: "tileBuy" as const, Icon: ShoppingBag, color: "text-amber-600 dark:text-amber-400" },
+    { href: "/farm/catalogue", key: "tileBuy" as const, Icon: ShoppingBag, color: "text-amber-600 dark:text-amber-400" },
   ];
 
   return (

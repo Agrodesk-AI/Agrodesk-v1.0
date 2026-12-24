@@ -36,6 +36,8 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] REPO-11 `S2` Gate PRs on the live-provider agent eval once AGT-01 and AGT-02 wire the chosen LLM provider (CI runs only the offline `--fake` smoke today)
 - [ ] REPO-12 `S0` Restore the missing `AGRODESK_PROJECT.md` master brief referenced by `AGENTS.md` (or remove the reference); decide the fate of the stale root `PROGRESS.md` (deletion needs approval)
 
+- [x] REPO-14 Load the Tailwind animation plugin using an ES module import — 2026-12-20 Codex
+
 ## AUTH: Clerk authentication
 
 Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk for sign-in; roles and RLS stay in our DB).
@@ -145,12 +147,18 @@ Built: unmerged Pipecat + Plivo + Sarvam prototype on `claude/pipecat-installati
 Built: rentals (listings, needs, bookings, masked contact, ratings), community feed, trust badges, public used-stock browsing.
 
 - [x] FARM-01 `S3` Rental host verification and legal disclaimer — 2026-12-18 Claude Opus
-- [x] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need — 2026-12-18 Claude Opus
-  - Hook + owner identification done; actual WA delivery pending farmer-facing outbox
+- [ ] FARM-02 `S4` WhatsApp push to nearby owners on a new rental need
+  - The Gupshup sandbox test and the rental alert implementation are deferred.
 - [x] FARM-03 `S3` Real LLM moderation classifier for community — 2026-12-18 Claude Opus
-- [x] FARM-04 `S4` Warn, suspend and appeal flow — 2026-12-18 Claude Opus
+- [x] FARM-04 `S4` Warn, suspend and appeal flow — 2026-12-20 Codex
+  - Warning and suspension landed 2026-12-18. Appeals persist privately and are reviewed in the ops console.
 - [x] FARM-05 `S4` Admin UI for trust flags and revokes — 2026-12-18 Claude Opus (pre-existing)
 - [x] FARM-06 `S2` Farmer home in the design system (greeting, tiles, Kisan Mitra bar) — 2026-12-18 Claude Opus
+- [x] FARM-07 Show rental listing verification and terms at the point of listing or booking — 2026-12-20 Codex
+- [x] FARM-08 Add searchable farmer catalogue and link to dealer used stock — 2026-12-20 Codex
+- [x] FARM-09 Let owners edit rental rates and inclusions and show those details before booking — 2026-12-20 Codex
+- [x] FARM-10 Let farmers view and cancel open rental needs — 2026-12-20 Codex
+- [x] FARM-11 Keep community pagination scoped to the selected category — 2026-12-20 Codex
 
 ## WA: WhatsApp channel
 

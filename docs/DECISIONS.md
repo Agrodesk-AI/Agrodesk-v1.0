@@ -463,6 +463,7 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
 - Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
 
+<<<<<<< HEAD
 ## 2026-12-20 - AGT-02 LLM fallback after exhausted retries
 
 - **Decision:** `FallbackLLMProvider` wraps the configured primary and a secondary provider (`LLM_FALLBACK_ENABLED`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL_CHEAP`/`STRONG`). The fallback runs only when the primary fails with a transient error: timeout, network error, 429/5xx, or `llm_retries_exhausted`. Prompt and configuration errors (400/401/403/404, invalid JSON) propagate unchanged.
@@ -498,3 +499,10 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - **Why:** Both models pass 100% of deterministic guardrails and score strongly in Hindi; Sonnet costs ~2.4× Haiku for +2 cases, so routing routine turns to Haiku and weak-retrieval turns to Sonnet keeps spend near Haiku while giving hard cases Sonnet. Marathi is the weaker language and stays covered by the eval set.
 - **Adapter fix:** live probing showed the Messages API requires `anthropic-version: 2023-06-01`; `packages/llm/anthropic.py` was sending `2024-10-22` and now sends `2023-06-01`.
 - **Harness:** `scripts/bench_llm.py` is the repeatable benchmark (`--provider anthropic --models ... --json docs/eval/bench-live.json`).
+
+
+## 2026-12-18 - FARM-04: farmer tractor catalogue
+
+- **Decision:** Farmer tractor catalogue shares model data under the existing farmer session. Its response exposes brand, model, horsepower and supported drivetrain. Dealer prices and offers stay on the dealer catalogue path.
+- Stored catalogue models override seed entries with the same brand and model, case-insensitively. The catalogue and Kisan Mitra reuse this shared source.
+- Use existing public dealer stock and consented buying-interest pages for the farm.in
