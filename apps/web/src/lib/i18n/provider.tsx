@@ -1,6 +1,7 @@
 "use client";
 
 import { NextIntlClientProvider } from "next-intl";
+import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { createContext, useContext, useEffect, useState } from "react";
 import en from "@/messages/en.json";
 import hi from "@/messages/hi.json";
@@ -48,6 +49,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   const setLocale = (l: Locale) => {
     if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, l);
     setLocaleState(l);
@@ -60,7 +65,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         messages={MESSAGES[locale]}
         timeZone="Asia/Kolkata"
       >
-        {children}
+        <DirectionProvider locale={locale}>{children}</DirectionProvider>
       </NextIntlClientProvider>
     </LocaleContext.Provider>
   );

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { ThemeProvider } from "next-themes";
 
 export const metadata: Metadata = {
   title: "Agrodesk",
@@ -13,17 +14,18 @@ export const viewport: Viewport = {
   themeColor: "#1F4D2B",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body>
-        <I18nProvider>
-          <OfflineIndicator />
-          {children}
-        </I18nProvider>
+        <ThemeProvider attribute="class" storageKey="agrodesk.dealerTheme" defaultTheme="system">
+          <I18nProvider>
+            <OfflineIndicator />
+            {children}
+          </I18nProvider>
+        </ThemeProvider>
         <script
           dangerouslySetInnerHTML={{
             __html:

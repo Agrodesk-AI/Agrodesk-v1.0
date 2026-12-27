@@ -21,6 +21,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Now (S0)
 
+- DWEB-11 web foundation is ready for review on `dweb-11-web-foundation`. The public pages follow in DWEB-13.
+
 - REPO-01 Verify and review the integration PR before merging to `main`
 - AGT-01, KM-01, WA-01, VOICE-03 Vendor decisions (LLM, embeddings, BSP, telephony; voice STT/TTS is Sarvam)
 - AUTH-01, AUTH-02 Clerk instances and Google OAuth app

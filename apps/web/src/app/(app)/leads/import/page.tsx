@@ -48,7 +48,7 @@ async function previewCsv(file: File): Promise<{ headers: string[]; rows: string
   const text = await file.text();
   // Lightweight CSV parse for preview only (first ~10 rows). Server side uses proper CSV.
   const lines = text
-    .replace(/﻿/, "")
+    .replace(/\uFEFF/, "")
     .split(/\r?\n/)
     .filter((l) => l.length > 0);
   const parse = (l: string) => l.split(",").map((c) => c.replace(/^"|"$/g, ""));

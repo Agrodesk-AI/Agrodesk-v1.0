@@ -1,6 +1,15 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "../styles/theme.css";
+@import "../styles/typography.css";
+@config "../../tailwind.config.ts";
+
+/* Preserve the existing border default for screens using Tailwind 3 utilities. */
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--color-separator-border);
+  }
+  button:enabled { cursor: pointer; }
+}
 
 :root {
   color-scheme: light;
@@ -22,7 +31,7 @@
 }
 
 @media screen {
-  [data-dealer-theme="dark"] {
+  html.dark {
     color-scheme: dark;
     --background: 17 24 20;
     --foreground: 235 242 236;
@@ -62,7 +71,7 @@ body {
 
 
 @media screen and (max-width: 767px) {
-  [data-dealer-theme] :where(
+  [data-dealer-workspace] :where(
     button, a[href], select, textarea, summary, [role="button"],
     input:not([type="hidden"], [type="checkbox"], [type="radio"]),
     label:has(input:is([type="checkbox"], [type="radio"]))
@@ -71,22 +80,16 @@ body {
     min-block-size: 48px;
   }
 
-  :where([data-dealer-theme] a[href], [data-dealer-theme] label:has(input:is([type="checkbox"], [type="radio"]))) {
+  :where([data-dealer-workspace] a[href], [data-dealer-workspace] label:has(input:is([type="checkbox"], [type="radio"]))) {
     display: inline-flex;
     align-items: center;
   }
 
-  :where([data-dealer-theme] a[href]):not([class]) {
+  :where([data-dealer-workspace] a[href]):not([class]) {
     vertical-align: middle;
   }
 
-  [data-dealer-theme] main {
+  [data-dealer-workspace] main {
     overflow-wrap: anywhere;
-  }
-
-  [data-dealer-theme] [data-sheet-panel] {
-    max-block-size: calc(100dvh - 12px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }

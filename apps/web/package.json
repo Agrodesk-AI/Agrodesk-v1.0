@@ -12,6 +12,7 @@
     "e2e:install": "playwright install chromium"
   },
   "dependencies": {
+    "@remixicon/react": "^4.9.0",
     "@tanstack/react-query": "^5.59.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -20,14 +21,17 @@
     "lucide-react": "^0.454.0",
     "next": "^15.0.0",
     "next-intl": "^3.26.0",
+    "next-themes": "^0.4.6",
     "react": "^19.0.0",
+    "react-aria-components": "^1.17.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.0",
-    "tailwind-merge": "^2.5.4",
+    "tailwind-merge": "^3.6.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -35,7 +39,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.0.0",
     "postcss": "^8.5.0",
-    "tailwindcss": "^3.4.14",
+    "tailwindcss": "^4.3.5",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.6.0"
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Appearance } from "@/components/appearance";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -78,6 +80,7 @@ export default function OnboardingPage() {
 
   return (
     <main className="mx-auto w-full max-w-md px-6 py-8">
+      <div className="mb-4 flex justify-end"><Appearance /></div>
       <Card className="space-y-5" data-testid="onboarding-card">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>

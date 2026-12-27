@@ -2,6 +2,12 @@
   "app": {
     "name": "Agrodesk"
   },
+  "appearance": {
+    "label": "Appearance",
+    "system": "Use device theme",
+    "light": "Light mode",
+    "dark": "Dark mode"
+  },
   "nav": {
     "darkMode": "Dark mode",
     "today": "Today",

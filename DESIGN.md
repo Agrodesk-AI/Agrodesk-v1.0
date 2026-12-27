@@ -86,7 +86,7 @@ The [planning brief](https://chatgpt.com/space/page_6fd9b62bf7d881918c78dbad4844
 
 | Order | Existing entry point | Work to coordinate |
 | --- | --- | --- |
-| 1. Foundation | [Web dependencies](apps/web/package.json), [web CSS](apps/web/src/app/globals.css) | Tailwind 3.4 and local UI controls are present. BoardUI requires a Tailwind 4 compatibility pass. Verify that root token files are tracked and available to teammates. Check login, lead forms and sheets before wider rollout. |
+| 1. Foundation | [Web dependencies](apps/web/package.json), [web CSS](apps/web/src/app/globals.css) | DWEB-11 integrates Tailwind 4, [BoardUI tokens](apps/web/src/styles/theme.css), direction, appearance and sheet scrolling. Use the web app’s own styles and components when migrating existing screens. |
 | 2. Public pages | [Root route](apps/web/src/app/page.tsx) redirects to Today | Build the cinematic home and proposed /farmers and /dealers routes with guided demos. |
 | 3. Identity | [Phone login](apps/web/src/app/(auth)/login/page.tsx), [session routing](apps/web/src/lib/auth.ts) | Coordinate Clerk, database-backed roles, invitations and session recovery under AUTH-01 to AUTH-11. Preserve existing callers during transition. |
 | 4. Farmer | [Onboarding](apps/web/src/app/onboarding/page.tsx), [farm home](apps/web/src/app/farm/page.tsx) | Coordinate ONB-01, 02, 05, 07 and 08. Validate age, locality, language and microphone fallback. |

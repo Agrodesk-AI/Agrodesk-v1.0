@@ -512,3 +512,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - [DESIGN.md](../DESIGN.md) is the shared web design handoff. Its previews illustrate the approved direction. Track implementation separately in ROADMAP.
 - The target appearance starts in System mode with persistent Light and Dark choices for both roles. This updates the earlier dealer dark default for the planned shared shell.
 - The farmer home combines a compact Kisan Mitra banner with shortcuts. The dealer home emphasizes sales, collections, current balances and actionable tasks, with detailed AI profiles on a dedicated page. New tractors are tracked by unit. Server-side role, tenancy and brand checks must precede rollout.
+
+## 2026-12-27 — DWEB-11 web foundation
+
+- Use Tailwind 4 with its PostCSS plugin and load the previous theme aliases through @config. BoardUI components, semantic theme, emerald accent and typography live inside apps/web/src so standalone web builds have all required inputs. Existing cn callers use the BoardUI-aware merge function.
+- Use React Aria Components for locale direction and Remix Icon for new controls. The shared next-themes provider follows System by default. Keep the existing agrodesk.dealerTheme storage key so a previous Light or Dark preference survives migration.
+- The root layout permits zoom. The shared sheet scrolls its body under a fixed header with BoardUI ScrollFade. Existing screen callers keep their public component interfaces.
