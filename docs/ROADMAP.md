@@ -85,8 +85,10 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [x] DWEB-07 `S3` Empty, loading, error and offline states on every screen — 2026-12-19 Codex
 - [ ] DWEB-08 `S2` Implement authenticated inbound WhatsApp media downloads and signed inbox previews
 - [x] DWEB-09 `S3` Review overdue dues reminder scheduling against the existing follow-up tasks — 2026-12-19 OpenCode (#17)
-- [ ] DWEB-10 Shared web design guide and farmer and dealer dashboard previews (in progress: Codex)
   - Reviewed: `dues_service.py` keeps one pending `dues_followup` task per open due, reschedules by outcome (`not_picked` +1d, `paid` +7d if a balance remains, `refused` +3d, `dispute` +1d, promise date) and moves the task on reassignment; covered by `tests/test_service_dues.py`. No code change needed.
+- [x] DWEB-10 Shared [web design guide](../DESIGN.md) and farmer and dealer dashboard previews — 2026-12-27 Codex (local branch dweb-10-design-handoff)
+- [ ] DWEB-11 Verify Tailwind 4 and BoardUI compatibility, migrate shared web styles and test System, Light and Dark on existing screens.
+- [ ] DWEB-12 Resolve the web lint and recovery type-check failures recorded in the DWEB-10 worklog.
 
 ## AGT: Dealer agents (Riva, Munshi, Dada)
 

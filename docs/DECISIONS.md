@@ -506,3 +506,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - **Decision:** Farmer tractor catalogue shares model data under the existing farmer session. Its response exposes brand, model, horsepower and supported drivetrain. Dealer prices and offers stay on the dealer catalogue path.
 - Stored catalogue models override seed entries with the same brand and model, case-insensitively. The catalogue and Kisan Mitra reuse this shared source.
 - Use existing public dealer stock and consented buying-interest pages for the farm.in
+
+## 2026-12-27 — DWEB-10 web design target
+
+- [DESIGN.md](../DESIGN.md) is the shared web design handoff. Its previews illustrate the approved direction. Track implementation separately in ROADMAP.
+- The target appearance starts in System mode with persistent Light and Dark choices for both roles. This updates the earlier dealer dark default for the planned shared shell.
+- The farmer home combines a compact Kisan Mitra banner with shortcuts. The dealer home emphasizes sales, collections, current balances and actionable tasks, with detailed AI profiles on a dedicated page. New tractors are tracked by unit. Server-side role, tenancy and brand checks must precede rollout.

@@ -1,5 +1,7 @@
 # Design documents
 
+Start with the [shared Agrodesk web design guide](../../DESIGN.md). It includes the [dealer dashboard](dealer-dashboard.png) and [farmer dashboard](farmer-dashboard.png) concepts.
+
 Living documents for v1. They are Claude Docs today; export each to Markdown into this folder (same name) when it is approved, so every teammate and agent can read it from the repo.
 
 | Document | Link | Export to |

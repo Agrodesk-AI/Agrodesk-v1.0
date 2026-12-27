@@ -16,6 +16,7 @@ Read these, in this order, before you write code:
 4. `docs/DECISIONS.md`: decisions that override older text anywhere else.
 5. The newest 5 files in `docs/worklog/`: what other people and agents did recently.
 6. `AGRODESK_PROJECT.md`: the master brief (vision, data model, agent rules). Where it conflicts with `docs/DECISIONS.md`, the decision wins.
+7. For web work, read [DESIGN.md](DESIGN.md) for the agreed farmer and dealer journeys, dashboard previews, design system and implementation gaps.
 
 Then tell the human, in about 5 lines: where the project is, which ROADMAP task you will work on, and your plan. Wait for approval if the task touches auth, tenancy, migrations, billing, prompts or guardrails, or is over about 100 lines.
 

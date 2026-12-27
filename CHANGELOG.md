@@ -5,6 +5,7 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- DWEB-10: Added a [web design guide](DESIGN.md) with farmer and dealer dashboard concepts and a shared implementation checklist.
 - LLM provider chosen (AGT-01): Anthropic Claude claude-haiku-5-5 for routine turns and claude-sonnet-5-5 for weak-retrieval turns, benchmarked live on the 113-case eval set (both 100% guardrail pass; 91% and 93% overall). Fixed the Anthropic nthropic-version header to 2023-06-01.
 - AGT-07: Claude now authenticates with ANTHROPIC_API_KEY. An opt-in integration test checks the stored prompt version and token counts.
 
