@@ -90,7 +90,7 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [x] DWEB-11 Verify Tailwind 4 and BoardUI compatibility, migrate shared web styles and test System, Light and Dark on existing screens. — 2026-12-27 Codex (local branch dweb-11-web-foundation)
 - [ ] DWEB-12 Resolve the web lint and recovery type-check failures recorded in the DWEB-10 worklog.
   - DWEB-11 resolved the lint error. Local recovery files still require matching translation keys and shared types.
-- [ ] DWEB-13 Build the public homepage and role pages with localized guided demos, reduced motion and direct dashboard entry per DESIGN.md.
+- [ ] DWEB-13 Build the public homepage and role pages with localized guided demos, reduced motion and direct dashboard entry per DESIGN.md. (in progress: Codex)
 
 ## AGT: Dealer agents (Riva, Munshi, Dada)
 
