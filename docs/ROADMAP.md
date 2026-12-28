@@ -92,6 +92,8 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
   - DWEB-11 resolved the lint error. Local recovery files still require matching translation keys and shared types.
 - [x] DWEB-13 Build the public homepage and role pages with localized guided demos, reduced motion and direct dashboard entry per DESIGN.md. — 2026-12-28 Codex (local branch dweb-13-public-pages)
 
+- [ ] DWEB-14 Connect and verify UI registries and Codex MCP sources. (in progress: Codex)
+
 ## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
 
 Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
