@@ -463,7 +463,6 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - The full pytest suite runs on every PR, followed by an explicit cross-tenant isolation step. Eval gating is the offline `scripts.eval_mitra --fake --min-pass-rate 0` smoke plus the eval harness tests; a live-provider eval threshold waits for AGT-01/AGT-02 (REPO-11).
 - Seed prose in `app/data/subsidy_schemes.py` is exempt from ruff's E501 rule because wrapping scheme descriptions and official URLs hurts review diffs.
 
-<<<<<<< HEAD
 ## 2026-12-20 - AGT-02 LLM fallback after exhausted retries
 
 - **Decision:** `FallbackLLMProvider` wraps the configured primary and a secondary provider (`LLM_FALLBACK_ENABLED`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL_CHEAP`/`STRONG`). The fallback runs only when the primary fails with a transient error: timeout, network error, 429/5xx, or `llm_retries_exhausted`. Prompt and configuration errors (400/401/403/404, invalid JSON) propagate unchanged.
@@ -546,3 +545,13 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - Only the dedicated demo launcher overrides OTP generation. It requires local mode, fake SMS, enforced row security, and the loopback agrodesk_local_web database. It binds to 127.0.0.1, accepts two synthetic numbers and reads two distinct codes from the process environment.
 - The normal API still generates random codes. Both paths require an OTP request, hashing, expiry, attempt limits, profile resolution and normal token issuance. No demo codes are sent by SMS or stored in the repository.
+
+## 2026-12-29 — REPO-15 Alembic revision 0032
+
+- Keep support cases at revision `0032` and move farmer appeals to `0033`.
+- At `0033`, inspect the live database to resolve which migration an existing
+  `0032` database actually ran. Install the absent schema using the original
+  DDL, preserve existing tables, and reject a partial support schema.
+- Use the online upgrade for databases affected by the duplicate revision.
+  The downgrade to `0032` returns to the canonical support-only schema and drops
+  farmer appeals data.

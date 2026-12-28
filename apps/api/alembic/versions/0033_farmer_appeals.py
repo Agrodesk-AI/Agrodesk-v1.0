@@ -1,16 +1,31 @@
 """Store private farmer moderation appeals and review decisions."""
 
 import sqlalchemy as sa
+from alembic.script import ScriptDirectory
 
-from alembic import op
+from alembic import context, op
 
-revision = "0032"
-down_revision = "0031"
+revision = "0033"
+down_revision = "0032"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
+    if not context.is_offline_mode():
+        inspector = sa.inspect(op.get_bind())
+        has_cases = inspector.has_table("support_cases")
+        has_events = inspector.has_table("support_case_events")
+        if has_cases != has_events:
+            raise RuntimeError("Incomplete support schema at revision 0032")
+        if not has_cases:
+            # Some databases recorded 0032 after running the original appeals migration.
+            support_revision = ScriptDirectory.from_config(context.config).get_revision("0032")
+            assert support_revision is not None
+            support_revision.module.upgrade()
+        if inspector.has_table("farmer_appeals"):
+            return
+
     op.create_table(
         "farmer_appeals",
         sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), primary_key=True),

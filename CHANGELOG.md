@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- REPO-15 restores fresh database setup, repairs existing databases affected by duplicate Alembic revision 0032, and adds a Windows local setup guide.
+
 - REPO-05 restores local demo login for a farmer and a dealer owner with separate codes and an isolated development database.
 
 - DWEB-15 adds illustrated shortcuts for farmers and five AI assistant portraits with workload counts and links for dealership owners.
