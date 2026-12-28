@@ -25,7 +25,7 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] ~~REPO-02 `S0` Commit subsidy migration 0011~~ — struck 2026-12-19 OpenCode: 0011 was deliberately skipped; 0012 points at 0010 and the subsidy tables ship in `0027_subsidy_schemes`. `0011_subsidy.py` exists only on the unmerged farmer-side branch.
 - [x] REPO-03 `S0` Add AGENTS.md workflow files (this file, PROGRESS, DECISIONS, worklog, PR template) — 2026-12-19 OpenCode (#17)
 - [ ] REPO-04 `S0` Verify `make up` on a clean Windows machine with Docker Desktop
-- [ ] REPO-05 `S0` Verify the Playwright smoke test with a seeded user
+- [ ] REPO-05 `S0` Verify the Playwright smoke test with a seeded user (in progress: Codex)
   - `apps/web/e2e/quick-add.spec.ts` exists but skips unless `E2E_OWNER_FIXED_CODE` is supplied; no seed script yet.
 - [x] REPO-06 `S0` Audit "Built" lines in this file against the code; fix anything wrong — 2026-12-19 OpenCode (#17)
 - [x] REPO-07 `S0` CI runs lint, type-check, unit, integration, cross-tenant and evals on every PR — 2026-12-19 OpenCode (#15)
