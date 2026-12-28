@@ -48,7 +48,7 @@ Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk
 - [ ] AUTH-04 `S1` Map Clerk `user_id` to `users`; `dealer_id` and role only from our DB
 - [ ] AUTH-05 `S1` Role mirrored to Clerk public metadata by the API only
 - [ ] AUTH-06 `S1` Clerk webhooks (created, updated, deleted) with signature check and idempotency; DPDP delete path
-- [ ] AUTH-07 `S1` Next.js: Clerk middleware, sign-in and sign-up pages in the design system
+- [ ] AUTH-07 `S1` Next.js: Clerk middleware, sign-in and sign-up pages in the design system (in progress: Codex web)
 - [ ] AUTH-08 `S1` Staff invites by email; invited staff skip role choice
 - [ ] AUTH-09 `S1` Remove or flag off old OTP endpoints; migrate test users
 - [ ] AUTH-10 `S1` Cross-tenant tests pass under Clerk auth for every endpoint
@@ -58,10 +58,10 @@ Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk
 
 Built: all-India locations model, farmer profiles (F0), dealer settings and staff (D3).
 
-- [ ] ONB-01 `S1` "Farmer or Dealer?" screen after first sign-in, saved server-side, one role per account
-- [ ] ONB-02 `S1` Farmer onboarding: language, state → district → tehsil → village, farm size, crops, WhatsApp, consent
+- [ ] ONB-01 `S1` "Farmer or Dealer?" screen after first sign-in, saved server-side, one role per account (in progress: Codex web)
+- [ ] ONB-02 `S1` Farmer onboarding: language, state → district → tehsil → village, farm size, crops, WhatsApp, consent (in progress: Codex web)
   - API `POST /v1/farmer/onboard` creates a farmer profile (name, language, tehsil, village, DOB); farm size, crops, WhatsApp consent and the web/app wizard are missing.
-- [ ] ONB-03 `S1` Dealer onboarding: create dealership (brands, district, service area, hours) or join by invite
+- [ ] ONB-03 `S1` Dealer onboarding: create dealership (brands, district, service area, hours) or join by invite (in progress: Codex web)
   - API partly built (`routers/onboarding.py`: start, contact hours, service areas, invite-staff rows, submit, status, admin approve/reject); role selection (ONB-01), Clerk sign-in and the staff invite-acceptance flow remain.
 - [ ] ONB-04 `S1` Dealer verification queue in ops console; agents off until verified
   - Admin queue exists (`/v1/admin/dealers?verified=`, `admin/dealers` page, approve in `routers/routing.py`) and routing excludes unverified dealers (`routing_service.py`). Agents themselves do not check `dealer.verified_at`; add that gate.
