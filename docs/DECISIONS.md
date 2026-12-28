@@ -534,3 +534,15 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - Keep the existing development OTP service until Clerk is available. Reuse server profiles for returning accounts. Confirm new accounts after verification and persist the choice by creating a profile. Preserve the legacy staff-to-farmer switch pending a migration plan.
 - Resolve owner identity using the verified account. The legacy owner_phone field is ignored. Store hours as daily opening and closing pairs and use the first service tehsil for the initial district unless already specified.
 - New owner and staged staff records stay inactive pending approval. The owner can resume setup using their verified account and register sales, service and recovery staff during review. No invitation message is sent. Approval activates only the owner and staged records for this dealership. Business review does not grant independent brand verification.
+
+## 2026-12-28 DWEB-15 dashboard data and actions
+
+- Use original inline vector illustrations for the four available farmer routes. Reuse localized assistant identities and portraits from the public pages. The owner AI team section shows workload by responsibility. Counts represent dealership records, including staff tasks completed today, without attributing those actions to an assistant.
+
+- Offer the catalogue, dealer stock, rentals and community until farmer selling and nearby results have working destinations. Talk opens the chat microphone instructions. Only an explicit microphone press starts dictation.
+- Show used stock sales from the stock summary and ledger collections and outstanding dues from the dues summary. Keep the source scopes visible and show unavailable values on failure. Consolidated tractor-only metrics and filters require DWEB-17.
+
+## 2026-12-28 REPO-05 isolated demo logins
+
+- Only the dedicated demo launcher overrides OTP generation. It requires local mode, fake SMS, enforced row security, and the loopback agrodesk_local_web database. It binds to 127.0.0.1, accepts two synthetic numbers and reads two distinct codes from the process environment.
+- The normal API still generates random codes. Both paths require an OTP request, hashing, expiry, attempt limits, profile resolution and normal token issuance. No demo codes are sent by SMS or stored in the repository.

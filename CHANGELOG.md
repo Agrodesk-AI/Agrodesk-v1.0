@@ -4,6 +4,12 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- REPO-05 restores local demo login for a farmer and a dealer owner with separate codes and an isolated development database.
+
+- DWEB-15 adds illustrated shortcuts for farmers and five AI assistant portraits with workload counts and links for dealership owners.
+
+- DWEB-15 brings Kisan Mitra and four shortcuts to the farmer home. Dealer owners can review used stock sales, dues collected, outstanding dues and urgent work before opening reports.
+
 - AUTH-07 and ONB-01–03 add localized farmer and dealer sign-in, signup and guided setup. Dealer owners can register colleagues while awaiting approval.
 
 - DWEB-14 configures React Bits and Kobra registries for the web app and adds project Codex connections for AffectUI, HorizonX and BeUI.

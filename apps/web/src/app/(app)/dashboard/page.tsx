@@ -3,15 +3,18 @@
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { AiTeam } from "./ai-team";
+import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, IndianRupee, MessageCircle, MessagesSquare, RefreshCw, Tractor, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fmtDateTime, fmtTime, useRelativeTime } from "@/lib/dates";
-import { cn } from "@/lib/utils";
-import { fmtInr } from "@/lib/money";
+import { cx } from "@/utils/cx";
+import { ButtonLink } from "@/components/base/buttons/button";
+import { RiAddLine, RiArrowRightSLine } from "@remixicon/react";
+
 import { Chip } from "@/components/ui/chip";
 import { PieChart } from "lucide-react";
 import type { ConversionFunnel, Dashboard, BriefSettings, BriefPreview, DuesSummary, ServiceJob, SourceBreakdown, StockSummary } from "@/lib/types";
@@ -30,16 +33,16 @@ function Tile({
   testId: string;
 }) {
   return (
-    <Card className="space-y-1 p-3" data-testid={testId}>
-      <p className="text-xs text-muted">{label}</p>
-      <p className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums">
+    <div className="space-y-1 p-4" data-testid={testId}>
+      <p className="text-body-2-regular text-text-secondary">{label}</p>
+      <p className="flex items-center gap-1.5 text-title-1-medium tabular-nums">
         {tone === "danger" && value > 0 && (
           <AlertTriangle className="h-5 w-5 text-danger" aria-hidden />
         )}
         {value}
       </p>
-      {sub && <p className="text-xs text-muted">{sub}</p>}
-    </Card>
+      {sub && <p className="text-body-2-regular text-text-secondary">{sub}</p>}
+    </div>
   );
 }
 
@@ -56,9 +59,9 @@ function Pipeline({ rows }: { rows: Dashboard["pipeline"] }) {
           title={`${stage(r.stage)}: ${r.count}`}
         >
           <span className="truncate text-muted">{stage(r.stage)}</span>
-          <span className="h-3 rounded-r bg-subtle">
+          <span className="h-3 rounded-full bg-background-tertiary-default">
             <span
-              className="block h-3 rounded-r bg-primary"
+              className="block h-3 rounded-full bg-accent-500"
               style={{ width: r.count ? `${Math.max(4, (r.count / max) * 100)}%` : 0 }}
             />
           </span>
@@ -88,9 +91,9 @@ function FunnelCard() {
   const max = funnel ? Math.max(1, ...funnel.stages.map((s) => s.count)) : 1;
 
   return (
-    <Card className="space-y-3" data-testid="funnel-card">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-medium">
+    <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="funnel-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-title-3-semibold">
           <BarChart3 className="h-4 w-4" /> {t("funnelTitle")}
         </h2>
         <div className="flex gap-1">
@@ -108,8 +111,8 @@ function FunnelCard() {
               <li key={s.stage}
                 className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
                 <span className="truncate text-muted">{stage(s.stage)}</span>
-                <span className="h-3 rounded-r bg-subtle">
-                  <span className="block h-3 rounded-r bg-primary"
+                <span className="h-3 rounded-full bg-background-tertiary-default">
+                  <span className="block h-3 rounded-full bg-accent-500"
                     style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
                 </span>
                 <span className="text-right tabular-nums">{s.count}</span>
@@ -157,9 +160,9 @@ function SourceCard() {
   const max = data ? Math.max(1, ...data.sources.map((s) => s.count)) : 1;
 
   return (
-    <Card className="space-y-3" data-testid="source-card">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-medium">
+    <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="source-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-title-3-semibold">
           <PieChart className="h-4 w-4" /> {t("sourceTitle")}
         </h2>
         <div className="flex gap-1">
@@ -177,8 +180,8 @@ function SourceCard() {
               <li key={s.source}
                 className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm">
                 <span className="truncate text-muted">{source(s.source)}</span>
-                <span className="h-3 rounded-r bg-subtle">
-                  <span className="block h-3 rounded-r bg-primary"
+                <span className="h-3 rounded-full bg-background-tertiary-default">
+                  <span className="block h-3 rounded-full bg-accent-500"
                     style={{ width: s.count ? `${Math.max(4, (s.count / max) * 100)}%` : 0 }} />
                 </span>
                 <span className="text-right tabular-nums">{s.count}</span>
@@ -203,62 +206,62 @@ function SourceCard() {
   );
 }
 
-/** Owner's jump-off into the workshop board and the dues ledger (they sit outside the mobile bar). */
+function useRupees() {
+  const locale = useLocale();
+  return new Intl.NumberFormat(locale + "-IN", {
+    style: "currency", currency: "INR", maximumFractionDigits: 0,
+  }).format;
+}
+
 function WorkshopDuesCard() {
   const t = useTranslations("dashboard");
-  const [jobs, setJobs] = useState<ServiceJob[] | null>(null);
-  const [dues, setDues] = useState<DuesSummary | null>(null);
-  const [stock, setStock] = useState<StockSummary | null>(null);
+  const money = useRupees();
+  const [jobs, setJobs] = useState<ServiceJob[] | null>();
+  const [dues, setDues] = useState<DuesSummary | null>();
+  const [stock, setStock] = useState<StockSummary | null>();
 
   useEffect(() => {
-    apiJson.get<ServiceJob[]>("/v1/service/jobs").then(setJobs).catch(() => setJobs([]));
-    apiJson.get<DuesSummary>("/v1/dues/summary").then(setDues).catch(() => {});
-    apiJson.get<StockSummary>("/v1/stock/summary").then(setStock).catch(() => {});
+    apiJson.get<ServiceJob[]>("/v1/service/jobs").then(setJobs).catch(() => setJobs(null));
+    apiJson.get<DuesSummary>("/v1/dues/summary").then(setDues).catch(() => setDues(null));
+    apiJson.get<StockSummary>("/v1/stock/summary").then(setStock).catch(() => setStock(null));
   }, []);
 
-  const ready = jobs?.filter((j) => j.status === "ready").length ?? 0;
+  const totals = [
+    { label: t("usedSales"), href: "/stock", source: stock, value: stock?.sold_value_this_month },
+    { label: t("collections"), href: "/dues", source: dues, value: dues?.collected_this_month },
+    { label: t("duesOutstanding"), href: "/dues", source: dues, value: dues?.outstanding },
+  ];
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3" data-testid="workshop-dues">
-      <Link href="/service">
-        <Card className="h-full space-y-1 p-3 hover:border-primary">
-          <p className="flex items-center gap-1.5 text-xs text-muted">
-            <Wrench className="h-3.5 w-3.5" /> {t("workshop")}
-          </p>
-          <p className="text-2xl font-semibold tabular-nums">{jobs?.length ?? "…"}</p>
-          <p className="text-xs text-muted">{t("jobsReady", { n: ready })}</p>
-        </Card>
-      </Link>
-      <Link href="/dues">
-        <Card className="h-full space-y-1 p-3 hover:border-primary">
-          <p className="flex items-center gap-1.5 text-xs text-muted">
-            <IndianRupee className="h-3.5 w-3.5" /> {t("duesOutstanding")}
-          </p>
-          <p className="text-2xl font-semibold tabular-nums">{dues ? fmtInr(dues.outstanding) : "…"}</p>
-          <p className="flex items-center gap-1 text-xs text-muted">
-            {dues && Number(dues.overdue) > 0 && (
-              <AlertTriangle className="h-3 w-3 text-danger" aria-hidden />
-            )}
-            {dues ? t("duesOverdue", { amount: fmtInr(dues.overdue) }) : ""}
-          </p>
-        </Card>
-      </Link>
-      <Link href="/stock">
-        <Card className="h-full space-y-1 p-3 hover:border-primary">
-          <p className="flex items-center gap-1.5 text-xs text-muted">
-            <Tractor className="h-3.5 w-3.5" /> {t("usedStock")}
-          </p>
-          <p className="text-2xl font-semibold tabular-nums">
-            {stock ? stock.available + stock.reserved : "…"}
-          </p>
-          <p className="flex items-center gap-1 text-xs text-muted">
-            {stock && stock.aged_90 > 0 && (
-              <AlertTriangle className="h-3 w-3 text-danger" aria-hidden />
-            )}
-            {stock ? t("stockAged", { value: fmtInr(stock.stock_value), n: stock.aged_90 }) : ""}
-          </p>
-        </Card>
-      </Link>
-    </div>
+    <section className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="workshop-dues">
+      <div className="grid divide-y divide-separator-border rounded-3xl bg-accent-500/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {totals.map(({ label, href, value, source }) => (
+          <Link key={label} href={href} className="flex min-h-16 min-w-0 items-center justify-between gap-2 px-4 py-2 sm:flex-col sm:items-start sm:py-4 outline-none hover:bg-accent-500/10 focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+            <span className="text-body-medium text-text-secondary">{label}</span>
+            <span className="max-w-full shrink-0 text-title-3-semibold sm:text-title-1-medium tabular-nums text-text-primary">
+              {source === undefined ? "…" : value != null && value !== "" ? money(Number(value)) : t("unavailable")}
+            </span>
+          </Link>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 px-2 pb-2 text-body-2-regular sm:grid-cols-3">
+        <Link href="/stock" className="flex min-h-12 items-center gap-2 rounded-xl px-2 hover:bg-background-secondary-hover">
+          <Tractor className="size-5 shrink-0" aria-hidden />
+          <span>{t("usedStock")} · {stock ? stock.available + stock.reserved : stock === null ? t("unavailable") : "…"}
+            {stock && <span className="block text-text-secondary">{t("stockAged", { value: money(Number(stock.stock_value)), n: stock.aged_90 })}</span>}
+          </span>
+        </Link>
+        <Link href="/service" className="flex min-h-12 items-center gap-2 rounded-xl px-2 hover:bg-background-secondary-hover">
+          <Wrench className="size-5 shrink-0" aria-hidden />
+          <span>{t("workshop")} · {jobs?.length ?? (jobs === null ? t("unavailable") : "…")}
+            {jobs && <span className="block text-text-secondary">{t("jobsReady", { n: jobs.filter(job => job.status === "ready").length })}</span>}
+          </span>
+        </Link>
+        {dues && <Link href="/dues" className="col-span-2 sm:col-span-1 flex min-h-12 items-center gap-2 rounded-xl px-2 hover:bg-background-secondary-hover">
+          <IndianRupee className="size-5 shrink-0" aria-hidden />
+          {t("duesOverdue", { amount: money(Number(dues.overdue)) })}
+        </Link>}
+      </div>
+    </section>
   );
 }
 
@@ -298,10 +301,10 @@ function BriefCard() {
     }
 
   return (
-    <Card className="space-y-3" data-testid="brief-card">
+    <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="brief-card">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-medium">
+          <h2 className="flex items-center gap-2 text-title-3-semibold">
             <MessageCircle className="h-4 w-4" /> {t("briefTitle")}
           </h2>
           <p className="text-sm text-muted">{t("briefBody")}</p>
@@ -350,28 +353,32 @@ function BriefCard() {
   );
 }
 
-function AttentionRow({ a }: { a: NonNullable<Dashboard["attention"]> }) {
+function AttentionRow({ a, overdue }: { a: NonNullable<Dashboard["attention"]>; overdue: number }) {
+  const dashboard = useTranslations("dashboard");
   const t = useTranslations("dashboard.attention");
+  const money = useRupees();
   const items = [
+    { n: overdue, href: "#overdue", Icon: Clock, label: dashboard("overdueTitle") + " · " + overdue, hot: true },
     { n: a.handoffs, href: "/inbox", Icon: MessagesSquare, label: t("handoffs", { n: a.handoffs }), hot: true },
     { n: a.jobs_ready, href: "/service", Icon: Wrench, label: t("jobsReady", { n: a.jobs_ready }) },
     { n: a.dues_overdue, href: "/dues", Icon: IndianRupee, hot: true,
-      label: t("duesOverdue", { n: a.dues_overdue, amount: fmtInr(a.dues_overdue_amount) }) },
+      label: t("duesOverdue", { n: a.dues_overdue, amount: money(Number(a.dues_overdue_amount)) }) },
     { n: a.aged_stock, href: "/stock", Icon: Tractor, label: t("agedStock", { n: a.aged_stock }) },
     { n: a.stock_opens_24h, href: "/stock", Icon: Eye, label: t("stockOpens", { n: a.stock_opens_24h }) },
   ].filter((x) => x.n > 0);
   return (
-    <section className="space-y-2" data-testid="attention">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{t("title")}</h2>
+    <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-4" data-testid="attention">
+      <h2 className="mb-2 text-title-3-semibold">{t("title")}</h2>
       {items.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("clear")}</p>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="divide-y divide-separator-border">
           {items.map(({ href, Icon, label, hot }) => (
             <Link key={label} href={href}
-              className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm hover:border-primary",
-                hot ? "border-accent/40 bg-accent/10" : "border-border bg-surface")}>
-              <Icon className="h-4 w-4" /> {label}
+              className={cx("flex min-h-12 w-full items-center gap-2 rounded-xl px-2 text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+                hot ? "text-text-error-primary" : "text-text-primary")}>
+              <Icon className="size-5 shrink-0" aria-hidden /> {label}
+              <RiArrowRightSLine className="ms-auto size-5 shrink-0 rtl:rotate-180" aria-hidden />
             </Link>
           ))}
         </div>
@@ -382,6 +389,7 @@ function AttentionRow({ a }: { a: NonNullable<Dashboard["attention"]> }) {
 
 export default function DashboardPage() {
   const t = useTranslations("dashboard");
+  const today = useTranslations("today");
   const source = useTranslations("source");
   const relative = useRelativeTime();
   const [data, setData] = useState<Dashboard | null>(null);
@@ -414,16 +422,19 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 pb-4">
-      <header className="flex items-start justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{data.dealer_name}</h1>
+          <h1 className="text-title-1-medium">{data.dealer_name}</h1>
           <p className="text-sm text-muted">
             {t("updated", { time: fmtTime(data.generated_at) })}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={load} aria-label={t("refresh")}>
-          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-        </Button>
+        <div className="flex items-center gap-2">
+          <ButtonLink href="/leads/new" leadingIcon={RiAddLine} className="min-h-12 rounded-full">{today("addLead")}</ButtonLink>
+          <Button variant="ghost" size="sm" disabled={loading} onClick={load} aria-label={t("refresh")}>
+            <RefreshCw className={cx("h-4 w-4", loading && "animate-spin")} />
+          </Button>
+        </div>
       </header>
 
       {usageWarnings.length > 0 && (
@@ -441,37 +452,49 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Tile
-          testId="tile-open"
-          label={t("open")}
-          value={totals.open_leads}
-          sub={t("hot", { n: totals.hot_open })}
-        />
-        <Tile testId="tile-new" label={t("newToday")} value={totals.new_today} />
-        <Tile
-          testId="tile-overdue"
-          label={t("overdue")}
-          value={totals.overdue}
-          tone="danger"
-          sub={totals.overdue ? t("overdueSub") : t("allClear")}
-        />
-        <Tile
-          testId="tile-won"
-          label={t("wonMonth")}
-          value={totals.won_mtd}
-          sub={t("lostMonth", { n: totals.lost_mtd })}
-        />
-      </div>
+      <WorkshopDuesCard key={data.generated_at} />
 
-      {data.attention && <AttentionRow a={data.attention} />}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {data.attention && <AttentionRow a={data.attention} overdue={totals.overdue} />}
+        <div className="grid grid-cols-2 rounded-3xl lg:order-first lg:col-span-2 border border-border-button-default bg-background-primary-default sm:grid-cols-4">
+          <Tile
+            testId="tile-open"
+            label={t("open")}
+            value={totals.open_leads}
+            sub={t("hot", { n: totals.hot_open })}
+          />
+          <Tile testId="tile-new" label={t("newToday")} value={totals.new_today} />
+          <Tile
+            testId="tile-overdue"
+            label={t("overdue")}
+            value={totals.overdue}
+            tone="danger"
+            sub={totals.overdue ? t("overdueSub") : t("allClear")}
+          />
+          <Tile
+            testId="tile-won"
+            label={t("wonMonth")}
+            value={totals.won_mtd}
+            sub={t("lostMonth", { n: totals.lost_mtd })}
+          />
+        </div>
 
-      <WorkshopDuesCard />
+        <Card className="space-y-3 rounded-3xl border-border-button-default bg-background-primary-default">
+          <h2 className="text-title-3-semibold">{t("pipelineTitle")}</h2>
+          <Pipeline rows={data.pipeline} />
+          {data.sources_mtd.length > 0 && (
+            <p className="text-body-2-regular text-text-secondary">
+              {t("sourcesMonth")}{" "}
+              {data.sources_mtd.map((s) => `${source(s.source)} ${s.count}`).join(" · ")}
+            </p>
+          )}
+        </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="space-y-3" data-testid="guide-card">
+        <AiTeam data={data} />
+
+        <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="guide-card">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium">{t("guideTitle")}</h2>
+            <h2 className="text-title-3-semibold">{t("guideTitle")}</h2>
             {guide.response_rate_30d !== null && (
               <span className="text-sm text-muted">
                 {t("responseRate", { pct: Math.round(guide.response_rate_30d * 100) })}
@@ -503,7 +526,7 @@ export default function DashboardPage() {
                       <span className="text-muted"> · {g.model_interest}</span>
                     )}
                   </span>
-                  <span className="shrink-0 text-xs text-muted">
+                  <span className="shrink-0 text-body-2-regular text-text-secondary">
                     {t("respondBy", { time: fmtDateTime(g.sla_due_at) })}
                   </span>
                 </Link>
@@ -515,8 +538,8 @@ export default function DashboardPage() {
           </ul>
         </Card>
 
-        <Card className="space-y-3" data-testid="overdue-card">
-          <h2 className="font-medium">{t("overdueTitle")}</h2>
+        <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" id="overdue" data-testid="overdue-card">
+          <h2 className="text-title-3-semibold">{t("overdueTitle")}</h2>
           <ul className="divide-y divide-border">
             {data.overdue_leads.map((o) => (
               <li key={o.lead_id}>
@@ -531,7 +554,7 @@ export default function DashboardPage() {
                         <span className="text-muted"> · {o.model_interest}</span>
                       )}
                     </span>
-                    <span className="text-xs text-muted">{o.owner_name ?? "—"}</span>
+                    <span className="text-body-2-regular text-text-secondary">{o.owner_name ?? "—"}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs text-danger">
                     <AlertTriangle className="h-3 w-3" aria-hidden />
@@ -546,26 +569,15 @@ export default function DashboardPage() {
           </ul>
         </Card>
 
-        <Card className="space-y-3">
-          <h2 className="font-medium">{t("pipelineTitle")}</h2>
-          <Pipeline rows={data.pipeline} />
-          {data.sources_mtd.length > 0 && (
-            <p className="text-xs text-muted">
-              {t("sourcesMonth")}{" "}
-              {data.sources_mtd.map((s) => `${source(s.source)} ${s.count}`).join(" · ")}
-            </p>
-          )}
-        </Card>
-
         <FunnelCard />
 
         <SourceCard />
 
-        <Card className="space-y-3" data-testid="staff-card">
-          <h2 className="font-medium">{t("teamTitle")}</h2>
+        <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" id="team-today" data-testid="staff-card">
+          <h2 className="text-title-3-semibold">{t("teamTitle")}</h2>
           <div className="max-w-full overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-xs text-muted">
+              <thead className="text-body-2-regular text-text-secondary">
                 <tr>
                   <th className="py-1 text-left font-normal">{t("colName")}</th>
                   <th className="py-1 text-right font-normal">{t("colOpen")}</th>
@@ -577,10 +589,10 @@ export default function DashboardPage() {
                 {data.staff.map((s) => (
                   <tr key={s.user_id} className="border-t border-border">
                     <td className="py-1.5">
-                      {s.name} <span className="text-xs text-muted">{s.role}</span>
+                      {s.name} <span className="text-body-2-regular text-text-secondary">{s.role}</span>
                     </td>
                     <td className="text-right">{s.open_leads}</td>
-                    <td className={cn("text-right", s.overdue > 0 && "font-medium text-danger")}>
+                    <td className={cx("text-right", s.overdue > 0 && "font-medium text-danger")}>
                       {s.overdue}
                     </td>
                     <td className="text-right">
