@@ -46,6 +46,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Blockers and waiting on outside parties
 
+- DWEB-14 needs HorizonX account authorization, a separate ArcUI URL and a local Kobra registry token for agent-map. Existing web pages remain usable.
+
 - KM-07 awaits approval for the dealer opt-in migration and cross-tenant routing changes.
 
 - The REPO-01 draft awaits Python type-check fixes, web lint setup, staging validation, and human review.

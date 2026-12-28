@@ -9,6 +9,15 @@
     "baseColor": "neutral",
     "cssVariables": false
   },
+  "registries": {
+    "@react-bits": "https://reactbits.dev/r/{name}.json",
+    "@kobra": {
+      "url": "https://kobra.systems/r/{name}.json",
+      "headers": {
+        "Authorization": "Bearer ${KOBRA_TOKEN}"
+      }
+    }
+  },
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",

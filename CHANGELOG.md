@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- DWEB-14 configures React Bits and Kobra registries for the web app and adds project Codex connections for AffectUI, HorizonX and BeUI.
+
 - DWEB-13 adds English, Hindi and Marathi public pages with farmer and dealer demos, language and theme controls and a Dashboard link.
 
 ### Added

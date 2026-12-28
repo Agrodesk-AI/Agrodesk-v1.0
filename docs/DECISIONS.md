@@ -523,3 +523,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - Use Higgsfield for generated visuals. Serve optimized local WebP files. Use CSS scroll animations with a static fallback and respect reduced motion.
 - Keep guided demos local to the browser and use the AGT-15 display names. No customer data or agent calls are needed. Role links indicate intent only. Existing authenticated routing controls workspace access.
+
+## 2026-12-28 DWEB-14 UI sources
+
+- Launch Codex at the repo root. The project shadcn server targets apps/web, where components.json defines @react-bits and @kobra. Keep KOBRA_TOKEN private and local. The other source connections live in .codex/config.toml.
+- Keep BoardUI first. Check individual registry components for compatibility and licensing before adoption. Tool configuration adds no runtime UI dependency.
