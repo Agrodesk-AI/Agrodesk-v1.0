@@ -1,4 +1,129 @@
 {
+  "landing": {
+    "preferences": "Language and appearance",
+    "forFarmers": "For farmers",
+    "forDealers": "For dealers",
+    "faq": "FAQ",
+    "signIn": "Sign in",
+    "dashboard": "Dashboard",
+    "farmer": "Proceed as a farmer",
+    "dealer": "Proceed as a dealer",
+    "scroll": "Scroll to explore",
+    "demo": "Try a guided demo",
+    "story": "From field to showroom",
+    "team": "Meet your AI team",
+    "questions": "Common questions",
+    "sample": "Guided demo · Sample conversation",
+    "replay": "Try again",
+    "browse": "Browse tractors",
+    "home": {
+      "first": "Your farm.",
+      "second": "Your dealership.",
+      "intro": "Find a tractor for your farm or run your dealership with Agrodesk."
+    },
+    "farmers": {
+      "label": "For farmers",
+      "first": "Your land.",
+      "second": "The right tractor.",
+      "intro": "Compare tractors, explore rentals and find dealers near your farm.",
+      "try": "Ask Kisan Mitra",
+      "start": "Get started",
+      "demoTitle": "What work do you have in mind?"
+    },
+    "dealers": {
+      "label": "For dealers",
+      "first": "Your showroom.",
+      "second": "One clear view.",
+      "intro": "Follow up with buyers, track every tractor and see what needs your attention today.",
+      "try": "Meet the team",
+      "start": "Dealer sign-in",
+      "demoTitle": "A day at your dealership"
+    },
+    "kisan": {
+      "name": "Kisan Mitra",
+      "role": "Farm assistant",
+      "question": "What will you use the tractor for most often?",
+      "left": "Preparing fields",
+      "right": "Hauling crops",
+      "leftAnswer": "Start with the implement you use. For a cultivator, compare the recommended horsepower and working width with the tractor’s specifications.",
+      "rightAnswer": "Check your loaded trailer weight, route and slopes. Ask the dealer to show you the rated towing capacity and braking setup."
+    },
+    "riva": {
+      "name": "Riva",
+      "role": "Sales enquiries",
+      "question": "A farmer wants to try a 45 HP tractor tomorrow morning. What should we check?",
+      "left": "Check availability",
+      "right": "Review the enquiry",
+      "leftAnswer": "The demo tractor is free after 11. Ask the farmer which time suits them before booking.",
+      "rightAnswer": "The farmer needs a tractor for field preparation. They want to try it with a cultivator."
+    },
+    "neel": {
+      "name": "Neel",
+      "role": "Owner reports",
+      "question": "Your daily report is ready. Which figures would you like to see?",
+      "left": "Sales",
+      "right": "Collections",
+      "leftAnswer": "Two tractor sales total ₹12 lakh this month. Payments received are tracked separately.",
+      "rightAnswer": "₹8 lakh came in this month, including ₹2 lakh from a previous sale."
+    },
+    "kabir": {
+      "name": "Kabir",
+      "role": "Used tractors",
+      "question": "A buyer is looking for a used 45 HP tractor. What would help?",
+      "left": "Find a match",
+      "right": "Check condition",
+      "leftAnswer": "One available tractor matches the requested power. Review the inspection notes before sharing it.",
+      "rightAnswer": "The sample tractor has 1,240 hours on the meter. Check the service record and tyre wear with the buyer."
+    },
+    "naira": {
+      "name": "Naira",
+      "role": "Customer support",
+      "question": "A farmer reported a service issue. What would you like to do?",
+      "left": "View the case",
+      "right": "See the handoff",
+      "leftAnswer": "The farmer reported a hydraulic lift problem and requested a callback.",
+      "rightAnswer": "The service team has the case and the callback request. A staff member will handle the next step."
+    },
+    "mira": {
+      "name": "Mira",
+      "role": "Payment follow-ups",
+      "question": "A payment is overdue. What should we review first?",
+      "left": "Check consent",
+      "right": "Preview reminder",
+      "leftAnswer": "The customer agreed to WhatsApp reminders. Check for any dispute, opt-out or payment promise before following up.",
+      "rightAnswer": "“Hello, could you check the balance on your statement? Please let us know if you have already paid.” This is a draft for staff review."
+    },
+    "questionsList": {
+      "language": {
+        "q": "Which languages can I use?",
+        "a": "Choose English, Hindi or Marathi from the globe menu. You can change the appearance there too."
+      },
+      "access": {
+        "q": "How do I open my workspace?",
+        "a": "Choose Dashboard. Sign in with the phone number linked to your account if asked."
+      },
+      "privacy": {
+        "q": "Does the demo contact anyone?",
+        "a": "No. It uses sample conversations. Your choices stay on this page."
+      },
+      "farm": {
+        "q": "Can I explore tractors before signing in?",
+        "a": "Yes. Try the guided demo and select Browse tractors to see public listings."
+      },
+      "setup": {
+        "q": "How do I set up a dealership?",
+        "a": "Prepare your business registration, GST certificate if applicable and an authorization letter for each brand. Self-registration is coming soon. Existing dealers can sign in above."
+      },
+      "invite": {
+        "q": "How do I join my team?",
+        "a": "Ask the owner to add you to the dealership. Use Dealer sign-in with the phone number they registered for you."
+      },
+      "review": {
+        "q": "What happens during verification?",
+        "a": "Your team can prepare inventory drafts and set business hours and service areas. Each approved brand can go live once business verification and setup are complete."
+      }
+    }
+  },
   "app": {
     "name": "Agrodesk"
   },

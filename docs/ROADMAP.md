@@ -1,6 +1,6 @@
 # Agrodesk v1 roadmap and checklist
 
-**Goal:** ship Agrodesk v1 across India: farmer and dealer workspaces on web and Android, Clerk sign-in, working agents (Riva, Munshi, Dada, Kisan Mitra), on AWS.
+**Goal:** ship Agrodesk v1 across India: farmer and dealer workspaces on web and Android, Clerk sign-in, working agents (Riva, Neel, Kabir, Naira, Mira, Kisan Mitra), on AWS.
 **Plan:** six two-week sprints from 21 Dec 2026, production about 29 Mar 2027, four weeks of early access with 3 to 5 launch dealers in different states, then open dealer sign-up across India.
 **Full roadmap doc (with timeline, testing plan, deployment steps):** https://claude.ai/artifact/E1F5VbB3nKXiKsTGfYe6BH
 
@@ -90,9 +90,9 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [x] DWEB-11 Verify Tailwind 4 and BoardUI compatibility, migrate shared web styles and test System, Light and Dark on existing screens. — 2026-12-27 Codex (local branch dweb-11-web-foundation)
 - [ ] DWEB-12 Resolve the web lint and recovery type-check failures recorded in the DWEB-10 worklog.
   - DWEB-11 resolved the lint error. Local recovery files still require matching translation keys and shared types.
-- [ ] DWEB-13 Build the public homepage and role pages with localized guided demos, reduced motion and direct dashboard entry per DESIGN.md. (in progress: Codex)
+- [x] DWEB-13 Build the public homepage and role pages with localized guided demos, reduced motion and direct dashboard entry per DESIGN.md. — 2026-12-28 Codex (local branch dweb-13-public-pages)
 
-## AGT: Dealer agents (Riva, Munshi, Dada)
+## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
 
 Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
 

@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- DWEB-13 adds English, Hindi and Marathi public pages with farmer and dealer demos, language and theme controls and a Dashboard link.
+
 ### Added
 - DWEB-11: Choose System, Light or Dark on sign-in, onboarding and farmer and dealer screens. Shared sheets keep their headings visible as content scrolls.
 - DWEB-10: Added a [web design guide](DESIGN.md) with farmer and dealer dashboard concepts and a shared implementation checklist.

@@ -518,3 +518,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - Use Tailwind 4 with its PostCSS plugin and load the previous theme aliases through @config. BoardUI components, semantic theme, emerald accent and typography live inside apps/web/src so standalone web builds have all required inputs. Existing cn callers use the BoardUI-aware merge function.
 - Use React Aria Components for locale direction and Remix Icon for new controls. The shared next-themes provider follows System by default. Keep the existing agrodesk.dealerTheme storage key so a previous Light or Dark preference survives migration.
 - The root layout permits zoom. The shared sheet scrolls its body under a fixed header with BoardUI ScrollFade. Existing screen callers keep their public component interfaces.
+
+## 2026-12-28 DWEB-13 public pages
+
+- Use Higgsfield for generated visuals. Serve optimized local WebP files. Use CSS scroll animations with a static fallback and respect reduced motion.
+- Keep guided demos local to the browser and use the AGT-15 display names. No customer data or agent calls are needed. Role links indicate intent only. Existing authenticated routing controls workspace access.

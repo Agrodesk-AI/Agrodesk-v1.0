@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { Landing } from "@/components/landing/landing";
+
 export default function Home() {
-  redirect("/today");
+  return <Landing page="home" />;
 }

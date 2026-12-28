@@ -36,7 +36,7 @@ Test with three identical models. Reserve one and sell another. One stays availa
 | Recovery | Today, authorized balances and collection tasks |
 | Service | Today, service jobs and maintenance tasks |
 
-Show compact updates on the dashboard. The dedicated **AI Team** page uses the [Stitch project](https://stitch.google.com/projects/14333243281473231187) as the reference for profiles and character identity. **Riva** handles leads, **Munshi** prepares reports and **Dada** matches used tractors to buyers. Clearly identify each as an AI assistant. Only show assistants and actions available to the signed-in role.
+Show compact updates on the dashboard. The dedicated **AI Team** page uses the [Stitch project](https://stitch.google.com/projects/14333243281473231187) as the reference for profiles and character identity. **Riva** handles leads, **Neel** prepares owner reports, **Kabir** matches used tractors to buyers, **Naira** handles support handoffs and **Mira** drafts payment reminders for staff. Use these AGT-15 names even where older dashboard previews show legacy names. Clearly identify each as an AI assistant. Only show assistants and actions available to the signed-in role.
 
 Open a contextual panel beside a lead, stock item or report. On phones, keep the selected record visible above it. Preserve the draft, filters, scroll position and keyboard focus when returning from a full profile. Apply access checks to server queries, generated summaries and actions as well as navigation.
 
@@ -87,7 +87,7 @@ The [planning brief](https://chatgpt.com/space/page_6fd9b62bf7d881918c78dbad4844
 | Order | Existing entry point | Work to coordinate |
 | --- | --- | --- |
 | 1. Foundation | [Web dependencies](apps/web/package.json), [web CSS](apps/web/src/app/globals.css) | DWEB-11 integrates Tailwind 4, [BoardUI tokens](apps/web/src/styles/theme.css), direction, appearance and sheet scrolling. Use the web app’s own styles and components when migrating existing screens. |
-| 2. Public pages | [Root route](apps/web/src/app/page.tsx) redirects to Today | Build the cinematic home and proposed /farmers and /dealers routes with guided demos. |
+| 2. Public pages | [Public pages](apps/web/src/components/landing) | DWEB-13 adds /, /farmers and /dealers. Use Higgsfield for generated images and video. The guided conversations are local examples. Role registration still depends on the account flow. |
 | 3. Identity | [Phone login](apps/web/src/app/(auth)/login/page.tsx), [session routing](apps/web/src/lib/auth.ts) | Coordinate Clerk, database-backed roles, invitations and session recovery under AUTH-01 to AUTH-11. Preserve existing callers during transition. |
 | 4. Farmer | [Onboarding](apps/web/src/app/onboarding/page.tsx), [farm home](apps/web/src/app/farm/page.tsx) | Coordinate ONB-01, 02, 05, 07 and 08. Validate age, locality, language and microphone fallback. |
 | 5. Dealer | [Setup service](apps/api/app/services/onboarding_service.py), [routing](apps/api/app/services/routing_service.py) | Extend ONB-03, 04 and 06 for Manager, staff acceptance, secure uploads, independent brand verification and server-side activation checks. |

@@ -21,7 +21,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Now (S0)
 
-- DWEB-11 web foundation is ready for review on `dweb-11-web-foundation`. The public pages follow in DWEB-13.
+- DWEB-11 is on main. DWEB-13 public pages are on `dweb-13-public-pages` for review. Role registration and dealer onboarding remain separate work.
 
 - REPO-01 Verify and review the integration PR before merging to `main`
 - AGT-01, KM-01, WA-01, VOICE-03 Vendor decisions (LLM, embeddings, BSP, telephony; voice STT/TTS is Sarvam)

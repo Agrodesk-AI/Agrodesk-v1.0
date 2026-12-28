@@ -57,7 +57,7 @@ agrodesk/
 │   └── workers/           # Celery workers and beat
 ├── packages/
 │   ├── core/              # tenancy, policies, config, feature flags
-│   ├── agents/            # Riva, Munshi, Dada, Kisan Mitra: graphs, prompts, tools, guards
+│   ├── agents/            # Riva, Neel, Kabir, Naira, Mira, Kisan Mitra: graphs, prompts, tools, guards
 │   ├── channels/          # whatsapp/, voice/, sms/ adapters
 │   ├── evals/             # eval harness
 │   └── shared/            # TS: generated API client, i18n strings, tokens, validation
@@ -73,7 +73,7 @@ agrodesk/
 | Mobile | Expo (React Native), TypeScript, Expo Router, Clerk Expo SDK, EAS Build |
 | API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
 | Data | PostgreSQL 16 + pgvector, row-level security; Redis + Celery |
-| Agents | LangGraph; Riva (leads), Munshi (owner), Dada (used stock), Kisan Mitra (farmer RAG + chat) |
+| Agents | LangGraph; Riva (leads), Neel (owner), Kabir (used stock), Naira (support), Mira (reminder drafts), Kisan Mitra (farmer RAG + chat) |
 | Voice | Sarvam STT/TTS (Marathi, Hindi) on Pipecat |
 | Infra | AWS Mumbai: ECS Fargate, RDS, ElastiCache, S3, CloudFront, Secrets Manager; GitHub Actions |
 
