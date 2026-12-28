@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-29
 - **Who:** Codex
-- **Branch / PR:** repo-15-repair-migrations
+- **Branch / PR:** repo-15-repair-migrations / #19
 - **Status:** done, pending review
 
 ## What was done
@@ -29,7 +29,13 @@
   downgrade to 0032, and re-upgrade to 0033.
 - API lifespan and /health passed with a least-privileged database role.
 - API Ruff lint, migration formatting and scoped mypy passed.
-- API pytest is running against disposable PostgreSQL and Redis.
+- 13 focused tests passed for farmer appeals, support, phone sign-in and tenant isolation.
+- Full local API run: 363 passed, 1 skipped, 1 failed. The audit append-only test
+  failed because initializing the role after migration re-granted privileges the
+  audit migration had revoked. That test passed on a clean database initialized
+  in the documented order (role first, then migrations).
+- GitHub Actions passed the web type-check and the API migration, lint and
+  type-check steps on the original PR commit.
 
 ## Left to do / follow-ups
 

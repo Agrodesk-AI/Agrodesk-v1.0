@@ -37,7 +37,22 @@ When Next.js is ready, open [Agrodesk](http://localhost:3000). The first start
 installs the web dependencies. During local phone sign-in, use the verification
 code printed in the API terminal under `[FAKE SMS]`.
 
-For background jobs, open a third terminal at the repository root and run the
+## Load locations for onboarding
+
+A fresh database has empty location pickers. To try onboarding, put your LGD
+exports in one folder as `states.csv`, `districts.csv`, `tehsils.csv` and
+`villages.csv`. After migrating, open a PowerShell terminal at the repository
+root and run the loader with the path to your exports.
+
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+Set-Location apps/api
+.\.venv\Scripts\python.exe -m scripts.load_lgd 'C:\path\to\lgd'
+```
+
+## Run background jobs
+
+Open a new terminal at the repository root and run the
 Celery worker with the Windows-compatible solo pool.
 
 ```powershell
@@ -46,7 +61,7 @@ Set-Location apps/api
 .\.venv\Scripts\python.exe -m celery -A app.jobs worker --pool=solo -l info -Q agrodesk
 ```
 
-For scheduled jobs, open a fourth terminal at the repository root and run Celery
+For scheduled jobs, open another terminal at the repository root and run Celery
 Beat.
 
 ```powershell
