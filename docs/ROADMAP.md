@@ -99,6 +99,8 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [ ] DWEB-14 Connect and verify UI registries and Codex MCP sources.
   - 2026-12-28 Codex verified React Bits, AffectUI and BeUI. Pending HorizonX sign-in, ArcUI URL and licensed Kobra agent-map installation.
 
+- [ ] DWEB-15 Build responsive farmer and dealer dashboards per DESIGN.md. (in progress: Codex)
+
 ## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
 
 Built: Riva (formerly Mitra) LangGraph agent with guardrails, handoff, stock suggestions, staff ping, Munshi brief, stock-match tasks.
