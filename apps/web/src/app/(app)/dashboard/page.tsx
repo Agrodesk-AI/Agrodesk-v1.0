@@ -3,6 +3,7 @@
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { AiTeam } from "./ai-team";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, IndianRupee, MessageCircle, MessagesSquare, RefreshCw, Tractor, Wrench } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
@@ -489,6 +490,8 @@ export default function DashboardPage() {
           )}
         </Card>
 
+        <AiTeam data={data} />
+
         <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="guide-card">
           <div className="flex items-center justify-between">
             <h2 className="text-title-3-semibold">{t("guideTitle")}</h2>
@@ -570,7 +573,7 @@ export default function DashboardPage() {
 
         <SourceCard />
 
-        <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" data-testid="staff-card">
+        <Card className="min-w-0 space-y-3 rounded-3xl border-border-button-default bg-background-primary-default" id="team-today" data-testid="staff-card">
           <h2 className="text-title-3-semibold">{t("teamTitle")}</h2>
           <div className="max-w-full overflow-x-auto">
             <table className="w-full text-sm">

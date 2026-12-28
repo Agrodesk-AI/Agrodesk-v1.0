@@ -7,6 +7,8 @@
 
 ## What was done
 
+- Illustrated the catalogue, dealer stock, rental and community links. Added an owner AI team overview with five linked portraits and localized counts. Naira uses the existing support summary. Other counts come from the owner dashboard.
+
 - Added a Kisan Mitra banner, separate Talk and Chat entry points and four localized shortcuts. Kept enquiries, account warnings, support and nearby tehsils.
 - Moved dealer financial summaries and urgent links ahead of reports on phones. Included overdue follow-ups in the attention list. Kept existing lead, staff and morning brief features.
 
@@ -22,6 +24,8 @@
 
 ## Tests run and results
 
+- Illustration and AI team follow-up: lint passed with unrelated warnings. Typecheck still reported the same six recovery errors. Chrome verified all four illustrations, five assistant links, support counts and failure fallback. The English catalogue assertion timed out during an 8.7 second cold compile. All nine tests passed in 21.2 seconds on the warmed preview.
+
 - npm run lint passed with existing unused-variable warnings outside these screens.
 - npm run typecheck reported six existing DWEB-12 errors in recovery-mobile.spec.ts and recovery/recommendations/page.tsx. No dashboard errors.
 - git diff --check passed.
@@ -29,7 +33,7 @@
 
 ## Left to do / follow-ups
 
-- DWEB-15 still needs illustrated shortcuts, AI team activity and human review. DWEB-16 and DWEB-17 cover selling, nearby listings and consolidated filtered reports.
+- DWEB-16 and DWEB-17 cover selling, nearby listings and consolidated filtered reports. Human review remains open.
 
 ## Notes for the next person or agent
 

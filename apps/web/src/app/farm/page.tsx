@@ -6,11 +6,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import {
-  RiBookOpenLine, RiChat3Line, RiCustomerService2Line, RiGroupLine,
-  RiMapPinLine, RiMicLine, RiStore2Line, RiToolsLine, RiArrowRightLine,
+  RiChat3Line, RiCustomerService2Line,
+  RiMapPinLine, RiMicLine, RiArrowRightLine,
 } from "@remixicon/react";
 import { ButtonLink } from "@/components/base/buttons/button";
-import { cx } from "@/utils/cx";
+import { FarmIllustration } from "./farm-illustration";
 import { InterestList } from "@/components/interest-list";
 import { apiJson } from "@/lib/api";
 import { useLocaleCtx } from "@/lib/i18n/provider";
@@ -47,10 +47,10 @@ export default function FarmHome() {
     .join(", ");
 
   const tiles = [
-    { href: "/farm/catalogue", key: "tileBuy", Icon: RiBookOpenLine, color: "bg-chart-1/15" },
-    { href: "/browse?kind=tractor&l=" + locale, key: "dealerStock", Icon: RiStore2Line, color: "bg-chart-2/15" },
-    { href: "/farm/rent", key: "tileRent", Icon: RiToolsLine, color: "bg-chart-3/15" },
-    { href: "/farm/community", key: "tileCommunity", Icon: RiGroupLine, color: "bg-chart-4/15" },
+    { href: "/farm/catalogue", key: "tileBuy" },
+    { href: "/browse?kind=tractor&l=" + locale, key: "dealerStock" },
+    { href: "/farm/rent", key: "tileRent" },
+    { href: "/farm/community", key: "tileCommunity" },
   ] as const;
 
   return (
@@ -81,11 +81,9 @@ export default function FarmHome() {
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(({ href, key, Icon, color }) => (
-          <Link key={key} href={href} className="group flex flex-col items-center gap-2 rounded-3xl border border-border-button-default bg-background-primary-default p-3 text-center text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
-            <span className={cx("grid size-14 place-items-center rounded-full motion-safe:transition-transform motion-safe:group-hover:scale-105", color)}>
-              <Icon className="size-7" aria-hidden />
-            </span>
+        {tiles.map(({ href, key }) => (
+          <Link key={key} href={href} className="group flex flex-col items-center gap-1 rounded-3xl border border-border-button-default bg-background-primary-default p-3 text-center text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+            <FarmIllustration action={key} />
             {t(key)}
           </Link>
         ))}

@@ -20,6 +20,7 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
       const location = { id: 1, name: "Sample district" };
       const responses: Record<string, unknown> = {
         "/v1/me": { name: "Test owner", role: "owner" },
+        "/v1/support/summary": { open: 4, needs_human: 3, urgent: 1, unassigned: 2 },
         "/v1/inbox/summary": { needs_human: 2 },
         "/v1/farmer/me": { display_name: "Demo", language: locale, status: "active",
           tehsil: { id: 2, name: "Sample tehsil" }, district: location, state: { name: "Sample state" } },
@@ -49,8 +50,20 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
       if (farmer) {
         await expect(page.getByRole("link", { name: copy.farm.talk, exact: true })).toBeInViewport();
         await expect(page.getByTestId("kisan-mitra-bar")).toBeInViewport();
+        for (const href of ["/farm/catalogue", "/browse?kind=tractor&l=" + locale, "/farm/rent", "/farm/community"]) {
+          await expect(page.locator(`main a[href="${href}"] svg[viewBox="0 0 120 84"]`)).toBeVisible();
+        }
         await expect(page.getByText(copy.farm.tileBuy)).toBeInViewport({ ratio: 1 });
       } else {
+        const team = page.getByTestId("ai-team");
+        await expect(team.getByRole("heading")).toHaveText(copy.dashboard.aiTeam.title);
+        for (const [name, href] of [
+          [copy.landing.riva.name, "/leads"], [copy.landing.neel.name, "#team-today"],
+          [copy.landing.kabir.name, "/stock"], [copy.landing.naira.name, "/support"], [copy.landing.mira.name, "/dues"],
+        ]) {
+          await expect(team.getByRole("link", { name })).toHaveAttribute("href", href);
+        }
+        await expect(team.locator('a[href="/support"]')).toContainText(/[3३]/);
         const totals = page.getByTestId("workshop-dues");
         const money = new Intl.NumberFormat(locale + "-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
         for (const value of [650000, 230000, 420000]) await expect(totals).toContainText(money.format(value));
@@ -64,14 +77,17 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
         if (process.env.DASHBOARD_SCREENSHOTS) {
           await page.evaluate(() => Promise.all(Array.from(document.images, img => img.decode())));
           await page.screenshot({ path: testInfo.outputPath(width + ".png") });
+          if (!farmer) await page.getByTestId("ai-team").screenshot({ path: testInfo.outputPath("team-" + width + ".png") });
         }
       }
       if (farmer) {
         await page.locator('a[href="/farm/chat#talk"]').click();
         await expect(page.getByText(copy.farm.voiceHint).or(page.getByText(copy.farm.chatMicError))).toBeVisible();
       } else {
+        await page.route("**/v1/support/summary", route => route.fulfill({ status: 503, json: {} }));
         await page.route("**/v1/stock/summary", route => route.fulfill({ status: 503, json: {} }));
         await page.reload();
+        await expect(page.getByTestId("ai-team").locator('a[href="/support"]')).toContainText(copy.dashboard.unavailable);
         await expect(page.getByTestId("workshop-dues")).toContainText(copy.dashboard.unavailable);
       }
     });

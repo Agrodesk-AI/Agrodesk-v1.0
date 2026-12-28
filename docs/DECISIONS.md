@@ -537,5 +537,7 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 ## 2026-12-28 DWEB-15 dashboard data and actions
 
+- Use original inline vector illustrations for the four available farmer routes. Reuse localized assistant identities and portraits from the public pages. The owner AI team section shows workload by responsibility. Counts represent dealership records, including staff tasks completed today, without attributing those actions to an assistant.
+
 - Offer the catalogue, dealer stock, rentals and community until farmer selling and nearby results have working destinations. Talk opens the chat microphone instructions. Only an explicit microphone press starts dictation.
 - Show used stock sales from the stock summary and ledger collections and outstanding dues from the dues summary. Keep the source scopes visible and show unavailable values on failure. Consolidated tractor-only metrics and filters require DWEB-17.

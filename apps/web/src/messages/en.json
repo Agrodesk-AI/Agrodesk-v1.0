@@ -822,6 +822,14 @@
     "hidePreview": "Hide preview",
     "workshop": "Workshop jobs",
     "jobsReady": "{n} ready for pickup",
+    "aiTeam": {
+      "title": "AI team",
+      "riva": "{n, plural, one {# open lead} other {# open leads}}",
+      "neel": "{n} tasks done today",
+      "kabir": "{n} in stock for 90+ days",
+      "naira": "{n} need staff",
+      "mira": "{n} overdue"
+    },
     "usedSales": "Used stock sales this month",
     "collections": "Dues collected this month",
     "unavailable": "Unavailable",
