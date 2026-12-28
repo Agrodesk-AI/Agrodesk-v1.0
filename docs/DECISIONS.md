@@ -528,3 +528,9 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - Launch Codex at the repo root. The project shadcn server targets apps/web, where components.json defines @react-bits and @kobra. Keep KOBRA_TOKEN private and local. The other source connections live in .codex/config.toml.
 - Keep BoardUI first. Check individual registry components for compatibility and licensing before adoption. Tool configuration adds no runtime UI dependency.
+
+## 2026-12-28 AUTH-07 and ONB-01 to ONB-03 web registration
+
+- Keep the existing development OTP service until Clerk is available. Reuse server profiles for returning accounts. Confirm new accounts after verification and persist the choice by creating a profile. Preserve the legacy staff-to-farmer switch pending a migration plan.
+- Resolve owner identity using the verified account. The legacy owner_phone field is ignored. Store hours as daily opening and closing pairs and use the first service tehsil for the initial district unless already specified.
+- New owner and staged staff records stay inactive pending approval. The owner can resume setup using their verified account and register sales, service and recovery staff during review. No invitation message is sent. Approval activates only the owner and staged records for this dealership. Business review does not grant independent brand verification.

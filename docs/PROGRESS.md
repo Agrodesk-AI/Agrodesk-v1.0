@@ -21,7 +21,7 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Now (S0)
 
-- DWEB-11 is on main. DWEB-13 public pages are on `dweb-13-public-pages` for review. Role registration and dealer onboarding remain separate work.
+- DWEB-13 and DWEB-14 configuration are on main. AUTH-07 / ONB-01–03 web flows are in review on `auth-07-web-account-flows`. Phone OTP is still the development path. Clerk and independent brand checks remain open.
 
 - REPO-01 Verify and review the integration PR before merging to `main`
 - AGT-01, KM-01, WA-01, VOICE-03 Vendor decisions (LLM, embeddings, BSP, telephony; voice STT/TTS is Sarvam)
@@ -45,6 +45,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 - MOB-02, MOB-03 Mobile sign-in and onboarding
 
 ## Blockers and waiting on outside parties
+
+- REPO-15 Two committed Alembic revisions share 0032. Resolve the history before migrating a fresh environment.
 
 - DWEB-14 needs HorizonX account authorization, a separate ArcUI URL and a local Kobra registry token for agent-map. Existing web pages remain usable.
 

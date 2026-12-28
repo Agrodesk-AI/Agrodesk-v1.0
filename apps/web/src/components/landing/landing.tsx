@@ -90,9 +90,9 @@ function Actions({ page }: { page: Page }) {
         className="hero-button hero-primary">
         {home ? t("farmer") : t(page + ".try")}
       </ButtonLink>
-      <ButtonLink href={home ? "/dealers" : page === "dealers" ? "/login?role=dealer" : "/login?role=farmer"}
+      <ButtonLink href={home ? "/dealers" : page === "dealers" ? "/signup?role=dealer" : "/signup?role=farmer"}
         variant="ghost" trailingIcon={RiArrowRightLine} className="hero-button hero-secondary">
-        {home ? t("dealer") : t(page + ".start")}
+        {home ? t("dealer") : t("register")}
       </ButtonLink>
     </div>
   );

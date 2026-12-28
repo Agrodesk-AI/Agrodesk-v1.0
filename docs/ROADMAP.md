@@ -37,6 +37,7 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] REPO-12 `S0` Restore the missing `AGRODESK_PROJECT.md` master brief referenced by `AGENTS.md` (or remove the reference); decide the fate of the stale root `PROGRESS.md` (deletion needs approval)
 
 - [x] REPO-14 Load the Tailwind animation plugin using an ES module import — 2026-12-20 Codex
+- [ ] REPO-15 Resolve duplicate Alembic revision 0032 for farmer appeals and support cases. Validate clean and existing installations.
 
 ## AUTH: Clerk authentication
 
@@ -48,7 +49,8 @@ Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk
 - [ ] AUTH-04 `S1` Map Clerk `user_id` to `users`; `dealer_id` and role only from our DB
 - [ ] AUTH-05 `S1` Role mirrored to Clerk public metadata by the API only
 - [ ] AUTH-06 `S1` Clerk webhooks (created, updated, deleted) with signature check and idempotency; DPDP delete path
-- [ ] AUTH-07 `S1` Next.js: Clerk middleware, sign-in and sign-up pages in the design system (in progress: Codex web)
+- [ ] AUTH-07 `S1` Next.js: Clerk middleware, sign-in and sign-up pages in the design system
+  - 2026-12-28 Codex — Web login and signup use phone OTP. Clerk middleware, Google and email await AUTH-01 to 06.
 - [ ] AUTH-08 `S1` Staff invites by email; invited staff skip role choice
 - [ ] AUTH-09 `S1` Remove or flag off old OTP endpoints; migrate test users
 - [ ] AUTH-10 `S1` Cross-tenant tests pass under Clerk auth for every endpoint
@@ -58,11 +60,13 @@ Built: phone OTP, JWT sessions, roles, token revocation (to be replaced by Clerk
 
 Built: all-India locations model, farmer profiles (F0), dealer settings and staff (D3).
 
-- [ ] ONB-01 `S1` "Farmer or Dealer?" screen after first sign-in, saved server-side, one role per account (in progress: Codex web)
-- [ ] ONB-02 `S1` Farmer onboarding: language, state → district → tehsil → village, farm size, crops, WhatsApp, consent (in progress: Codex web)
+- [ ] ONB-01 `S1` "Farmer or Dealer?" screen after first sign-in, saved server-side, one role per account
+  - 2026-12-28 Codex — Post-OTP role confirmation and saved profile routing work. Permanent role locking awaits the legacy multi-profile transition.
+- [ ] ONB-02 `S1` Farmer onboarding: language, state → district → tehsil → village, farm size, crops, WhatsApp, consent
+  - 2026-12-28 Codex — Age, name, language and LGD location are implemented. Farm size, crops and consent remain.
   - API `POST /v1/farmer/onboard` creates a farmer profile (name, language, tehsil, village, DOB); farm size, crops, WhatsApp consent and the web/app wizard are missing.
-- [ ] ONB-03 `S1` Dealer onboarding: create dealership (brands, district, service area, hours) or join by invite (in progress: Codex web)
-  - API partly built (`routers/onboarding.py`: start, contact hours, service areas, invite-staff rows, submit, status, admin approve/reject); role selection (ONB-01), Clerk sign-in and the staff invite-acceptance flow remain.
+- [ ] ONB-03 `S1` Dealer onboarding: create dealership (brands, district, service area, hours) or join by invite
+  - 2026-12-28 Codex — Owner setup, review status and staged employee registration are implemented. Invitation acceptance, Manager, document uploads and per-brand activation remain.
 - [ ] ONB-04 `S1` Dealer verification queue in ops console; agents off until verified
   - Admin queue exists (`/v1/admin/dealers?verified=`, `admin/dealers` page, approve in `routers/routing.py`) and routing excludes unverified dealers (`routing_service.py`). Agents themselves do not check `dealer.verified_at`; add that gate.
 - [ ] ONB-05 `S1` Resume onboarding after the app closes

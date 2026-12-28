@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- AUTH-07 and ONB-01–03 add localized farmer and dealer sign-in, signup and guided setup. Dealer owners can register colleagues while awaiting approval.
+
 - DWEB-14 configures React Bits and Kobra registries for the web app and adds project Codex connections for AffectUI, HorizonX and BeUI.
 
 - DWEB-13 adds English, Hindi and Marathi public pages with farmer and dealer demos, language and theme controls and a Dashboard link.

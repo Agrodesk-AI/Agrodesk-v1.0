@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Account, Farmer, Village
+from app.models import Account, Farmer, User, Village
 from app.schemas.farmer import MIN_AGE_YEARS, FarmerOnboardIn, FarmerOut, FarmerUpdateIn
 from app.schemas.location import PlaceOut
 from app.services import location_service
@@ -35,11 +35,15 @@ async def onboard(
 ) -> Farmer:
     """Create the farmer profile for an account. Runs in platform context (it is part
     of sign-up, like OTP verify), so every ownership check here is explicit."""
-    account = await session.get(Account, account_id)
+    account = await session.get(Account, account_id, with_for_update=True)
     if account is None or account.locked:
         raise FarmerError("no_such_account", 401)
     existing = await session.scalar(select(Farmer).where(Farmer.account_id == account_id))
-    if existing is not None:
+    if existing is not None or await session.scalar(
+        select(User.id).where(
+            User.account_id == account.id, User.active.is_(False), User.role == "owner"
+        )
+    ):
         raise FarmerError("already_onboarded", 409)
 
     if account.dob is not None and account.dob != data.dob:
