@@ -37,7 +37,7 @@ Built: monorepo, Docker Compose, Makefile, CI, RLS with non-superuser test role,
 - [ ] REPO-12 `S0` Restore the missing `AGRODESK_PROJECT.md` master brief referenced by `AGENTS.md` (or remove the reference); decide the fate of the stale root `PROGRESS.md` (deletion needs approval)
 
 - [x] REPO-14 Load the Tailwind animation plugin using an ES module import — 2026-12-20 Codex
-- [ ] REPO-15 Resolve duplicate Alembic revision 0032 for farmer appeals and support cases. Validate clean and existing installations.
+- [x] REPO-15 Resolve duplicate Alembic revision 0032 for farmer appeals and support cases. Validate clean and existing installations. — 2026-12-29 Codex (repo-15-repair-migrations)
 
 ## AUTH: Clerk authentication
 

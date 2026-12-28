@@ -534,3 +534,13 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - Keep the existing development OTP service until Clerk is available. Reuse server profiles for returning accounts. Confirm new accounts after verification and persist the choice by creating a profile. Preserve the legacy staff-to-farmer switch pending a migration plan.
 - Resolve owner identity using the verified account. The legacy owner_phone field is ignored. Store hours as daily opening and closing pairs and use the first service tehsil for the initial district unless already specified.
 - New owner and staged staff records stay inactive pending approval. The owner can resume setup using their verified account and register sales, service and recovery staff during review. No invitation message is sent. Approval activates only the owner and staged records for this dealership. Business review does not grant independent brand verification.
+
+## 2026-12-29 — REPO-15 Alembic revision 0032
+
+- Keep support cases at revision `0032` and move farmer appeals to `0033`.
+- At `0033`, inspect the live database to resolve which migration an existing
+  `0032` database actually ran. Install the absent schema using the original
+  DDL, preserve existing tables, and reject a partial support schema.
+- Use the online upgrade for databases affected by the duplicate revision.
+  The downgrade to `0032` returns to the canonical support-only schema and drops
+  farmer appeals data.

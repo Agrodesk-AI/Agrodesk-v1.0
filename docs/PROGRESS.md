@@ -46,8 +46,6 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Blockers and waiting on outside parties
 
-- REPO-15 Two committed Alembic revisions share 0032. Resolve the history before migrating a fresh environment.
-
 - DWEB-14 needs HorizonX account authorization, a separate ArcUI URL and a local Kobra registry token for agent-map. Existing web pages remain usable.
 
 - KM-07 awaits approval for the dealer opt-in migration and cross-tenant routing changes.

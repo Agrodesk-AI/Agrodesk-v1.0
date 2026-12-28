@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- REPO-15 restores fresh database setup, repairs existing databases affected by duplicate Alembic revision 0032, and adds a Windows local setup guide.
+
 - AUTH-07 and ONB-01–03 add localized farmer and dealer sign-in, signup and guided setup. Dealer owners can register colleagues while awaiting approval.
 
 - DWEB-14 configures React Bits and Kobra registries for the web app and adds project Codex connections for AffectUI, HorizonX and BeUI.
