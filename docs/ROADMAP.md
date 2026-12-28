@@ -100,6 +100,9 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
   - 2026-12-28 Codex verified React Bits, AffectUI and BeUI. Pending HorizonX sign-in, ArcUI URL and licensed Kobra agent-map installation.
 
 - [ ] DWEB-15 Build responsive farmer and dealer dashboards per DESIGN.md. (in progress: Codex)
+  - 2026-12-28 Codex implemented both responsive home screens using current data. Remaining work includes illustrated shortcuts, scoped AI team updates and the flows below.
+- [ ] DWEB-16 Add farmer selling and location-ranked listings with wider search and location changes.
+- [ ] DWEB-17 Connect consolidated tractor sales, receipts and open balances to period and All/New/Used filters with matching record views.
 
 ## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
 

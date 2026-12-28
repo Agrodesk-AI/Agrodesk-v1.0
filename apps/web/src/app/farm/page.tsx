@@ -4,16 +4,19 @@ import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import {
-  LifeBuoy, MapPin, MessageCircle, ShoppingBag, Tractor, Users,
-} from "lucide-react";
-import { Card } from "@/components/ui/card";
+  RiBookOpenLine, RiChat3Line, RiCustomerService2Line, RiGroupLine,
+  RiMapPinLine, RiMicLine, RiStore2Line, RiToolsLine, RiArrowRightLine,
+} from "@remixicon/react";
+import { ButtonLink } from "@/components/base/buttons/button";
+import { cx } from "@/utils/cx";
 import { InterestList } from "@/components/interest-list";
 import { apiJson } from "@/lib/api";
 import { useLocaleCtx } from "@/lib/i18n/provider";
 import { uiLocaleFor } from "@/lib/languages";
 import type { FarmerMe, NearbyTehsil } from "@/lib/types";
-import { cn } from "@/lib/utils";
+
 
 export default function FarmHome() {
   const t = useTranslations("farm");
@@ -44,81 +47,69 @@ export default function FarmHome() {
     .join(", ");
 
   const tiles = [
-    { href: "/farm/rent", key: "tileRent" as const, Icon: Tractor, color: "text-emerald-600 dark:text-emerald-400" },
-    { href: "/farm/community", key: "tileCommunity" as const, Icon: Users, color: "text-blue-600 dark:text-blue-400" },
-    { href: "/farm/catalogue", key: "tileBuy" as const, Icon: ShoppingBag, color: "text-amber-600 dark:text-amber-400" },
-  ];
+    { href: "/farm/catalogue", key: "tileBuy", Icon: RiBookOpenLine, color: "bg-chart-1/15" },
+    { href: "/browse?kind=tractor&l=" + locale, key: "dealerStock", Icon: RiStore2Line, color: "bg-chart-2/15" },
+    { href: "/farm/rent", key: "tileRent", Icon: RiToolsLine, color: "bg-chart-3/15" },
+    { href: "/farm/community", key: "tileCommunity", Icon: RiGroupLine, color: "bg-chart-4/15" },
+  ] as const;
 
   return (
-    <div className="space-y-4">
-      {me.status === "suspended" && (
-        <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{t("suspended")}</div>
-      )}
-      {me.status === "warned" && (
-        <div className="rounded-md bg-yellow-500/10 px-3 py-2 text-sm text-yellow-700 dark:text-yellow-400">{t("warned")}</div>
-      )}
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold">{t("greeting", { name: me.display_name })}</h1>
-        <p className="flex items-center gap-1.5 text-sm text-muted">
-          <MapPin className="h-3.5 w-3.5" />
-          {place}
+    <div className="space-y-5 pb-4 text-text-primary [overflow-wrap:anywhere]">
+      {me.status === "suspended" || me.status === "warned" ? (
+        <p role="alert" className="text-body-medium text-text-error-primary">{t(me.status)}</p>
+      ) : null}
+      <header className="space-y-1">
+        <h1 className="text-title-2-medium">{t("greeting", { name: me.display_name })}</h1>
+        <p className="flex items-center gap-1 text-body-2-regular text-text-secondary">
+          <RiMapPinLine className="size-4 shrink-0" aria-hidden />{place}
         </p>
-      </div>
+      </header>
 
-      {/* Quick-access tiles */}
-      <div className="grid grid-cols-3 gap-3">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-border-button-default bg-accent-500/10 p-4 sm:p-8 sm:min-h-56">
+        <Image src="/landing/home.webp" fill priority alt="" sizes="(max-width: 1024px) 100vw, 960px"
+          className="-z-20 object-cover opacity-40 [mask-image:linear-gradient(to_right,transparent,black)]" />
+        <Image src="/landing/kisan.webp" alt="" width={200} height={260} priority
+          className="absolute inset-e-0 top-0 -z-10 h-full w-2/5 object-cover object-top [mask-image:linear-gradient(to_right,transparent,black_32%)] sm:w-48 sm:object-center" />
+        <div className="max-w-[60%] space-y-1">
+          <h2 className="text-title-1-medium">{t("kisanMitraTitle")}</h2>
+          <p className="text-body-regular">{t("kisanMitraBody")}</p>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <ButtonLink href="/farm/chat#talk" leadingIcon={RiMicLine} className="min-h-12 rounded-full px-4">{t("talk")}</ButtonLink>
+          <ButtonLink href="/farm/chat" data-testid="kisan-mitra-bar" variant="secondary" leadingIcon={RiChat3Line} className="min-h-12 rounded-full px-4">{t("chatAction")}</ButtonLink>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map(({ href, key, Icon, color }) => (
-          <Link key={href} href={href}>
-            <Card className="flex flex-col items-center gap-2 py-4 text-center transition-colors hover:bg-muted/50">
-              <Icon className={cn("h-7 w-7", color)} />
-              <span className="text-xs font-medium">{t(key)}</span>
-            </Card>
+          <Link key={key} href={href} className="group flex flex-col items-center gap-2 rounded-3xl border border-border-button-default bg-background-primary-default p-3 text-center text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+            <span className={cx("grid size-14 place-items-center rounded-full motion-safe:transition-transform motion-safe:group-hover:scale-105", color)}>
+              <Icon className="size-7" aria-hidden />
+            </span>
+            {t(key)}
           </Link>
         ))}
       </div>
 
-      <InterestList />
-
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <InterestList />
+        <Link href="/farm/support" data-testid="support-bar" className="flex items-center gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4 outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+          <RiCustomerService2Line className="size-7 shrink-0" aria-hidden />
+          <div>
+            <p className="text-body-medium">{st("title")}</p>
+            <p className="text-body-2-regular text-text-secondary">{st("supportBarBody")}</p>
+          </div>
+          <RiArrowRightLine className="ms-auto size-5 shrink-0 rtl:rotate-180" aria-hidden />
+        </Link>
+      </div>
       {around.length > 0 && (
-        <Card className="space-y-2">
-          <p className="text-xs font-medium text-muted">
-            {around[0].rank === 99 ? t("sameDistrict") : t("nearbyTehsils")}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {around.map((n) => (
-              <span key={n.id} className="rounded-full bg-muted/60 px-2.5 py-0.5 text-xs">
-                {n.name}
-              </span>
-            ))}
-          </div>
-        </Card>
+        <section className="space-y-2">
+          <h2 className="text-headline-medium">{around[0].rank === 99 ? t("sameDistrict") : t("nearbyTehsils")}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {around.map((n) => <li key={n.id} className="rounded-full bg-background-secondary-default px-3 py-1 text-body-2-regular">{n.name}</li>)}
+          </ul>
+        </section>
       )}
-
-      {/* Kisan Mitra chat bar */}
-      <Link href="/farm/chat" data-testid="kisan-mitra-bar">
-        <Card className="flex items-center gap-3 border-primary/30 bg-primary/5 transition-colors hover:bg-primary/10">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <MessageCircle className="h-5 w-5 text-primary" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-medium">{t("kisanMitraTitle")}</p>
-            <p className="truncate text-sm text-muted">{t("kisanMitraBody")}</p>
-          </div>
-        </Card>
-      </Link>
-
-      {/* Dealer support: complaints, service and parts availability */}
-      <Link href="/farm/support" data-testid="support-bar">
-        <Card className="flex items-center gap-3 transition-colors hover:bg-subtle">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle">
-            <LifeBuoy className="h-5 w-5 text-primary" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-medium">{st("title")}</p>
-            <p className="truncate text-sm text-muted">{st("supportBarBody")}</p>
-          </div>
-        </Card>
-      </Link>
     </div>
   );
 }

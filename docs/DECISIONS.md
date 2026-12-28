@@ -534,3 +534,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 - Keep the existing development OTP service until Clerk is available. Reuse server profiles for returning accounts. Confirm new accounts after verification and persist the choice by creating a profile. Preserve the legacy staff-to-farmer switch pending a migration plan.
 - Resolve owner identity using the verified account. The legacy owner_phone field is ignored. Store hours as daily opening and closing pairs and use the first service tehsil for the initial district unless already specified.
 - New owner and staged staff records stay inactive pending approval. The owner can resume setup using their verified account and register sales, service and recovery staff during review. No invitation message is sent. Approval activates only the owner and staged records for this dealership. Business review does not grant independent brand verification.
+
+## 2026-12-28 DWEB-15 dashboard data and actions
+
+- Offer the catalogue, dealer stock, rentals and community until farmer selling and nearby results have working destinations. Talk opens the chat microphone instructions. Only an explicit microphone press starts dictation.
+- Show used stock sales from the stock summary and ledger collections and outstanding dues from the dues summary. Keep the source scopes visible and show unavailable values on failure. Consolidated tractor-only metrics and filters require DWEB-17.
