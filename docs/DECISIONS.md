@@ -541,3 +541,8 @@ Dada reuses the dealer’s existing stock match, listing link, and WhatsApp outb
 
 - Offer the catalogue, dealer stock, rentals and community until farmer selling and nearby results have working destinations. Talk opens the chat microphone instructions. Only an explicit microphone press starts dictation.
 - Show used stock sales from the stock summary and ledger collections and outstanding dues from the dues summary. Keep the source scopes visible and show unavailable values on failure. Consolidated tractor-only metrics and filters require DWEB-17.
+
+## 2026-12-28 REPO-05 isolated demo logins
+
+- Only the dedicated demo launcher overrides OTP generation. It requires local mode, fake SMS, enforced row security, and the loopback agrodesk_local_web database. It binds to 127.0.0.1, accepts two synthetic numbers and reads two distinct codes from the process environment.
+- The normal API still generates random codes. Both paths require an OTP request, hashing, expiry, attempt limits, profile resolution and normal token issuance. No demo codes are sent by SMS or stored in the repository.

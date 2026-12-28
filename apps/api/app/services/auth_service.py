@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
@@ -20,7 +21,13 @@ class OtpInvalid(Exception):
     pass
 
 
-async def request_otp(session: AsyncSession, raw_phone: str, send_sms) -> None:
+async def request_otp(
+    session: AsyncSession,
+    raw_phone: str,
+    send_sms,
+    *,
+    code_factory: Callable[[], str] = generate_code,
+) -> None:
     phone = normalize_phone(raw_phone, settings.default_phone_region)
 
     one_hour_ago = datetime.now(UTC) - timedelta(hours=1)
@@ -32,7 +39,7 @@ async def request_otp(session: AsyncSession, raw_phone: str, send_sms) -> None:
     if (count or 0) >= settings.otp_max_per_hour:
         raise OtpRateLimited(retry_after=3600)
 
-    code = generate_code()
+    code = code_factory()
     now = datetime.now(UTC)
     session.add(
         OtpCode(
@@ -102,8 +109,11 @@ def pick_profile(profiles: list[Profile], wanted_id: str | None) -> Profile | No
 
 
 async def mark_login(session: AsyncSession, profile: Profile) -> None:
-    model = User if profile.kind == KIND_STAFF else Farmer
-    obj = await session.get(model, profile.id)
+    obj = (
+        await session.get(User, profile.id)
+        if profile.kind == KIND_STAFF
+        else await session.get(Farmer, profile.id)
+    )
     if obj is not None:
         obj.last_login_at = datetime.now(UTC)
         await session.flush()
