@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from packages.channels.sms import FakeSmsProvider
 from sqlalchemy import select
@@ -23,6 +25,7 @@ from app.security.jwt import (
     create_refresh_token,
     decode_token,
 )
+from app.security.otp import generate_code
 from app.services import audit_service, auth_service
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
@@ -83,13 +86,18 @@ async def account_for_principal(session: AsyncSession, principal: dict) -> Accou
     return await auth_service.get_or_create_account(session, user.phone)
 
 
+def otp_factory() -> Callable[[], str]:
+    return generate_code
+
+
 @router.post("/otp/request", response_model=OtpRequestOut)
 async def otp_request(
     body: OtpRequestIn,
     session: AsyncSession = Depends(get_session_platform),
+    code_factory: Callable[[], str] = Depends(otp_factory),
 ) -> OtpRequestOut:
     try:
-        await auth_service.request_otp(session, body.phone, _sms.send)
+        await auth_service.request_otp(session, body.phone, _sms.send, code_factory=code_factory)
     except auth_service.OtpRateLimited as e:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
@@ -187,6 +195,8 @@ async def sign_out_all(
 ) -> None:
     """Staff: sign this account out on every device (this one included)."""
     user = await session.get(User, principal["user_id"])
+    if user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "no_such_user")
     user.token_version += 1
     if principal.get("dealer_id"):
         await audit_service.record(

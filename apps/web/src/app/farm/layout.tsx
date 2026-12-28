@@ -8,7 +8,8 @@ import { LoadingSkeleton } from "@/components/ui/screen-state";
 import { Appearance } from "@/components/appearance";
 import { Home, LifeBuoy, Tractor, User, Users, type LucideIcon } from "lucide-react";
 import { authStore, decodePrincipal, homeFor } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { cx } from "@/utils/cx";
+import { RiPlantLine } from "@remixicon/react";
 
 const items: { href: string; key: "home" | "community" | "rent" | "support" | "profile"; Icon: LucideIcon }[] = [
   { href: "/farm", key: "home", Icon: Home },
@@ -23,6 +24,8 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("farmNav");
+  const app = useTranslations("app");
+  const home = pathname === "/farm";
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
@@ -42,17 +45,23 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
   if (!ok) return <div className="flex h-dvh items-center justify-center text-muted"><div className="w-full max-w-md px-4"><LoadingSkeleton /></div></div>;
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-md pb-20">
-      <div className="flex justify-end px-4 pt-2 print:hidden"><Appearance /></div>
+    <div className={cx("mx-auto min-h-dvh w-full pb-24", home ? "max-w-5xl md:px-2 lg:px-4" : "max-w-md")}>
+      <header className="flex items-center justify-end gap-2 px-4 pt-2 print:hidden">
+        {home && <span className="me-auto flex items-center gap-1 text-title-3-semibold text-text-primary">
+          <RiPlantLine className="size-6 text-accent-600" aria-hidden />{app("name")}
+        </span>}
+        <Appearance />
+      </header>
       <main className="px-4 pt-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-separator-border bg-background-primary-default px-2 py-2">
         {items.map(({ href, key, Icon }) => (
           <Link
             key={href}
             href={href}
-            className={cn(
-              "flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
-              pathname === href ? "text-primary" : "text-muted",
+            aria-current={pathname === href ? "page" : undefined}
+            className={cx(
+              "flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-caption-1-semibold outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+              pathname === href ? "bg-accent-500/10 text-text-primary" : "text-text-secondary",
             )}
           >
             <Icon className="h-5 w-5" />

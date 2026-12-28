@@ -34,8 +34,11 @@
   failed because initializing the role after migration re-granted privileges the
   audit migration had revoked. That test passed on a clean database initialized
   in the documented order (role first, then migrations).
-- GitHub Actions passed the web type-check and the API migration, lint and
-  type-check steps on the original PR commit.
+- Original PR CI run 52363334564 passed the web and API jobs, including 364
+  API tests, 1 skip and 5 cross-tenant checks.
+- Merged main at 4a80181, preserving both sets of changelog and decision
+  entries and removing a stray conflict marker. Six focused tests passed,
+  including a new regression test for duplicate IDs and the migration chain.
 
 ## Left to do / follow-ups
 

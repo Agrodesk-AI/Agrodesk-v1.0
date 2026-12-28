@@ -51,6 +51,7 @@ export default function ChatPage() {
   const [offer, setOffer] = useState<FarmerChatInterest>();
   const [sharing, setSharing] = useState(false);
   const [routingResult, setRoutingResult] = useState<FarmerChatConsentResponse>();
+  const [voiceEntry, setVoiceEntry] = useState(false);
   const [hasMic, setHasMic] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<"chatSendError" | "chatOffline" | "chatMicError" | "chatConsentError" | "chatConsentChanged">();
@@ -60,6 +61,7 @@ export default function ChatPage() {
   const sending = useRef(false);
 
   useEffect(() => {
+    setVoiceEntry(window.location.hash === "#talk");
     setHasMic(Boolean(recognitionClass()));
     let active = true;
     apiJson.get<{ language: string }>("/v1/farmer/me")
@@ -101,6 +103,7 @@ export default function ChatPage() {
     };
     try {
       instance.start();
+      setVoiceEntry(false);
       recognition.current = instance;
       setListening(true);
       setError(undefined);
@@ -241,6 +244,7 @@ export default function ChatPage() {
         </p>
       )}
       <form className="space-y-2" onSubmit={send}>
+        {voiceEntry && !error && <p role="status" className="text-body-medium text-text-primary">{t(hasMic ? "voiceHint" : "chatMicError")}</p>}
         <div className="flex items-end gap-2">
           <textarea
             aria-label={t("chatInput")}

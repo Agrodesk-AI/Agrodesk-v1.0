@@ -21,6 +21,8 @@ Short status for anyone (human or agent) opening the repo. History lives in `doc
 
 ## Now (S0)
 
+- DWEB-15 has responsive farmer and dealer home screens on dweb-15-dashboards. Farmer selling, nearby results and consolidated tractor metrics remain open.
+
 - DWEB-13 and DWEB-14 configuration are on main. AUTH-07 / ONB-01–03 web flows are in review on `auth-07-web-account-flows`. Phone OTP is still the development path. Clerk and independent brand checks remain open.
 
 - REPO-01 Verify and review the integration PR before merging to `main`
