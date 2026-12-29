@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -48,7 +50,7 @@ export default function PartsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">{t("title")}</h1>
+        <WorkspaceTitle assistant="neel">{t("title")}</WorkspaceTitle>
         <Button size="sm" onClick={() => { setEditing(null); setSheet("add"); }}>
           <Plus className="h-4 w-4" /> {t("add")}
         </Button>

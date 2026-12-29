@@ -35,6 +35,7 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
       return route.fulfill({ json: [
         { brand: "Mahindra", model: "575 DI", hp: 47, drive: "2WD" },
         { brand: "John Deere", model: "5050 D", hp: 50, drive: "4WD" },
+        { brand: "Fixture", model: "Compact", hp: null, drive: null },
       ] });
     });
 
@@ -47,6 +48,20 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
 
     const search = page.getByRole("searchbox", { name: copy.catalogue.search });
     await expect(page.getByRole("heading", { name: "Mahindra 575 DI" })).toBeVisible();
+    const cards = page.locator("main li [data-card]");
+    for (const [width, columns] of [[360, 1], [768, 2], [1366, 3]]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => cards.evaluateAll(nodes => {
+        const tops = nodes.map(node => node.getBoundingClientRect().top);
+        return tops.filter(top => top === tops[0]).length;
+      })).toBe(columns);
+      expect(await page.locator("html").evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(width);
+      for (const name of [copy.catalogue.used, copy.catalogue.contact]) {
+        const bounds = await page.getByRole("link", { name }).boundingBox();
+        expect(bounds?.height).toBeGreaterThanOrEqual(48);
+      }
+    }
+    await page.setViewportSize({ width: 360, height: 800 });
     await search.fill("5050 john");
     await expect(page.getByRole("heading", { name: "John Deere 5050 D" })).toBeVisible();
     await expect(page.getByText("4WD", { exact: true })).toBeVisible();

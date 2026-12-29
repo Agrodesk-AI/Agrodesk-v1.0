@@ -33,7 +33,7 @@ function Tile({
   testId: string;
 }) {
   return (
-    <div className="space-y-1 p-4" data-testid={testId}>
+    <div className="min-w-0 space-y-1 rounded-3xl border border-border-button-default bg-background-primary-default p-4" data-testid={testId}>
       <p className="text-body-2-regular text-text-secondary">{label}</p>
       <p className="flex items-center gap-1.5 text-title-1-medium tabular-nums">
         {tone === "danger" && value > 0 && (
@@ -372,10 +372,10 @@ function AttentionRow({ a, overdue }: { a: NonNullable<Dashboard["attention"]>; 
       {items.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("clear")}</p>
       ) : (
-        <div className="divide-y divide-separator-border">
+        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-2">
           {items.map(({ href, Icon, label, hot }) => (
             <Link key={label} href={href}
-              className={cx("flex min-h-12 w-full items-center gap-2 rounded-xl px-2 text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+              className={cx("flex min-h-12 items-center gap-2 rounded-xl px-2 text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring sm:rounded-full sm:bg-background-secondary-default sm:px-3",
                 hot ? "text-text-error-primary" : "text-text-primary")}>
               <Icon className="size-5 shrink-0" aria-hidden /> {label}
               <RiArrowRightSLine className="ms-auto size-5 shrink-0 rtl:rotate-180" aria-hidden />
@@ -422,7 +422,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 pb-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
         <div>
           <h1 className="text-title-1-medium">{data.dealer_name}</h1>
           <p className="text-sm text-muted">
@@ -431,7 +431,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-2">
           <ButtonLink href="/leads/new" leadingIcon={RiAddLine} className="min-h-12 rounded-full">{today("addLead")}</ButtonLink>
-          <Button variant="ghost" size="sm" disabled={loading} onClick={load} aria-label={t("refresh")}>
+          <Button variant="ghost" size="sm" className="size-12 p-0" disabled={loading} onClick={load} aria-label={t("refresh")}>
             <RefreshCw className={cx("h-4 w-4", loading && "animate-spin")} />
           </Button>
         </div>
@@ -456,7 +456,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {data.attention && <AttentionRow a={data.attention} overdue={totals.overdue} />}
-        <div className="grid grid-cols-2 rounded-3xl lg:order-first lg:col-span-2 border border-border-button-default bg-background-primary-default sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:order-first lg:col-span-2">
           <Tile
             testId="tile-open"
             label={t("open")}

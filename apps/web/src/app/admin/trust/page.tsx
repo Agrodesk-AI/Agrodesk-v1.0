@@ -49,7 +49,7 @@ export default function TrustAdminPage() {
         Flags never penalise automatically. Review the pair, then close with a note or revoke a badge below.
       </p>
       {flags?.length === 0 && <Card><p className="text-sm text-muted">No flags.</p></Card>}
-      <div className="space-y-2" data-testid="flag-list">
+      <div className="grid items-start gap-3 md:grid-cols-2" data-testid="flag-list">
         {flags?.map((f) => (
           <Card key={f.id} className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">

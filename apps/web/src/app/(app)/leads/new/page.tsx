@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -62,7 +64,7 @@ export default function QuickAdd() {
 
   return (
     <>
-      <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
+      <WorkspaceTitle assistant="riva">{t("title")}</WorkspaceTitle>
       <Card className="space-y-4">
         <div className="space-y-1">
           <label className="text-xs text-muted">{t("phone")}</label>

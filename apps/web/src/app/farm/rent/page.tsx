@@ -66,7 +66,7 @@ export default function RentPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <h1 className="text-title-2-semibold">{t("title")}</h1>
         <Link href="/farm/rent/mine" className="flex items-center gap-1 text-sm text-primary">
           <Wrench className="h-4 w-4" /> {t("myEquipment")}
         </Link>
@@ -121,7 +121,7 @@ export default function RentPage() {
         listings === null ? <LoadingSkeleton /> : listings.length === 0 ? (
         <EmptyState title={t("noListings")} />
       ) : (
-        <div className="space-y-2" data-testid="listing-list">
+        <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="listing-list">
           {listings.map((l) => (
             <Card key={l.id} className="space-y-1">
               <div className="flex items-start justify-between gap-2">

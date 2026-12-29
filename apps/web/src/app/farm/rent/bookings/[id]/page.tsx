@@ -69,7 +69,7 @@ export default function BookingPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">{b.listing_title}</h1>
+        <h1 className="text-title-2-semibold">{b.listing_title}</h1>
         <p className="text-sm text-muted">
           {b.my_role === "owner" ? t("renter") : t("owner")}: {other} · {fmtDate(b.start_date)}–{fmtDate(b.end_date)}
         </p>

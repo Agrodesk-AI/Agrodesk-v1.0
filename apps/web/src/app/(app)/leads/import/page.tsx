@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -149,7 +151,7 @@ export default function ImportPage() {
       <Link href="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
-      <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
+      <WorkspaceTitle assistant="riva">{t("title")}</WorkspaceTitle>
 
       <div className="mb-4 flex gap-2 text-xs text-muted">
         <span className={cn(step >= 1 && "text-primary")}>{t("step1")}</span>

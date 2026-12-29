@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
+    <div data-card=""
       className={cn(
-        "rounded-2xl border border-border bg-surface p-4 shadow-sm",
+        "min-w-0 rounded-3xl border border-border-button-default bg-background-primary-default p-4 shadow-sm",
         className,
       )}
       {...rest}

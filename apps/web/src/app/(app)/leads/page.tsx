@@ -1,5 +1,8 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
+
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -41,8 +44,8 @@ export default function LeadsPage() {
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
+        <WorkspaceTitle assistant="riva">{t("title")}</WorkspaceTitle>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/leads/import" size="sm" variant="outline">{t("import")}</ButtonLink>
           <ButtonLink href="/leads/new" size="sm">{t("addBtn")}</ButtonLink>

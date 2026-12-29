@@ -89,7 +89,7 @@ export default function InboxPage() {
     <div className="space-y-4 pb-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold">
+          <h1 className="flex items-center gap-2 text-title-2-semibold">
             <MessagesSquare className="h-5 w-5" /> {t("title")}
           </h1>
           <p className="text-sm text-muted">{t("subtitle")}</p>

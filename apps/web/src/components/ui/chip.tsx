@@ -16,10 +16,11 @@ export function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       data-testid={testId}
       className={cn(
-        "rounded-full border px-3 py-1 text-xs",
-        active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+        "button-press-motion min-h-12 rounded-full border px-3 py-1 text-caption-1-semibold",
+        active ? "stitch-action border-transparent" : "border-border text-muted",
       )}
     >
       {children}

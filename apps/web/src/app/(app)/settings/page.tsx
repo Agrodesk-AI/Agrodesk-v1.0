@@ -21,7 +21,7 @@ export default function SettingsPage() {
   }
   return (
     <div className="space-y-4 pb-4">
-      <h1 className="flex items-center gap-2 text-xl font-semibold">
+      <h1 className="flex items-center gap-2 text-title-2-semibold">
         <Settings className="h-5 w-5" /> {t("title")}
       </h1>
       <div className="flex flex-wrap gap-2">

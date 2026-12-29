@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   RiArrowDownLine, RiArrowRightLine, RiArrowRightUpLine, RiCheckLine,
-  RiGlobalLine, RiLeafFill, RiPlayCircleLine, RiAddLine,
+  RiGlobalLine, RiPlayCircleLine, RiAddLine,
 } from "@remixicon/react";
 import { Appearance } from "@/components/appearance";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
@@ -21,7 +21,7 @@ function Brand() {
   const t = useTranslations("app");
   return (
     <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-md text-title-2-semibold sm:text-title-1-semibold">
-      <RiLeafFill aria-hidden className="size-7" />{t("name")}
+      <Image src="/stitch/mark.webp" alt="" width={36} height={36} className="rounded-xl" />{t("name")}
     </Link>
   );
 }
@@ -63,10 +63,10 @@ function Header() {
   return (
     <header className="landing-width flex items-center justify-between gap-1 py-4 md:py-6">
       <Brand />
-      <nav className="hidden gap-8 lg:flex">
-        <Link href="/farmers">{t("forFarmers")}</Link>
-        <Link href="/dealers">{t("forDealers")}</Link>
-        <a href="#questions">{t("faq")}</a>
+      <nav className="workspace-nav hidden gap-1 px-2 lg:flex">
+        <Link className="rounded-full px-4" href="/farmers">{t("forFarmers")}</Link>
+        <Link className="rounded-full px-4" href="/dealers">{t("forDealers")}</Link>
+        <a className="rounded-full px-4" href="#questions">{t("faq")}</a>
       </nav>
       <div className="flex items-center gap-1 md:gap-4">
         <Preferences />
@@ -137,9 +137,11 @@ export function Landing({ page }: { page: Page }) {
     page === "farmers" ? ["farm", "privacy", "language"] : ["setup", "invite", "review"];
   return (
     <main className="landing bg-background-full text-text-primary" data-scene={page}>
-      <section className="hero relative isolate flex flex-col overflow-hidden bg-overlay text-text-white">
-        <Image src={"/landing/" + page + ".webp"} alt="" fill priority unoptimized className="hero-photo -z-20 object-cover" />
-        <Header />
+      <Header />
+      <section className="hero landing-width relative isolate flex flex-col overflow-hidden bg-overlay text-text-white">
+        <Image src={home ? "/stitch/sunrise.webp" : "/landing/" + page + ".webp"} alt="" fill priority unoptimized className="hero-photo -z-20 object-cover" />
+        {page !== "home" && <Image src={page === "farmers" ? "/stitch/kisan.webp" : "/stitch/riva.webp"} alt="" width={280} height={320}
+          className="absolute end-8 top-1/2 hidden w-1/4 -translate-y-1/2 rounded-3xl object-cover lg:block" />}
         <div className="landing-width hero-copy flex flex-1 flex-col justify-center">
           <h1 className="editorial-hero">{t(page+".first")}<br />{t(page+".second")}</h1>
           <p className="mt-5 max-w-md text-headline-regular md:text-title-2-regular">{t(page+".intro")}</p>

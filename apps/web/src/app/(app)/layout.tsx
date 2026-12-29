@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { LoadingSkeleton } from "@/components/ui/screen-state";
 import {
@@ -24,7 +25,8 @@ import { Appearance } from "@/components/appearance";
 import { apiJson } from "@/lib/api";
 import { INBOX_CHANGED } from "@/lib/inbox";
 import { authStore, decodePrincipal, homeFor, type Principal } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { cx } from "@/utils/cx";
+import { RiMenuLine } from "@remixicon/react";
 
 type NavKey =
   | "dashboard"
@@ -120,25 +122,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isActive = (href: string) =>
     pathname === href ||
     (pathname.startsWith(`${href}/`) && !(href === "/leads" && pathname === "/leads/new"));
-  const mobileItems =
-    navItems.length > MOBILE_SLOTS ? navItems.filter((n) => !n.secondary) : navItems;
+  const hasMore = navItems.length > MOBILE_SLOTS;
+  const mobileItems = hasMore
+    ? navItems.filter(item => !item.secondary && item.key !== "profile").slice(0, MOBILE_SLOTS - 1)
+    : navItems;
+  const moreItems = navItems.filter(item => !mobileItems.includes(item));
 
   return (
-    <div data-dealer-workspace="" className="mx-auto min-h-dvh w-full max-w-5xl bg-background text-foreground pb-20 md:flex md:gap-6 md:pb-6">
-      <aside className="hidden md:block md:w-56 md:py-6 print:hidden">
-        <div className="mb-6 flex flex-col items-start gap-2 px-3">
-          <span className="text-title-3-semibold">{app("name")}</span>
+    <div data-dealer-workspace="" className="mx-auto min-h-dvh w-full max-w-screen-2xl bg-background-full text-text-primary pb-24 md:px-6 md:pb-8 lg:px-8">
+      <aside className="hidden md:flex md:flex-wrap md:items-center md:gap-3 md:border-b md:border-separator-border md:py-4 print:hidden">
+        <div className="flex w-full items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-title-2-semibold"><Image src="/stitch/mark.webp" width={36} height={36} alt="" className="rounded-xl" />{app("name")}</span>
           <Appearance />
         </div>
-        <nav className="space-y-1">
+        <nav className="workspace-nav flex flex-wrap gap-1 p-1">
           {navItems.map(({ href, key, Icon }) => (
             <Link
               key={href}
               href={href}
-              className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-subtle",
-                isActive(href) && "bg-primary/10 text-primary",
-              )}
+              aria-current={isActive(href) ? "page" : undefined}
+              className="flex min-h-12 items-center gap-2 rounded-full px-3 py-2 text-body-2-medium"
             >
               <Icon className="h-5 w-5" /> {nav(key)}
               {key === "inbox" && handoffs > 0 && <CountBadge n={handoffs} className="ml-auto" />}
@@ -147,10 +150,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
       <main className="min-w-0 flex-1 px-4 pt-4 md:px-0 md:pt-6">
-        <div className="mb-2 flex justify-end md:hidden print:hidden"><Appearance /></div>
+        <div className="mb-4 flex items-center justify-between md:hidden print:hidden"><span className="flex items-center gap-2 text-headline-medium"><Image src="/stitch/mark.webp" width={32} height={32} alt="" className="rounded-xl" />{app("name")}</span><Appearance /></div>
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-surface px-2 py-2 md:hidden print:hidden">
+      <nav className="workspace-nav fixed inset-x-2 bottom-2 z-40 flex items-center justify-around gap-1 p-1 md:hidden print:hidden">
         {mobileItems.map(({ href, key, Icon, primary }) => {
           const active = isActive(href);
           if (primary) {
@@ -158,7 +161,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-fg shadow-lg"
+                className="stitch-action flex size-12 items-center justify-center rounded-full"
                 aria-label={nav(key)}
               >
                 <Icon className="h-6 w-6" />
@@ -169,9 +172,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Link
               key={href}
               href={href}
-              className={cn(
-                "relative flex min-w-14 flex-col items-center gap-0.5 py-1 text-xs",
-                active ? "text-primary" : "text-muted",
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "relative flex min-w-0 flex-1 flex-col rounded-full items-center gap-0.5 py-1 text-xs",
+                active && "font-semibold",
               )}
             >
               <Icon className="h-5 w-5" />
@@ -182,6 +186,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </Link>
           );
         })}
+        {hasMore && (
+          <>
+            <button type="button" popoverTarget="dealer-more" className="flex min-h-12 min-w-12 flex-1 flex-col items-center justify-center rounded-full text-caption-1-semibold">
+              <RiMenuLine className="size-5" aria-hidden />{nav("more")}
+            </button>
+            <div id="dealer-more" popover="auto" className="fixed inset-auto end-3 bottom-20 m-0 rounded-3xl border border-border-button-default bg-background-primary-default p-2 text-text-primary shadow-xl">
+              {moreItems.map(({ href, key, Icon }) => (
+                <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
+                  onClick={event => event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()}
+                  className="flex min-h-12 items-center gap-3 rounded-full px-4 text-body-medium">
+                  <Icon className="size-5" aria-hidden />{nav(key)}
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
       </nav>
     </div>
   );
@@ -191,7 +211,7 @@ function CountBadge({ n, className }: { n: number; className?: string }) {
   return (
     <span
       data-testid="inbox-badge"
-      className={cn(
+      className={cx(
         "min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-5 text-accent-fg",
         className,
       )}

@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
+
 import { Mic, MicOff, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -55,6 +58,7 @@ export default function ChatPage() {
   const [hasMic, setHasMic] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<"chatSendError" | "chatOffline" | "chatMicError" | "chatConsentError" | "chatConsentChanged">();
+  const fade = useScrollFade();
   const log = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<BrowserRecognition>(null);
@@ -171,48 +175,54 @@ export default function ChatPage() {
 
   return (
     <section className="space-y-3">
-      <header>
-        <h1 className="text-xl font-semibold text-text">{t("kisanMitraTitle")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("kisanMitraBody")}</p>
+      <header className="flex items-center gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
+        <Image src="/stitch/kisan.webp" alt="" width={64} height={64} className="size-16 shrink-0 rounded-2xl object-contain" />
+        <div>
+          <h1 className="text-title-2-semibold text-text">{t("kisanMitraTitle")}</h1>
+          <p className="mt-1 text-sm text-muted">{t("kisanMitraBody")}</p>
+        </div>
       </header>
-      <div
-        aria-label={t("chatMessages")}
-        className="h-[min(49dvh,28rem)] space-y-3 overflow-y-auto rounded-lg border border-border bg-surface p-3"
-        ref={log}
-        role="log"
-      >
-        {messages.length === 0 && <p className="text-sm text-muted">{t("chatHello")}</p>}
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            className={cn(
-              "w-fit max-w-[92%] rounded-lg px-3 py-2 text-sm",
-              message.role === "user" ? "ml-auto bg-primary text-primary-fg" : "bg-bg text-text",
-            )}
-          >
-            <p className="whitespace-pre-wrap break-words">{message.text}</p>
-            {!!message.sources?.length && (
-              <ul className="mt-2 space-y-1">
-                {message.sources.map((source, sourceIndex) => (
-                  <li key={sourceIndex}>
-                    <a
-                      className="break-words text-primary underline"
-                      href={source.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {source.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {message.audio_url && (
-              <audio aria-label={t("chatAudio")} controls preload="none" src={message.audio_url} className="mt-2 w-full" />
-            )}
-          </div>
-        ))}
-        {pending && <p className="text-sm text-muted">{t("chatThinking")}</p>}
+      <div className="relative overflow-hidden rounded-3xl">
+        <ScrollFade progress={fade.progress} />
+        <div tabIndex={0} onScroll={fade.onScroll}
+          aria-label={t("chatMessages")}
+          className="h-[min(49dvh,28rem)] space-y-3 overflow-y-auto rounded-3xl border border-border bg-surface p-3"
+          ref={log}
+          role="log"
+        >
+          {messages.length === 0 && <p className="text-sm text-muted">{t("chatHello")}</p>}
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={cn(
+                "w-fit max-w-[92%] rounded-lg px-3 py-2 text-sm",
+                message.role === "user" ? "ml-auto bg-primary text-primary-fg" : "bg-bg text-text",
+              )}
+            >
+              <p className="whitespace-pre-wrap break-words">{message.text}</p>
+              {!!message.sources?.length && (
+                <ul className="mt-2 space-y-1">
+                  {message.sources.map((source, sourceIndex) => (
+                    <li key={sourceIndex}>
+                      <a
+                        className="break-words text-primary underline"
+                        href={source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {source.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {message.audio_url && (
+                <audio aria-label={t("chatAudio")} controls preload="none" src={message.audio_url} className="mt-2 w-full" />
+              )}
+            </div>
+          ))}
+          {pending && <p className="text-sm text-muted">{t("chatThinking")}</p>}
+        </div>
       </div>
 
       {offer && (

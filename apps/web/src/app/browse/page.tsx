@@ -84,17 +84,17 @@ function BrowseGrid() {
   const phone = (p: string | null) => p?.replace(/\D/g, "") ?? "";
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 p-4 pb-8">
+    <div className="mx-auto w-full max-w-7xl space-y-4 p-4 pb-8">
       <div className="flex items-center gap-2">
         <Tractor className="h-6 w-6 text-primary" />
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <h1 className="text-title-2-semibold">{t("title")}</h1>
       </div>
 
-      <form onSubmit={submit} className="flex flex-wrap gap-2">
+      <form onSubmit={submit} className="flex flex-wrap gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value)}
-          className="rounded border border-border bg-surface px-2 py-1.5 text-sm"
+          className="min-h-12 rounded-xl border border-border-button-default bg-background-secondary-default px-2 py-1.5 text-sm"
         >
           <option value="">{t("allKinds")}</option>
           <option value="tractor">{t("tractor")}</option>
@@ -104,7 +104,7 @@ function BrowseGrid() {
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
           placeholder={t("brand")}
-          className="w-28 rounded border border-border bg-surface px-2 py-1.5 text-sm"
+          className="w-28 min-h-12 rounded-xl border border-border-button-default bg-background-secondary-default px-2 py-1.5 text-sm"
         />
         <input
           value={hpMin}
@@ -113,7 +113,7 @@ function BrowseGrid() {
           type="number"
           min={1}
           max={300}
-          className="w-20 rounded border border-border bg-surface px-2 py-1.5 text-sm"
+          className="w-20 min-h-12 rounded-xl border border-border-button-default bg-background-secondary-default px-2 py-1.5 text-sm"
         />
         <input
           value={hpMax}
@@ -122,7 +122,7 @@ function BrowseGrid() {
           type="number"
           min={1}
           max={300}
-          className="w-20 rounded border border-border bg-surface px-2 py-1.5 text-sm"
+          className="w-20 min-h-12 rounded-xl border border-border-button-default bg-background-secondary-default px-2 py-1.5 text-sm"
         />
         <input
           value={priceMax}
@@ -130,7 +130,7 @@ function BrowseGrid() {
           placeholder={t("maxPrice")}
           type="number"
           min={0}
-          className="w-28 rounded border border-border bg-surface px-2 py-1.5 text-sm"
+          className="w-28 min-h-12 rounded-xl border border-border-button-default bg-background-secondary-default px-2 py-1.5 text-sm"
         />
         <Button type="submit" size="sm">
           <Search className="h-4 w-4" /> {t("search")}
@@ -149,7 +149,7 @@ function BrowseGrid() {
           <p className="text-sm text-muted">
             {t("showing", { from: offset + 1, to: Math.min(offset + PAGE_SIZE, total), total })}
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
               const ph = phone(item.dealer_phone);
               return (
@@ -162,7 +162,7 @@ function BrowseGrid() {
                       className="aspect-[4/3] w-full object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-[4/3] w-full items-center justify-center bg-black/5">
+                    <div className="flex aspect-[4/3] w-full items-center justify-center bg-background-secondary-default">
                       <ImageOff className="h-8 w-8 text-muted" />
                     </div>
                   )}

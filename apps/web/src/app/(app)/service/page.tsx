@@ -1,11 +1,13 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Plus, Wrench } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiJson, ApiError } from "@/lib/api";
 import { errText } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
@@ -153,10 +155,8 @@ export default function ServiceBoard() {
 
   return (
     <div className="space-y-4 pb-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <Wrench className="h-5 w-5" /> {t("title")}
-        </h1>
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
+        <WorkspaceTitle assistant="naira">{t("title")}</WorkspaceTitle>
         <Button size="sm" onClick={() => setAdding(true)} data-testid="new-job">
           <Plus className="h-4 w-4" /> {t("newJob")}
         </Button>

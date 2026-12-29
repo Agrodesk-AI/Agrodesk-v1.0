@@ -3,7 +3,7 @@
   --photo-ink: var(--color-text-white);
   --photo-shadow: rgb(var(--overlay));
   --paper: color-mix(in srgb, var(--photo-ink), var(--color-accent-50) 30%);
-  --display-face: Georgia, "Noto Serif Devanagari", serif;
+  --display-face: system-ui, "Noto Sans Devanagari", sans-serif;
   overflow-wrap: anywhere;
 }
 .landing-width {
@@ -17,7 +17,7 @@
 }
 .landing nav a:hover { text-decoration: underline; text-underline-offset: .4em; }
 .landing :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.hero { min-height: max(42rem, 96svh); }
+.hero { min-height: clamp(30rem, 62svh, 46rem); border-radius: 1.5rem; }
 .hero-photo { object-position: 68% center; }
 .hero::before, .story-panel:is(a:has(>img))::before {
   content: "";
@@ -27,13 +27,14 @@
   pointer-events: none;
   background:
     linear-gradient(to bottom, rgb(var(--overlay) / .52), transparent 25%, transparent 70%, rgb(var(--overlay) / .5)),
-    linear-gradient(to right, rgb(var(--overlay) / .65), rgb(var(--overlay) / .32) 46%, transparent 75%);
+    linear-gradient(to right, rgb(var(--overlay) / .82), rgb(var(--overlay) / .45) 46%, transparent 75%);
 }
 .landing .glass-control {
   background: transparent;
-  color: var(--photo-ink);
+  color: inherit;
 }
-.landing .glass-control:hover { background: rgb(var(--overlay) / .45); }
+.landing header .glass-control { border: 1px solid var(--color-border-button-default); }
+.landing .glass-control:hover { background: var(--color-background-secondary-hover); }
 .hero-copy { padding-block: 4rem; }
 .editorial-hero, .editorial-section {
   font-family: var(--display-face);
@@ -59,7 +60,7 @@
   max-width: 100%;
   padding: .75rem 1.25rem;
   gap: .75rem;
-  border-radius: 1rem;
+  border-radius: 999px;
   font: var(--text-headline-medium--font-weight) var(--text-headline-medium)/var(--text-headline-medium--line-height) system-ui,sans-serif;
   letter-spacing: var(--text-headline-medium--letter-spacing);
   white-space: normal;
@@ -67,7 +68,7 @@
 .landing :is(.hero-button,.demo-choice) span { flex-shrink: 1; }
 .landing .hero-primary {
   color: var(--photo-shadow);
-  background-color: var(--paper);
+  background-color: var(--stitch-action);
 }
 .landing .hero-primary:hover { background-color: var(--color-accent-100); }
 .landing .hero-secondary {
@@ -89,7 +90,7 @@
 }
 @media (max-width: 40rem) {
   .landing-width { width: calc(100% - 2rem); }
-  .hero { min-height: max(44rem, 100svh); }
+  .hero { min-height: clamp(29rem, 70svh, 40rem); }
   .hero-photo { object-position: 76% center; }
   .hero-copy { padding-block: 2rem; }
   .editorial-hero { font-size: clamp(2.25rem, 11vw, 3.625rem); }

@@ -6,21 +6,21 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-fg hover:opacity-90",
+  primary: "stitch-action hover:opacity-90",
   secondary: "bg-secondary text-secondary-fg hover:opacity-90",
   outline: "border border-border bg-transparent hover:bg-subtle",
   ghost: "bg-transparent hover:bg-subtle",
   danger: "bg-danger text-danger-fg hover:opacity-90",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-5 text-base",
+  sm: "min-h-9 px-3 py-1 text-body-2-medium",
+  md: "min-h-12 px-4 py-2 text-body-medium",
+  lg: "min-h-12 px-5 py-2 text-headline-medium",
 };
 
 function buttonClasses(variant: Variant, size: Size, className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+    "inline-flex items-center justify-center gap-2 rounded-full button-press-motion disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
     variants[variant],
     sizes[size],
     className,

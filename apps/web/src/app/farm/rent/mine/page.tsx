@@ -49,7 +49,7 @@ export default function MyEquipmentPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t("myEquipment")}</h1>
+        <h1 className="text-title-2-semibold">{t("myEquipment")}</h1>
         {!editor && <Button size="sm" className="rounded-full" onClick={() => setEditor("new")} data-testid="add-listing">+ {t("addListing")}</Button>}
       </div>
 

@@ -36,7 +36,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
+      <h1 className="mb-3 text-title-2-semibold">{t("title")}</h1>
       {me ? (
         <Card className="space-y-3">
           <p className="text-lg font-medium">{me.name}</p>

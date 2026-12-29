@@ -43,7 +43,7 @@ export default function ModerationPage() {
           options={[{ value: "open", label: "Open" }, { value: "closed", label: "Decided" }]} />
       </PageHead>
       {items?.length === 0 && <Card><p className="text-sm text-muted">Nothing waiting. 🎉</p></Card>}
-      <div className="space-y-2" data-testid="mod-queue">
+      <div className="grid items-start gap-3 md:grid-cols-2" data-testid="mod-queue">
         {items?.map((it) => (
           <Card key={it.id} className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">

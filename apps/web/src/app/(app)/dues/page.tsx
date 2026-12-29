@@ -1,11 +1,13 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Download, IndianRupee, Plus } from "lucide-react";
+import { AlertTriangle, Download, Plus } from "lucide-react";
 import { apiJson, apiRaw, ApiError } from "@/lib/api";
 import { errText } from "@/lib/errors";
 import { Badge } from "@/components/ui/badge";
@@ -131,10 +133,8 @@ export default function DuesPage() {
 
   return (
     <div className="space-y-4 pb-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <IndianRupee className="h-5 w-5" /> {t("title")}
-        </h1>
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4">
+        <WorkspaceTitle assistant="mira">{t("title")}</WorkspaceTitle>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={async () => {
             const res = await apiRaw("/v1/dues/report.pdf");

@@ -15,7 +15,7 @@ export function PageHead({ title, count, children }: {
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h1 className="text-xl font-semibold">
+      <h1 className="text-title-1-semibold">
         {title}
         {count !== undefined && <span className="ml-2 text-sm font-normal text-muted">({count})</span>}
       </h1>
@@ -30,12 +30,13 @@ export function Segmented<T extends string>({ value, options, onChange }: {
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex gap-1 rounded-xl bg-black/5 p-1">
+    <div className="flex flex-wrap gap-1 rounded-3xl bg-background-secondary-default p-1">
       {options.map((o) => (
         <button
           key={o.value}
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cn("rounded-lg px-3 py-1 text-sm", value === o.value ? "bg-surface shadow-sm" : "text-muted")}
+          className={cn("min-h-12 rounded-full px-3 py-1 text-body-2-medium", value === o.value ? "stitch-action shadow-sm" : "text-muted")}
         >
           {o.label}
         </button>

@@ -58,31 +58,28 @@ export default function FarmHome() {
       {me.status === "suspended" || me.status === "warned" ? (
         <p role="alert" className="text-body-medium text-text-error-primary">{t(me.status)}</p>
       ) : null}
-      <header className="space-y-1">
-        <h1 className="text-title-2-medium">{t("greeting", { name: me.display_name })}</h1>
-        <p className="flex items-center gap-1 text-body-2-regular text-text-secondary">
-          <RiMapPinLine className="size-4 shrink-0" aria-hidden />{place}
-        </p>
-      </header>
-
-      <section className="relative isolate overflow-hidden rounded-3xl border border-border-button-default bg-accent-500/10 p-4 sm:p-8 sm:min-h-56">
-        <Image src="/landing/home.webp" fill priority alt="" sizes="(max-width: 1024px) 100vw, 960px"
-          className="-z-20 object-cover opacity-40 [mask-image:linear-gradient(to_right,transparent,black)]" />
-        <Image src="/landing/kisan.webp" alt="" width={200} height={260} priority
-          className="absolute inset-e-0 top-0 -z-10 h-full w-2/5 object-cover object-top [mask-image:linear-gradient(to_right,transparent,black_32%)] sm:w-48 sm:object-center" />
-        <div className="max-w-[60%] space-y-1">
-          <h2 className="text-title-1-medium">{t("kisanMitraTitle")}</h2>
-          <p className="text-body-regular">{t("kisanMitraBody")}</p>
+      <header className="flex flex-wrap items-center gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-4 sm:p-6">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Image src="/stitch/kisan.webp" alt="" width={80} height={80} priority
+            className="size-16 shrink-0 rounded-full bg-background-secondary-default object-contain sm:size-20" />
+          <div className="min-w-0 space-y-1">
+            <p className="text-caption-1-semibold text-text-secondary">{t("kisanMitraTitle")}</p>
+            <h1 className="text-title-2-semibold">{t("greeting", { name: me.display_name })}</h1>
+            <p className="text-body-2-regular">{t("kisanMitraBody")}</p>
+            <p className="flex items-center gap-1 text-body-2-regular text-text-secondary">
+              <RiMapPinLine className="size-4 shrink-0" aria-hidden />{place}
+            </p>
+          </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto">
           <ButtonLink href="/farm/chat#talk" leadingIcon={RiMicLine} className="min-h-12 rounded-full px-4">{t("talk")}</ButtonLink>
           <ButtonLink href="/farm/chat" data-testid="kisan-mitra-bar" variant="secondary" leadingIcon={RiChat3Line} className="min-h-12 rounded-full px-4">{t("chatAction")}</ButtonLink>
         </div>
-      </section>
+      </header>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map(({ href, key }) => (
-          <Link key={key} href={href} className="group flex flex-col items-center gap-1 rounded-3xl border border-border-button-default bg-background-primary-default p-3 text-center text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+          <Link key={key} href={href} className="group flex flex-col items-start gap-2 rounded-3xl border border-border-button-default bg-background-primary-default p-3 text-start text-body-medium outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring">
             <FarmIllustration action={key} />
             {t(key)}
           </Link>
