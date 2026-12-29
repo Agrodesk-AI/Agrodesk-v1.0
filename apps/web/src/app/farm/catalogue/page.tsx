@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
@@ -34,28 +34,30 @@ export default function FarmerCataloguePage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <div className="flex flex-wrap gap-x-5">
-        <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline" href={"/browse?kind=tractor&l=" + locale}>
-          {t("used")}
-        </Link>
-        <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline" href="/farm/buy">
-          {t("contact")}
-        </Link>
+      <h1 className="text-title-2-semibold">{t("title")}</h1>
+      <div className="grid items-end gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <label className="block space-y-1">
+          <span className="text-body-medium">{t("search")}</span>
+          <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink variant="secondary" className="min-h-12 rounded-full" href={"/browse?kind=tractor&l=" + locale}>
+            {t("used")}
+          </ButtonLink>
+          <ButtonLink variant="secondary" className="min-h-12 rounded-full" href="/farm/buy">
+            {t("contact")}
+          </ButtonLink>
+        </div>
       </div>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">{t("search")}</span>
-        <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </label>
       {failed ? <ErrorState onRetry={load} /> : !results ? <LoadingSkeleton /> :
         results.length === 0 ? <EmptyState title={t("empty")} /> : (
-          <ul className="grid gap-2">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.map(({ brand, model, hp, drive }) => (
               <li key={JSON.stringify([brand, model])}>
-                <Card className="space-y-1">
-                  <h2 className="font-medium">{brand} {model}</h2>
+                <Card className="h-full space-y-1 [overflow-wrap:anywhere]">
+                  <h2 className="text-headline-medium">{brand} {model}</h2>
                   {(hp !== null || drive) && (
-                    <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+                    <p className="flex flex-wrap gap-x-3 text-body-2-regular text-text-secondary">
                       {hp !== null && <span>{t("power", { hp })}</span>}
                       {drive && <span>{drive}</span>}
                     </p>

@@ -4,6 +4,12 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- DWEB-18 brings active requests onto the farmer buying page, adds room for multiline notes, and makes horsepower and buying-time choices easier to select.
+
+- DWEB-18 puts search first in the farmer tractor catalogue and enlarges the used-stock and dealer-contact controls.
+
+- DWEB-18 brings the farmer greeting and Talk and Chat actions into one compact banner. The dealer dashboard now shows separate lead KPI cards and groups attention links into pills on larger screens.
+
 - REPO-15 restores fresh database setup, repairs existing databases affected by duplicate Alembic revision 0032, and adds a Windows local setup guide.
 
 - REPO-05 restores local demo login for a farmer and a dealer owner with separate codes and an isolated development database.

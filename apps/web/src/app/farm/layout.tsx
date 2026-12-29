@@ -9,7 +9,7 @@ import { Appearance } from "@/components/appearance";
 import { Home, LifeBuoy, Tractor, User, Users, type LucideIcon } from "lucide-react";
 import { authStore, decodePrincipal, homeFor } from "@/lib/auth";
 import { cx } from "@/utils/cx";
-import { RiPlantLine } from "@remixicon/react";
+import Image from "next/image";
 
 const items: { href: string; key: "home" | "community" | "rent" | "support" | "profile"; Icon: LucideIcon }[] = [
   { href: "/farm", key: "home", Icon: Home },
@@ -25,7 +25,7 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const t = useTranslations("farmNav");
   const app = useTranslations("app");
-  const home = pathname === "/farm";
+  const wide = ["/farm", "/farm/buy", "/farm/rent", "/farm/catalogue", "/farm/community"].includes(pathname);
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
@@ -45,24 +45,21 @@ export default function FarmLayout({ children }: { children: React.ReactNode }) 
   if (!ok) return <div className="flex h-dvh items-center justify-center text-muted"><div className="w-full max-w-md px-4"><LoadingSkeleton /></div></div>;
 
   return (
-    <div className={cx("mx-auto min-h-dvh w-full pb-24", home ? "max-w-5xl md:px-2 lg:px-4" : "max-w-md")}>
+    <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col pb-24 md:px-6 md:pb-8">
       <header className="flex items-center justify-end gap-2 px-4 pt-2 print:hidden">
-        {home && <span className="me-auto flex items-center gap-1 text-title-3-semibold text-text-primary">
-          <RiPlantLine className="size-6 text-accent-600" aria-hidden />{app("name")}
-        </span>}
+        <span className="me-auto flex items-center gap-1 text-title-3-semibold text-text-primary">
+          <Image src="/stitch/mark.webp" width={36} height={36} alt="" className="rounded-xl" />{app("name")}
+        </span>
         <Appearance />
       </header>
-      <main className="px-4 pt-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-separator-border bg-background-primary-default px-2 py-2">
+      <main className={cx("mx-auto w-full px-4 pt-4 md:order-3 md:pt-6", wide ? "max-w-7xl" : "max-w-3xl")}>{children}</main>
+      <nav className="workspace-nav fixed inset-x-2 bottom-2 z-40 flex items-center justify-around p-1 md:static md:order-2 md:mx-auto md:mt-2 md:w-fit md:gap-1">
         {items.map(({ href, key, Icon }) => (
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            className={cx(
-              "flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-caption-1-semibold outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-              pathname === href ? "bg-accent-500/10 text-text-primary" : "text-text-secondary",
-            )}
+            aria-current={(pathname === href || (href !== "/farm" && pathname.startsWith(href + "/"))) ? "page" : undefined}
+            className="flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-full px-1 md:flex-row md:gap-2 md:px-4 text-caption-1-semibold outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             <Icon className="h-5 w-5" />
             {t(key)}

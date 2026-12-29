@@ -89,7 +89,7 @@ export default function DueDetailPage() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-muted">{t(`kind.${due.kind}`)}</p>
-            <h1 className="text-xl font-semibold">{due.customer_name}</h1>
+            <h1 className="text-title-2-semibold">{due.customer_name}</h1>
             <p className="text-sm text-muted">{fmtPhone(due.customer_phone)}</p>
           </div>
           <a href={`tel:${due.customer_phone}`}>

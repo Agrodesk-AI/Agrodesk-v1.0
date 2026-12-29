@@ -243,7 +243,7 @@ export default function FarmerSupportPage() {
     return (
       <section className="space-y-3">
         <header>
-          <h1 className="text-xl font-semibold text-text">{t("title")}</h1>
+          <h1 className="text-title-2-semibold text-text">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
         </header>
         <Empty title={t("noDealers")} body={t("noDealersBody")} />
@@ -254,7 +254,7 @@ export default function FarmerSupportPage() {
   return (
     <section className="space-y-4 pb-4">
       <header>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-text">
+        <h1 className="flex items-center gap-2 text-title-2-semibold text-text">
           <LifeBuoy className="h-5 w-5" /> {t("title")}
         </h1>
         <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>

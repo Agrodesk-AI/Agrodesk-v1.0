@@ -70,7 +70,7 @@ export default function LeadDetail() {
       <Card className="space-y-2" data-testid="lead-card">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold">{customer.name}</h1>
+            <h1 className="text-title-2-semibold">{customer.name}</h1>
             <p className="text-sm text-muted">{fmtPhone(customer.phone)}</p>
           </div>
           <Badge

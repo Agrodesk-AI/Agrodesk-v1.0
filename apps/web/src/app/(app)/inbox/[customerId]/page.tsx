@@ -289,7 +289,7 @@ export default function InboxThreadPage() {
       <Card className="space-y-2" data-testid="thread-header">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold">{th.customer_name}</h1>
+            <h1 className="text-title-2-semibold">{th.customer_name}</h1>
             <p className="text-sm text-muted">{fmtPhone(th.phone)}</p>
           </div>
           <div className="flex items-center gap-1">

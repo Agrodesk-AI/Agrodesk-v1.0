@@ -194,6 +194,7 @@
     "dark": "Dark mode"
   },
   "nav": {
+    "more": "More",
     "darkMode": "Dark mode",
     "today": "Today",
     "leads": "Leads",
@@ -489,6 +490,7 @@
     "buyCta": "Buying a tractor?",
     "buyCtaBody": "We'll connect you with a verified dealer near you.",
     "myRequests": "Your requests",
+    "noOpenRequests": "You have no active buying requests.",
     "status": {
       "routing": "Finding a dealer…",
       "assigned": "Dealer will contact you",
@@ -527,6 +529,8 @@
     "contact": "Find a dealer"
   },
   "buy": {
+    "requestTitle": "New buying request",
+    "hpRange": "{range} HP",
     "title": "Buying a tractor",
     "brand": "Brand (optional)",
     "brandPlaceholder": "e.g. Mahindra",
@@ -823,6 +827,16 @@
     "workshop": "Workshop jobs",
     "jobsReady": "{n} ready for pickup",
     "aiTeam": {
+      "profile": "Profile",
+      "view": "View {name}’s profile",
+      "open": "Open workspace",
+      "about": {
+        "riva": "Riva helps staff qualify tractor enquiries and follow up with interested farmers.",
+        "neel": "Neel brings the dealership’s daily activity and staff workload together for the owner.",
+        "kabir": "Kabir helps staff match available used tractors to buyer enquiries.",
+        "naira": "Naira brings support cases that need a staff response to the team.",
+        "mira": "Mira prepares payment reminder drafts for staff to review."
+      },
       "title": "AI team",
       "riva": "{n, plural, one {# open lead} other {# open leads}}",
       "neel": "{n} tasks done today",

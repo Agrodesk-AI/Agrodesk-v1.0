@@ -48,7 +48,7 @@ export default function FarmProfilePage() {
 
   return (
     <>
-      <h1 className="mb-3 text-xl font-semibold">{t("title")}</h1>
+      <h1 className="mb-3 text-title-2-semibold">{t("title")}</h1>
       <Card className="space-y-4">
         <div>
           <p className="text-lg font-medium">{me.display_name}</p>

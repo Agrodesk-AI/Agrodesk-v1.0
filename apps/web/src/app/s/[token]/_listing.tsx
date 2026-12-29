@@ -52,8 +52,8 @@ function Listing({ token }: { token: string }) {
   ].filter(([, v]) => v) as [string, string][];
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-lg space-y-4 pb-28" data-testid="public-listing">
-      <div className="flex snap-x snap-mandatory gap-1 overflow-x-auto bg-black/5">
+    <div className="mx-auto min-h-dvh w-full max-w-6xl space-y-4 pb-28 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0 md:p-6" data-testid="public-listing">
+      <div className="flex min-w-0 snap-x snap-mandatory gap-1 overflow-x-auto bg-background-secondary-default md:rounded-3xl">
         {d.photos.length === 0 ? (
           <div className="flex aspect-[4/3] w-full items-center justify-center text-muted"><ImageOff className="h-8 w-8" /></div>
         ) : (
@@ -64,11 +64,11 @@ function Listing({ token }: { token: string }) {
           ))
         )}
       </div>
-      {d.photos.length > 1 && <p className="-mt-2 text-center text-xs text-muted">{t("swipe", { n: d.photos.length })}</p>}
+      {d.photos.length > 1 && <p className="-mt-2 text-center text-xs text-muted md:col-start-1 md:row-start-2">{t("swipe", { n: d.photos.length })}</p>}
 
-      <div className="space-y-3 px-4">
+      <div className="space-y-3 px-4 md:col-start-2 md:row-start-1">
         <div>
-          <h1 className="text-2xl font-semibold">{title}</h1>
+          <h1 className="text-title-1-semibold">{title}</h1>
           {d.status === "available" && d.asking_price && (
             <p className="text-2xl font-bold tabular-nums text-primary">{fmtInr(d.asking_price)}</p>
           )}

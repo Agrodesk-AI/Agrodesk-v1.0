@@ -36,7 +36,7 @@ export default function DisputesPage() {
           options={[{ value: "disputed", label: "Open" }, { value: "resolved", label: "Resolved" }]} />
       </PageHead>
       {rows?.length === 0 && <Card><p className="text-sm text-muted">No disputes.</p></Card>}
-      <div className="space-y-2" data-testid="dispute-list">
+      <div className="grid items-start gap-3 md:grid-cols-2" data-testid="dispute-list">
         {rows?.map((d) => (
           <Card key={d.id} className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

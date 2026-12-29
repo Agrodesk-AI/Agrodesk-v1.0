@@ -3,10 +3,9 @@
 import { EmptyState } from "@/components/ui/empty";
 import { ErrorState, LoadingSkeleton } from "@/components/ui/screen-state";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { PostCard } from "@/components/post-card";
 import { apiJson } from "@/lib/api";
 import { TABS, type Feed, type Post, type Tab } from "@/lib/community";
@@ -18,10 +17,8 @@ export default function CommunityPage() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <Link href="/farm/community/new">
-          <Button size="sm" data-testid="new-post"><Plus className="h-4 w-4" /> {t("newPost")}</Button>
-        </Link>
+        <h1 className="text-title-2-semibold">{t("title")}</h1>
+        <ButtonLink href="/farm/community/new" size="sm" data-testid="new-post"><Plus className="h-4 w-4" /> {t("newPost")}</ButtonLink>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((x) => (
@@ -31,7 +28,7 @@ export default function CommunityPage() {
             onClick={() => setTab(x)}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1 text-sm",
-              tab === x ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
+              tab === x ? "stitch-action border-transparent" : "border-border text-muted",
             )}
           >
             {t(`tab.${x}`)}
@@ -90,9 +87,9 @@ function CommunityFeed({ tab }: { tab: Tab }) {
       {loadFailed ? <ErrorState onRetry={() => setLoadAttempt((n) => n + 1)} /> : items === null ? <LoadingSkeleton /> : items.length === 0 ? (
         <EmptyState title={t("empty")} />
       ) : (
-        <div className="space-y-2" data-testid="feed">
+        <div className="grid items-start gap-3 md:grid-cols-2" data-testid="feed">
           {items.map((p) => <PostCard key={p.id} post={p} />)}
-          {hasMore && <Button variant="outline" className="w-full" onClick={more} disabled={loadingMore || moreFailed}>{t("more")}</Button>}
+          {hasMore && <Button variant="outline" className="w-full md:col-span-2" onClick={more} disabled={loadingMore || moreFailed}>{t("more")}</Button>}
         </div>
       )}
       {moreFailed && <ErrorState onRetry={more} />}

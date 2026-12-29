@@ -13,7 +13,7 @@ type Agent = typeof agents[number];
 export function Portrait({ agent }: { agent: Agent }) {
   return (
     <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-background-secondary-default">
-      <Image src={"/landing/" + agent + ".webp"} alt="" fill unoptimized
+      <Image src={"/stitch/" + agent + ".webp"} alt="" fill unoptimized
         className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
     </div>
   );

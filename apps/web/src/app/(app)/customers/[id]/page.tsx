@@ -76,7 +76,7 @@ export default function CustomerDetailPage() {
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-xl font-semibold">{customer.name}</h1>
+          <h1 className="text-title-2-semibold">{customer.name}</h1>
           <p className="text-sm text-muted">{fmtPhone(customer.phone)}</p>
         </div>
       </header>

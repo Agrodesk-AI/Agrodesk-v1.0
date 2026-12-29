@@ -13,16 +13,16 @@
 
 :root {
   color-scheme: light;
-  --background: 250 250 247;
-  --foreground: 26 26 26;
+  --background: 245 246 240;
+  --foreground: 19 25 41;
   --card: 255 255 255;
-  --muted: 239 241 235;
-  --muted-foreground: 91 102 95;
-  --border: 210 217 210;
-  --primary: 31 77 43;
+  --muted: 233 237 227;
+  --muted-foreground: 80 89 98;
+  --border: 210 217 205;
+  --primary: 62 90 15;
   --primary-foreground: 255 255 255;
-  --secondary: 151 188 98;
-  --secondary-foreground: 26 26 26;
+  --secondary: 215 235 178;
+  --secondary-foreground: 19 25 41;
   --accent: 135 81 0;
   --accent-foreground: 255 255 255;
   --destructive: 173 46 37;
@@ -33,22 +33,67 @@
 @media screen {
   html.dark {
     color-scheme: dark;
-    --background: 17 24 20;
-    --foreground: 235 242 236;
-    --card: 27 39 32;
-    --muted: 37 52 43;
-    --muted-foreground: 169 185 173;
-    --border: 59 78 66;
-    --primary: 155 209 168;
-    --primary-foreground: 16 43 27;
-    --secondary: 66 105 80;
-    --secondary-foreground: 235 242 236;
+    --background: 13 13 13;
+    --foreground: 244 246 250;
+    --card: 22 33 62;
+    --muted: 33 46 78;
+    --muted-foreground: 182 192 213;
+    --border: 58 70 96;
+    --primary: 190 255 0;
+    --primary-foreground: 22 31 12;
+    --secondary: 51 66 91;
+    --secondary-foreground: 244 246 250;
     --accent: 240 190 104;
     --accent-foreground: 44 29 8;
     --destructive: 250 159 150;
     --destructive-foreground: 65 19 17;
   }
 }
+
+/* Share the Stitch surfaces between BoardUI and the existing workspace utilities. */
+:root, html.dark {
+  --color-background-full: rgb(var(--background));
+  --color-background-primary-default: rgb(var(--card));
+  --color-background-secondary-default: rgb(var(--muted));
+  --color-background-primary-hover: rgb(var(--muted));
+  --color-background-secondary-hover: color-mix(in srgb, rgb(var(--muted)), rgb(var(--foreground)) 6%);
+  --color-text-primary: rgb(var(--foreground));
+  --color-text-secondary: rgb(var(--muted-foreground));
+  --color-text-tertiary: rgb(var(--muted-foreground));
+  --color-border-button-default: rgb(var(--border));
+  --color-separator-border: rgb(var(--border));
+  --stitch-action: #beff00;
+  --stitch-action-ink: #172006;
+  --stitch-nav: #121a30;
+  --stitch-nav-ink: #f4f6fa;
+  --color-border-focus-ring: rgb(var(--primary));
+}
+
+@media screen {
+  .workspace-nav {
+    color: var(--stitch-nav-ink);
+    background: var(--stitch-nav);
+    border-radius: 2rem;
+    box-shadow: var(--shadow-md);
+  }
+  .workspace-nav [popover] a:hover { color: var(--color-text-primary); background: var(--color-background-secondary-hover); }
+  .workspace-nav a:hover { background: color-mix(in srgb, var(--stitch-nav-ink) 12%, transparent); }
+  .workspace-nav a[aria-current="page"], .stitch-action {
+    color: var(--stitch-action-ink);
+    background: var(--stitch-action);
+  }
+  :where(a, button, summary):focus-visible { outline: 2px solid var(--color-border-focus-ring); outline-offset: 2px; }
+  .workspace-nav a:focus-visible { outline-color: var(--stitch-action); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sheet-panel] { animation: sheet-arrive 180ms ease-out; }
+    .workspace-nav a { transition: background-color 160ms ease, color 160ms ease; }
+    a > [data-card] { transition: transform 160ms ease, border-color 160ms ease; }
+    @media (hover: hover) {
+      a:hover > [data-card] { transform: translateY(-2px); border-color: var(--color-border-button-hover); }
+    }
+  }
+}
+@keyframes sheet-arrive { from { opacity: 0; transform: translateY(0.75rem); } }
 
 @media print {
   :root {
@@ -66,7 +111,7 @@ body {
 
 /* Base mobile controls outside the dealer workspace. */
 @media (max-width: 640px) {
-  button, a[role="button"] { min-height: 44px; }
+  button, a[role="button"] { min-height: 48px; }
 }
 
 

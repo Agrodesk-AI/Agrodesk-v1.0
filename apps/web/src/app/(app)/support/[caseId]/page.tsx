@@ -183,7 +183,7 @@ export default function SupportCasePage() {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs text-muted">{t("caseDetail", { no: detail.case_no })}</p>
-            <h1 className="break-words text-xl font-semibold">{detail.subject}</h1>
+            <h1 className="break-words text-title-2-semibold">{detail.subject}</h1>
           </div>
           <Button
             aria-label={t("refresh")}

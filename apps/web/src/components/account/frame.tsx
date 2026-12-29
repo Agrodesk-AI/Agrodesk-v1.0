@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { RiLeafFill, RiArrowRightLine } from "@remixicon/react";
+import { RiArrowRightLine } from "@remixicon/react";
 import { Appearance } from "@/components/appearance";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,7 @@ export function Frame({ role, children }: { role: Role; children: ReactNode }) {
           href="/"
           className="flex min-h-12 w-fit items-center gap-2 text-title-1-semibold"
         >
-          <RiLeafFill aria-hidden />
+          <Image src="/stitch/mark.webp" width={36} height={36} alt="" className="rounded-xl" />
           {app("name")}
         </Link>
         <div>
@@ -63,7 +63,7 @@ export function Frame({ role, children }: { role: Role; children: ReactNode }) {
           </div>
           <Appearance />
         </div>
-        <div className="my-auto space-y-5 py-5">{children}</div>
+        <div className="my-auto space-y-5 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-md sm:p-8">{children}</div>
       </section>
     </main>
   );
@@ -106,7 +106,7 @@ export function Next({ children, ...props }: ComponentProps<"button">) {
       type="submit"
       variant="primary"
       trailingIcon={RiArrowRightLine}
-      className="min-h-14 w-full rounded-2xl"
+      className="min-h-14 w-full rounded-full"
       {...props}
     >
       {children}

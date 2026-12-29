@@ -1,9 +1,11 @@
 "use client";
 
+import { WorkspaceTitle } from "@/components/workspace-title";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Clock, Hand, LifeBuoy, UserCheck } from "lucide-react";
+import { Clock, Hand, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -109,9 +111,7 @@ export default function SupportInboxPage() {
   return (
     <div className="space-y-4 pb-4">
       <header>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <LifeBuoy className="h-5 w-5" /> {t("inboxTitle")}
-        </h1>
+        <WorkspaceTitle assistant="naira">{t("inboxTitle")}</WorkspaceTitle>
         <p className="text-sm text-muted">{t("inboxSubtitle")}</p>
       </header>
 

@@ -58,7 +58,7 @@ export default function DealersPage() {
         Only verified dealers receive farmer leads (design §5, trade-off 10). Check GST / brand authorisation before verifying.
       </p>
       {rows?.length === 0 && <Card><p className="text-sm text-muted">No dealers here.</p></Card>}
-      <div className="space-y-2" data-testid="dealer-list">
+      <div className="grid items-start gap-3 md:grid-cols-2" data-testid="dealer-list">
         {rows?.map((d) => {
           const noArea = d.service_tehsils.length === 0;
           return (

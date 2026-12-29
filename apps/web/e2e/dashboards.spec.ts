@@ -51,7 +51,7 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
         await expect(page.getByRole("link", { name: copy.farm.talk, exact: true })).toBeInViewport();
         await expect(page.getByTestId("kisan-mitra-bar")).toBeInViewport();
         for (const href of ["/farm/catalogue", "/browse?kind=tractor&l=" + locale, "/farm/rent", "/farm/community"]) {
-          await expect(page.locator(`main a[href="${href}"] svg[viewBox="0 0 120 84"]`)).toBeVisible();
+          await expect(page.locator(`main a[href="${href}"] img`)).toBeVisible();
         }
         await expect(page.getByText(copy.farm.tileBuy)).toBeInViewport({ ratio: 1 });
       } else {
@@ -69,13 +69,33 @@ for (const [locale, copy] of Object.entries({ en, hi, mr })) {
         for (const value of [650000, 230000, 420000]) await expect(totals).toContainText(money.format(value));
         await expect(page.getByTestId("attention").locator('a[href="#overdue"]')).toBeInViewport();
         await expect(page.getByTestId("attention").locator('a[href="/inbox"]')).toBeVisible();
+        const profile = team.getByRole("button", { name: copy.dashboard.aiTeam.view.replace("{name}", copy.landing.mira.name) });
+        await profile.click();
+        const dialog = page.getByRole("dialog", { name: copy.landing.mira.name });
+        await expect(dialog).toContainText(copy.dashboard.aiTeam.about.mira);
+        await expect(dialog.getByRole("link")).toHaveAttribute("href", "/dues");
+        await page.keyboard.press("Escape");
+        await expect(profile).toBeFocused();
+        await page.getByRole("button", { name: copy.nav.more, exact: true }).click();
+        await expect(page.locator("#dealer-more").getByRole("link", { name: copy.nav.settings })).toBeVisible();
+        await page.keyboard.press("Escape");
       }
       for (const width of [360, 768, 1366]) {
         await page.setViewportSize({ width, height: 800 });
         await page.emulateMedia({ colorScheme: width === 1366 ? "dark" : "light", reducedMotion: "reduce" });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const gridItems = farmer
+          ? page.locator('main a:has(img[src*="find.webp"]), main a:has(img[src*="rent.webp"])')
+          : page.locator('[data-testid="tile-open"], [data-testid="tile-overdue"]');
+        await expect(gridItems).toHaveCount(2);
+        const [first, third] = await Promise.all([gridItems.first().boundingBox(), gridItems.last().boundingBox()]);
+        expect(first && third && (width === 360 ? third.y > first.y : third.y === first.y)).toBeTruthy();
         if (process.env.DASHBOARD_SCREENSHOTS) {
-          await page.evaluate(() => Promise.all(Array.from(document.images, img => img.decode())));
+          await page.evaluate(() => Promise.all(Array.from(document.images, img => {
+            img.loading = "eager";
+            return img.decode();
+          })));
           await page.screenshot({ path: testInfo.outputPath(width + ".png") });
           if (!farmer) await page.getByTestId("ai-team").screenshot({ path: testInfo.outputPath("team-" + width + ".png") });
         }

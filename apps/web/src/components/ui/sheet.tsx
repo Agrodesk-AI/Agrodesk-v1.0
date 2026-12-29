@@ -5,7 +5,7 @@ import { Button } from "@/components/base/buttons/button";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 interface Props {
   open: boolean;
@@ -17,19 +17,25 @@ interface Props {
 export function Sheet({ open, onOpenChange, title, children }: Props) {
   const t = useTranslations("common");
   const { progress, onScroll, reset } = useScrollFade();
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!open) {
       reset();
       return;
     }
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onOpenChange(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange, reset]);
+    const element = dialog.current;
+    const trigger = document.activeElement;
+    element?.showModal();
+    return () => {
+      element?.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, [open, reset]);
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center">
+    <dialog ref={dialog} aria-label={title} onCancel={event => { event.preventDefault(); onOpenChange(false); }}
+      className="fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none items-end bg-transparent p-0 sm:items-center sm:justify-center backdrop:bg-transparent">
       <div
         className="absolute inset-0 bg-overlay/55"
         onClick={() => onOpenChange(false)}
@@ -61,6 +67,6 @@ export function Sheet({ open, onOpenChange, title, children }: Props) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

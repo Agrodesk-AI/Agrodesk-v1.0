@@ -107,7 +107,7 @@ export default function TodayPage() {
   if (items.length === 0) {
     return (
       <>
-        {supportLink && <header className="mb-3 flex items-start justify-between gap-2"><h1 className="text-xl font-semibold">{t("title")}</h1>{supportLink}</header>}
+        {supportLink && <header className="mb-3 flex items-start justify-between gap-2"><h1 className="text-title-2-semibold">{t("title")}</h1>{supportLink}</header>}
         <Empty
           title={t("empty")}
           body={t("emptyBody")}
@@ -124,7 +124,7 @@ export default function TodayPage() {
   return (
     <>
       <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <h1 className="text-title-2-semibold">{t("title")}</h1>
         {supportLink}
       </header>
       <div className="space-y-3">

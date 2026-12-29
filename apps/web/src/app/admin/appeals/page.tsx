@@ -16,7 +16,7 @@ export default function AppealsPage() {
   const [reviewed, setReviewed] = useState(false);
   return (
     <div className="space-y-3">
-      <h1 className="text-xl font-semibold">{t("queue")}</h1>
+      <h1 className="text-title-2-semibold">{t("queue")}</h1>
       <div className="flex gap-2">
         <Button aria-pressed={!reviewed} variant={reviewed ? "outline" : "primary"} onClick={() => setReviewed(false)}>{t("pending")}</Button>
         <Button aria-pressed={reviewed} variant={reviewed ? "primary" : "outline"} onClick={() => setReviewed(true)}>{t("reviewed")}</Button>

@@ -244,7 +244,7 @@ export default function StockDetail() {
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-muted">{t(`kind.${s.kind}`)} · {t(`condition.${s.condition}`)}</p>
-          <h1 className="text-xl font-semibold">{s.brand} {s.model}</h1>
+          <h1 className="text-title-2-semibold">{s.brand} {s.model}</h1>
           {s.registration_no && <p className="text-sm text-muted">{s.registration_no}</p>}
         </div>
         <div className="text-right">

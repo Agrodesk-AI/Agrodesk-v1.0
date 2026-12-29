@@ -60,7 +60,7 @@ export default function NewPostPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("newPost")}</h1>
+      <h1 className="text-title-2-semibold">{t("newPost")}</h1>
       <div className="flex flex-wrap gap-2">
         {POST_KINDS.map((k) => (
           <button

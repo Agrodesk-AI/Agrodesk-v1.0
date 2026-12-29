@@ -201,7 +201,7 @@ export default function JobDetail() {
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-muted">#{job.job_no} · {t(`type.${job.job_type}`)}</p>
-          <h1 className="text-xl font-semibold">{job.tractor_model}</h1>
+          <h1 className="text-title-2-semibold">{job.tractor_model}</h1>
           {job.registration_no && <p className="text-sm text-muted">{job.registration_no}</p>}
         </div>
         <Badge tone={job.status === "ready" ? "primary" : job.status === "cancelled" ? "dead" : "default"}
