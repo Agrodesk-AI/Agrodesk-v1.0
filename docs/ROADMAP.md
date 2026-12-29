@@ -104,6 +104,7 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
   - 2026-12-28 Codex implemented both responsive home screens, four illustrated farmer shortcuts and an owner AI team overview. DWEB-16 and DWEB-17 remain before the full dashboard design is complete.
 - [ ] DWEB-16 Add farmer selling and location-ranked listings with wider search and location changes.
 - [ ] DWEB-17 Connect consolidated tractor sales, receipts and open balances to period and All/New/Used filters with matching record views.
+- [ ] DWEB-18 Apply the imported Stitch designs to the responsive web experience and verify phone, tablet and desktop layouts. (in progress: Codex)
 
 ## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
 
