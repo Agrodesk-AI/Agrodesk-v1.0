@@ -24,8 +24,12 @@ export function Sheet({ open, onOpenChange, title, children }: Props) {
       return;
     }
     const element = dialog.current;
+    const trigger = document.activeElement;
     element?.showModal();
-    return () => element?.close();
+    return () => {
+      element?.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, [open, reset]);
 
   if (!open) return null;
