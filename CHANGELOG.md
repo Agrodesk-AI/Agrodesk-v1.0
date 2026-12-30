@@ -4,6 +4,8 @@ All notable changes to Agrodesk. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+- Farmers can search rental equipment by title, type or tehsil. Desktop places active bookings beside the listings, and smaller screens have a shortcut to active bookings.
+
 - DWEB-18 brings active requests onto the farmer buying page, adds room for multiline notes, and makes horsepower and buying-time choices easier to select.
 
 - DWEB-18 puts search first in the farmer tractor catalogue and enlarges the used-stock and dealer-contact controls.

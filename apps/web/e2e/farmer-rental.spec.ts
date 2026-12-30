@@ -28,7 +28,7 @@ const listing: Listing = {
   owner_badges: [],
 };
 
-test("farmer edits rental terms and sees them before requesting equipment", async ({ page }) => {
+test("farmer edits rental terms and sees them before requesting equipment", async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const principal = Buffer.from(JSON.stringify({
     kind: "farmer",
@@ -60,6 +60,20 @@ test("farmer edits rental terms and sees them before requesting equipment", asyn
   await page.goto("/farm/rent");
   const listings = page.getByTestId("listing-list");
   await expect(listings.getByText("Other fixture tractor", { exact: true })).toBeVisible();
+  for (const width of [360, 768, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cards = await listings.locator("[data-card]").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    expect(cards[0] === cards[1]).toBe(width >= 768);
+    expect(await page.locator("html").evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(width);
+    if (process.env.DASHBOARD_SCREENSHOTS) await page.screenshot({ path: info.outputPath(width + ".png") });
+  }
+  const search = page.getByRole("searchbox", { name: messages.rent.searchEquipment });
+  await search.fill("other tractor");
+  await expect(listings.getByTestId("listing-request")).toHaveCount(1);
+  await search.fill("absent model");
+  await expect(page.getByText(messages.rent.noMatches)).toBeVisible();
+  await search.fill("");
+  await page.setViewportSize({ width: 360, height: 800 });
   await expect(listings.getByText(messages.rent.verified, { exact: true })).toHaveCount(1);
   await expect(listings.getByText("Verified fixture tractor", { exact: true }).locator(".."))
     .toContainText(messages.rent.verified);

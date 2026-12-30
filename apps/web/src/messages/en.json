@@ -556,6 +556,10 @@
     }
   },
   "rent": {
+    "searchEquipment": "Search equipment",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "noMatches": "No equipment matches your search",
     "noOwnListings": "You haven’t listed any equipment.",
     "title": "Rent equipment",
     "myEquipment": "My equipment",

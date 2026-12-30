@@ -17,11 +17,12 @@ import {
   KINDS, fmtDate, isoDay, rupees,
   type Booking, type Kind, type Listing, type Need,
 } from "@/lib/rentals";
-import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 
 /** Find equipment near me, request it, and see my bookings. */
 export default function RentPage() {
   const t = useTranslations("rent");
+  const [search, setSearch] = useState("");
   const [kind, setKind] = useState<Kind | null>(null);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -61,98 +62,121 @@ export default function RentPage() {
     loadBookings();
   }, []);
 
+  const terms = search.trim().toLocaleLowerCase().split(/\s+/);
+  const matches = listings?.filter(listing => {
+    const description = [listing.title, t(`kind.${listing.kind}`), listing.tehsil_name].join(" ").toLocaleLowerCase();
+    return terms.every(term => description.includes(term));
+  });
   const active = bookings.filter((b) => !["declined", "cancelled", "rated", "resolved"].includes(b.state));
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-title-2-semibold">{t("title")}</h1>
-        <Link href="/farm/rent/mine" className="flex items-center gap-1 text-sm text-primary">
+        {active.length > 0 && (
+          <a href="#rental-bookings" className="inline-flex min-h-12 items-center rounded-full px-3 text-body-medium focus-visible:ring-2 focus-visible:ring-border-focus-ring lg:hidden">
+            {t("myBookings")} ({active.length})
+          </a>
+        )}
+        <Link href="/farm/rent/mine" className="flex min-h-12 items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-4 text-body-medium focus-visible:ring-2 focus-visible:ring-border-focus-ring">
           <Wrench className="h-4 w-4" /> {t("myEquipment")}
         </Link>
       </div>
 
-      {active.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted">{t("myBookings")}</p>
-          {active.map((b) => (
-            <Link key={b.id} href={`/farm/rent/bookings/${b.id}`} className="block">
-              <Card className="flex items-center justify-between gap-2 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{b.listing_title}</p>
-                  <p className="text-xs text-muted">
-                    {b.my_role === "owner" ? b.renter_name : b.owner_name} · {fmtDate(b.start_date)}–{fmtDate(b.end_date)}
-                  </p>
-                </div>
-                <Badge tone={b.allowed_actions.some((a) => a !== "share_contact") ? "hot" : "default"}>
-                  {t(`state.${b.state}`)}
-                </Badge>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <div className="space-y-2">
+            <label className="block space-y-1">
+              <span className="text-body-medium">{t("searchEquipment")}</span>
+              <Input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+            </label>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              <Chip active={kind === null} onClick={() => setKind(null)}>{t("allKinds")}</Chip>
+              {KINDS.map((k) => (
+                <Chip key={k} active={kind === k} onClick={() => setKind(k)}>{t(`kind.${k}`)}</Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="min-w-0 space-y-1 text-body-2-medium">{t("startDate")}
+                <Input type="date" min={isoDay(0)} value={start} onChange={e => setStart(e.target.value)} />
+              </label>
+              <label className="min-w-0 space-y-1 text-body-2-medium">{t("endDate")}
+                <Input type="date" min={start || isoDay(0)} value={end} onChange={e => setEnd(e.target.value)} />
+              </label>
+            </div>
+          </div>
 
-      <div className="space-y-2">
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          <Chip on={kind === null} onClick={() => setKind(null)}>{t("allKinds")}</Chip>
-          {KINDS.map((k) => (
-            <Chip key={k} on={kind === k} onClick={() => setKind(k)}>{t(`kind.${k}`)}</Chip>
-          ))}
+          {listingFailed ? <ErrorState onRetry={() => setListingAttempt((n) => n + 1)} /> :
+            !matches ? <LoadingSkeleton /> : matches.length === 0 ? (
+            <EmptyState title={t(search.trim() ? "noMatches" : "noListings")} />
+          ) : (
+            <div className="grid items-start gap-3 sm:grid-cols-2" data-testid="listing-list">
+              {matches.map((l) => (
+                <Card key={l.id} className="flex h-full min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-headline-medium">{l.title}</p>
+                      <p className="text-xs text-muted">
+                        {t(`kind.${l.kind}`)}{l.hp ? ` · ${l.hp} HP` : ""} · {l.owner_name} · {l.tehsil_name}
+                      </p>
+                      {l.verified && <Badge tone="primary">{t("verified")}</Badge>}
+                      <TrustBadges badges={l.owner_badges} />
+                    </div>
+                    <p className="text-end text-body-medium">
+                      {rupees(l.rate_paise)}<span className="text-xs font-normal text-muted">/{t(`unit.${l.rate_unit}`)}</span>
+                    </p>
+                  </div>
+                  <div className="mt-auto flex flex-col gap-2 text-body-2-regular text-text-secondary">
+                    <span className="flex flex-wrap gap-2">
+                      {l.operator_included && <span>{t("withOperator")}</span>}
+                      {l.fuel_included && <span>{t("withFuel")}</span>}
+                      {l.owner_rating !== null && (
+                        <span className="flex items-center gap-0.5">
+                          <Star className="h-3 w-3 fill-current" /> {l.owner_rating} ({l.owner_rating_count})
+                        </span>
+                      )}
+                    </span>
+                    <Button className="w-full" onClick={() => setPicked(l)} data-testid="listing-request">{t("request")}</Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <Input type="date" min={isoDay(0)} value={start} onChange={(e) => setStart(e.target.value)} className="h-10" />
-          <span className="text-muted">–</span>
-          <Input type="date" min={start || isoDay(0)} value={end} onChange={(e) => setEnd(e.target.value)} className="h-10" />
+        <div className="min-w-0 space-y-4">
+          {active.length > 0 && (
+            <div id="rental-bookings" tabIndex={-1} className="space-y-2">
+              <h2 className="text-title-3-semibold">{t("myBookings")}</h2>
+              {active.map((b) => (
+                <Link key={b.id} href={`/farm/rent/bookings/${b.id}`} className="block">
+                  <Card className="flex items-center justify-between gap-2 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{b.listing_title}</p>
+                      <p className="text-xs text-muted">
+                        {b.my_role === "owner" ? b.renter_name : b.owner_name} · {fmtDate(b.start_date)}–{fmtDate(b.end_date)}
+                      </p>
+                    </div>
+                    <Badge tone={b.allowed_actions.some((a) => a !== "share_contact") ? "hot" : "default"}>
+                      {t(`state.${b.state}`)}
+                    </Badge>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <Card className="flex items-center justify-between gap-2 py-3">
+            <p className="text-sm text-muted">{needVersion > 0 ? t("needPosted") : t("postNeedHint")}</p>
+            <Button size="sm" variant="outline" onClick={() => setNeedOpen(true)} data-testid="post-need">
+              {t("postNeed")}
+            </Button>
+          </Card>
+
+          <OpenNeeds key={needVersion} />
+
+          {bookingFailed && <ErrorState onRetry={loadBookings} />}
         </div>
       </div>
-
-      <Card className="flex items-center justify-between gap-2 py-3">
-        <p className="text-sm text-muted">{needVersion > 0 ? t("needPosted") : t("postNeedHint")}</p>
-        <Button size="sm" variant="outline" onClick={() => setNeedOpen(true)} data-testid="post-need">
-          {t("postNeed")}
-        </Button>
-      </Card>
-
-      <OpenNeeds key={needVersion} />
-
-      {bookingFailed && <ErrorState onRetry={loadBookings} />}
-      {listingFailed ? <ErrorState onRetry={() => setListingAttempt((n) => n + 1)} /> :
-        listings === null ? <LoadingSkeleton /> : listings.length === 0 ? (
-        <EmptyState title={t("noListings")} />
-      ) : (
-        <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="listing-list">
-          {listings.map((l) => (
-            <Card key={l.id} className="space-y-1">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-medium">{l.title}</p>
-                  <p className="text-xs text-muted">
-                    {t(`kind.${l.kind}`)}{l.hp ? ` · ${l.hp} HP` : ""} · {l.owner_name} · {l.tehsil_name}
-                  </p>
-                  {l.verified && <Badge tone="primary">{t("verified")}</Badge>}
-                  <TrustBadges badges={l.owner_badges} />
-                </div>
-                <p className="shrink-0 font-semibold">
-                  {rupees(l.rate_paise)}<span className="text-xs font-normal text-muted">/{t(`unit.${l.rate_unit}`)}</span>
-                </p>
-              </div>
-              <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="flex gap-2">
-                  {l.operator_included && <span>{t("withOperator")}</span>}
-                  {l.fuel_included && <span>{t("withFuel")}</span>}
-                  {l.owner_rating !== null && (
-                    <span className="flex items-center gap-0.5">
-                      <Star className="h-3 w-3 fill-current" /> {l.owner_rating} ({l.owner_rating_count})
-                    </span>
-                  )}
-                </span>
-                <Button size="sm" onClick={() => setPicked(l)} data-testid="listing-request">{t("request")}</Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
 
       <NeedSheet
         open={needOpen}
@@ -231,21 +255,6 @@ function OpenNeeds() {
         </Card>
       ))}
     </section>
-  );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "shrink-0 rounded-full border px-3 py-1 text-sm",
-        on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
