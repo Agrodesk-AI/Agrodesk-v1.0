@@ -105,6 +105,7 @@ Built: PWA shell, Quick Add, leads, offline queue, import, Today's Tasks, planne
 - [ ] DWEB-16 Add farmer selling and location-ranked listings with wider search and location changes.
 - [ ] DWEB-17 Connect consolidated tractor sales, receipts and open balances to period and All/New/Used filters with matching record views.
 - [ ] DWEB-18 Apply the imported Stitch designs to the responsive web experience and verify phone, tablet and desktop layouts. (in progress: Codex)
+  - Farmer rental discovery now follows the Stitch equipment layout. Verified listing reflow, search and the rental workflow. Other routes remain open.
   - Both dashboards, the farmer catalogue and the buying request page passed phone, tablet and desktop checks. See the [worklog](worklog/2026-12-29-DWEB-18-dashboard-layouts.md). Other Stitch routes still need rollout verification.
 
 ## AGT: Dealer agents (Riva, Neel, Kabir, Naira, Mira)
